@@ -1,0 +1,36 @@
+% !TeX root = ../main.tex
+\appendix
+\setcounter{chapter}{1}
+\chapter{Mã nguồn và cách tái lập}
+% =====================================================================
+\tuviet{1 câu: toàn bộ mã nguồn, dữ liệu, kết quả nằm trong
+\texttt{tieuluan\_code.zip}.}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cấu trúc thư mục mã nguồn.}
+\label{tab:thumuc}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+Tệp / thư mục & Nội dung & Người viết \\
+\midrule
+\texttt{data/} & \texttt{494\_bus.mtx}, \texttt{bcsstk03.mtx}, \texttt{orsirr\_1.mtx} & Tiến \\
+\texttt{src/datasets.py} & Sinh Poisson, Random, C01/C02; đọc SuiteSparse; metadata & Tiến \\
+\texttt{src/solvers.py} & Jacobi, GS; SOR, SSOR; hàm \texttt{solve} chung & Tiên; Ly \\
+\texttt{experiments/common.py} & Đo thời gian, ghi CSV & Cả nhóm \\
+\texttt{experiments/tn1\_storage.py} & TN1 & Tiến \\
+\texttt{experiments/tn2\_verify.py} & TN2 & Tiên \\
+\texttt{experiments/tn3\_compare.py} & TN3 & Tiên, Ly \\
+\texttt{experiments/tn3\_extra\_omega.py} & Bảng 5.10 & Ly \\
+\texttt{experiments/tn4\_omega.py} & TN4 & Ly \\
+\texttt{experiments/merge\_results.py} & Gộp kết quả & Tiến \\
+\texttt{results/metrics.csv} & Mỗi dòng là một lượt chạy solver & — \\
+\texttt{results/history.csv} & Lịch sử phần dư, sai số từng vòng & — \\
+\texttt{figures/} & Hình 5.1--5.5 & — \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\tuviet{Cách chạy: Python $\ge 3.10$; cài \texttt{numpy scipy numba
+matplotlib}; vào \texttt{experiments/} chạy lần lượt 6 script; số vòng
+và trạng thái tất định (seed cố định), thời gian khác theo máy.}

@@ -1,0 +1,155 @@
+% !TeX root = ../../main.tex
+\section{Bộ dữ liệu}
+\phutrach{Tiến}
+
+\tuviet{Câu dẫn: bộ benchmark gồm bốn nhóm (Bảng~\ref{tab:dulieu}); lý do có
+ma trận ngẫu nhiên và thực tế — để kết luận không chỉ dựa vào Poisson.}
+
+\tuviet{\textbf{A — Poisson 2D} (P08, P16, P32; P64 chỉ cho TN1): lưới đều,
+biên Dirichlet, stencil 5 điểm; công thức $A$ bên dưới; tính chất: xác
+định dương, M-ma trận, thứ tự nhất quán, nhưng chỉ chéo trội \emph{yếu}
+(giải thích vì sao bằng một hàng trong).}
+\[
+  A = I\otimes H + H\otimes I,\quad H=\operatorname{tridiag}(-1,2,-1),\quad
+  N=n^2,\quad \operatorname{nnz}=5N-4n.
+\]
+
+\tuviet{\textbf{B — Ngẫu nhiên chéo trội chặt} (9 ma trận): $N=256$; mỗi hàng
+4 cột ngoài chéo, dấu ngẫu nhiên, độ lớn trong $[0{,}1;\,1]$; đường chéo
+theo công thức bên dưới; seed 11, 22, 33 và $\alpha\in\{1{,}05;\,1{,}5;\,3\}$,
+giữ nguyên phần ngoài chéo khi đổi $\alpha$; nnz $=1.280$, không đối xứng;
+hệ quả: $\|T_j\|_\infty = 1/\alpha$ nên Jacobi, GS chắc chắn hội tụ, còn
+SOR/SSOR với $\omega>1$ thì không được bảo đảm.}
+\[
+  a_{ii} = \alpha \sum_{j\neq i} |a_{ij}|.
+\]
+
+\tuviet{\textbf{C — Kiểm chứng nhỏ}: C01 (tính tay) và C02 (phản ví dụ:
+xác định dương nhưng Jacobi phân kỳ), chỉ để minh họa định lý.}
+\[
+  C01=\begin{pmatrix}4&-1&0\\-1&4&-1\\0&-1&4\end{pmatrix},\ b=(3,2,3)^{T};
+\]
+\[
+  C02=\begin{pmatrix}1&0{,}8&0{,}8\\0{,}8&1&0{,}8\\0{,}8&0{,}8&1\end{pmatrix},\ b=(2{,}6;\,2{,}6;\,2{,}6)^{T}.
+\]
+
+\tuviet{\textbf{D — SuiteSparse} (3 ma trận, nhóm Harwell--Boeing): tệp
+\texttt{.mtx} [7], [10], đọc bằng \texttt{scipy.io.mmread}; 494\_bus và
+bcsstk03 chỉ lưu nửa dưới (1.080 và 376 phần tử); nhóm đã đối chiếu $N$,
+nnz, số điều kiện với trang của từng ma trận và thấy khớp.}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Đặc trưng các ma trận chính (số đo từ tệp thực tế; $\kappa$ theo SuiteSparse).}
+\label{tab:dulieu}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} l r r c c r L@{}}
+\toprule
+ID & Nhóm & $N$ & nnz & Đ.xứng & XĐD & Chéo trội chặt & Ghi chú \\
+\midrule
+P08 & Poisson & 64 & 288 & Có & Có & 28/64 & Chéo trội yếu; thứ tự nhất quán \\
+P16 & Poisson & 256 & 1.216 & Có & Có & 60/256 & như trên \\
+P32 & Poisson & 1.024 & 4.992 & Có & Có & 124/1.024 & như trên \\
+P64 (chỉ TN1) & Poisson & 4.096 & 20.224 & Có & Có & 252/4.096 & — \\
+R\_s\{11, 22, 33\} \_a\{1,05; 1,5; 3\} & Random & 256 & 1.280 & Không & — & 256/256 & $\|T_j\|_\infty = 1/\alpha$ \\
+C01 & Kiểm chứng & 3 & 7 & Có & Có & 3/3 & Tính tay \\
+C02 & Kiểm chứng & 3 & 9 & Có & Có & 0/3 & $2D-A$ không xác định dương \\
+494\_bus & SuiteSparse & 494 & 1.666 & Có & Có & 147/494 & Mạng điện; $\kappa\approx 2{,}42\cdot 10^6$; $2D-A$ xác định dương \\
+bcsstk03 & SuiteSparse & 112 & 640 & Có & Có & 56/112 & Kết cấu; $\kappa\approx 6{,}79\cdot 10^6$; đường chéo từ $1{,}1\cdot 10^5$ đến $1{,}7\cdot 10^{11}$; $2D-A$ không xác định dương \\
+orsirr\_1 & SuiteSparse & 1.030 & 6.858 & Không & Không & 1.030/1.030 & Vỉa dầu, lưới $21\times21\times5$ không đều; $\kappa\approx 7{,}71\cdot 10^4$ \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\parbox{\linewidth}{\footnotesize Đ.xứng: đối xứng; XĐD: xác định dương;
+cột ``Chéo trội chặt'': số hàng chéo trội chặt / tổng số hàng.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Dữ liệu dùng cho từng thực nghiệm.}
+\label{tab:dulieu-tn}
+\begin{tabular}{@{}l l l c c c@{}}
+\toprule
+TN & Poisson & Random & C01/C02 & SuiteSparse & Số lượt solver \\
+\midrule
+TN1 & P08--P64 (4) & R\_s11\_a1,5 (1) & — & 3 & 0 (không chạy) \\
+TN2 & — & — & 2 & — & 8 \\
+TN3 & P08, P16, P32 (3) & 9 & — & 3 & 60 \\
+TN4 & P16 & R\_s11\_a1,05 (tùy chọn) & — & — & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{TN1 — Lưu trữ thưa và SpMV (RQ1)}
+\phutrach{Tiến}
+
+\tuviet{\textbf{Kết quả chính} (2--3 câu, viết sau cùng): CSR nhỏ hơn đặc từ
+9 lần (P08) đến 518 lần (P64), tỉ lệ tăng theo $N$; DIA tốt nhất cho
+Poisson nhưng tệ nhất cho ma trận bất quy tắc.}
+
+\tuviet{\textbf{Mô tả thí nghiệm}: so bộ nhớ đặc, COO, CSR, DIA; bộ nhớ
+lấy từ \texttt{nbytes} thực của mảng SciPy và CSR khớp công thức
+$12\,\mathrm{nnz}+4(N+1)$ ở cả 8 ma trận; đặc tính theo $8N^2$, chỉ cấp
+phát thật khi $N\le 1.024$; kiểm tra kết quả $Ax$ bằng \texttt{allclose};
+thời gian = trung vị 7 lần đo, mỗi lần 200 phép nhân.}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Bộ nhớ (KiB) và thời gian một phép SpMV ($\mu$s).}
+\label{tab:tn1}
+\begin{tabular}{@{}l r r r r r r r r r r r@{}}
+\toprule
+ & & & & \multicolumn{4}{c}{Bộ nhớ (KiB)} & & \multicolumn{3}{c}{Thời gian SpMV ($\mu$s)} \\
+\cmidrule(lr){5-8}\cmidrule(l){10-12}
+ID & $N$ & nnz & \shortstack{Mật độ\\(\%)} & Đặc & COO & CSR & \shortstack{DIA\\(số đ.chéo)} & \shortstack{Đặc\\/ CSR} & Đặc & \shortstack{CSR\\SciPy} & \shortstack{CSR\\Numba} \\
+\midrule
+P08        &    64 &    288 & 7,031 &    32,0 &   4,5 &   3,6 &   2,5 (5)   &   9 &   1,8 &  5,3 &  2,2 \\
+P16        &   256 &  1.216 & 1,855 &     512 &  19,0 &  15,3 &  10,0 (5)   &  34 &  10,0 &  6,3 &  6,0 \\
+P32        & 1.024 &  4.992 & 0,476 &   8.192 &  78,0 &  62,5 &  40,0 (5)   & 131 & 316,3 &  6,4 &  7,9 \\
+P64        & 4.096 & 20.224 & 0,121 & 131.072 &   316 &   253 &   160 (5)   & 518 &   —   & 25,7 & 52,6 \\
+R\_s11\_a1,5 & 256 &  1.280 & 1,953 &     512 &  20,0 &  16,0 &   808 (403) &  32 &  11,8 &  5,8 &  4,6 \\
+494\_bus   &   494 &  1.666 & 0,683 &   1.907 &  26,0 &  21,5 & 1.796 (465) &  89 &  52,5 &  6,7 &  5,7 \\
+bcsstk03   &   112 &    640 & 5,102 &    98,0 &  10,0 &   7,9 &   9,7 (11)  &  12 &   2,2 &  3,1 &  2,5 \\
+orsirr\_1  & 1.030 &  6.858 & 0,646 &   8.288 &   107 &  84,4 & 3.277 (407) &  98 &   —   & 11,6 & 10,8 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\footnotesize ``—'': không cấp phát ma trận đặc vì $N>1.024$.
+Với 6 ma trận có $N\le 1.024$, kết quả SpMV của CSR trùng phép nhân đặc
+(\texttt{allclose} đều đúng).}
+\end{table}
+
+\noindent\textbf{Nhận xét.}\par\smallskip
+
+\tuviet{\textbf{(1) Tỉ lệ tiết kiệm tăng theo $N$.} Dùng $\mathrm{nnz}\approx 5N$
+để giải thích vì sao Đặc/CSR $\approx 8N^2/(60N)$ tăng tuyến tính; dẫn
+dãy 9, 34, 131, 518; ví dụ P64: 128 MiB so với 253 KiB.}
+
+\tuviet{\textbf{(2) CSR nhỏ hơn COO — nhưng có điều kiện.} Tự suy ra điều
+kiện $\mathrm{nnz}>N+1$ từ hai công thức ở Bảng~\ref{tab:dinhdang}; cả 8
+ma trận đều thỏa, CSR tiết kiệm khoảng 17--21\%.}
+
+\tuviet{\textbf{(3) DIA phụ thuộc cấu trúc.} Poisson 5 đường chéo $\to$ DIA
+gọn nhất; bcsstk03 11 đường chéo $\approx$ CSR; 494\_bus 465, orsirr\_1
+407, Random 403 đường chéo $\to$ DIA phình to, Random còn lớn hơn cả đặc
+(808 so với 512 KiB). Kết luận: chọn định dạng theo cấu trúc, dẫn
+Hình~\ref{fig:spy}.}
+
+\tuviet{\textbf{(4) SpMV thưa không luôn nhanh hơn với hệ nhỏ.} P08,
+bcsstk03: đặc nhanh hơn (chi phí cố định mỗi lần gọi); từ $N=256$ CSR
+nhanh hơn, P32 khoảng 50 lần; Numba ngang SciPy ở ma trận nhỏ nhưng chậm
+khoảng 2 lần ở P64; số thời gian chỉ so sánh được trên cùng máy.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{hinh/tn1_spy.png}
+\caption{Biểu đồ spy: Poisson P16 có cấu trúc khối ba đường chéo với 5
+đường chéo; 494\_bus và orsirr\_1 có phần tử khác 0 rải trên hàng trăm
+đường chéo.}
+\label{fig:spy}
+\end{figure}
+

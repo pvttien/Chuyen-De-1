@@ -1,0 +1,106 @@
+% !TeX root = ../../main.tex
+% =====================================================================
+% PHẦN 2 — Tiên. Chuyển từ "Phan cua Tien (phan 2) - ban chi tiet.docx", giữ nguyên nội dung.
+% =====================================================================
+% ## 5.1. Thiết lập thực nghiệm chung
+\section{Thiết lập thực nghiệm chung}
+\phutrach{Tiên}
+
+Các thí nghiệm TN2--TN4 sử dụng cùng điều kiện triển khai để khảo sát ảnh hưởng của ma trận, phương pháp và ω đến kết quả.
+
+% ### 5.1.1. Môi trường
+\subsection{Môi trường}
+
+Nhóm sử dụng Python 3.13, NumPy 2.5, SciPy 1.18, Numba 0.68, Matplotlib 3.11, trên máy ảo Linux 2 lõi. Nhóm sử dụng SciPy để đọc, lưu CSR và đối chứng (\texttt{spsolve}, \texttt{splu}, \texttt{eigvals}); bốn solver do nhóm tự viết trên mảng CSR và biên dịch bằng Numba, nhằm bảo đảm điều kiện triển khai tương đương giữa bốn phương pháp. Vòng lặp Python thuần chậm hơn hàng trăm lần và sẽ làm sai lệch so sánh thời gian giữa Jacobi (dễ vectơ hóa) và Gauss--Seidel (bắt buộc vòng lặp).
+
+% ### 5.1.2. Quy trình cho mỗi mẫu
+\subsection{Quy trình cho mỗi mẫu}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Nhóm sinh hoặc đọc \(A\), chuẩn hóa: float64, CSR, cộng phần tử trùng, loại số 0 lưu tường minh, sắp xếp chỉ số cột.
+\item
+  Nhóm kiểm tra các điều kiện sau: \(A\) vuông, mọi phần tử hữu hạn, mọi \(a_{ii}\) ≠ 0. Không sửa đường chéo của ma trận thực tế.
+\item
+  Nhóm chọn trước nghiệm đúng \(x\) = (1, \ldots, 1) và tính \(b\) = Ax. Solver chỉ nhận \(A\), \(b\) và \(x^{(0)}\) = 0; \(x\) chỉ dùng để tính sai số sau mỗi vòng.
+\item
+  Nhóm chạy chương trình giải và lưu số vòng, số lượt quét, phần dư, sai số, trạng thái và lịch sử từng vòng.
+\item
+  Nhóm tính ρ(\(T\)) bằng trị riêng của ma trận lặp dạng đặc (khả thi vì \(N\) ≤ 1.030) để đối chiếu với tốc độ hội tụ thực nghiệm. ρ chỉ dùng phân tích, không dùng trong chương trình giải.
+\end{enumerate}
+
+Với Poisson, \(b\) = \(A\)·1 chỉ khác 0 ở các hàng sát biên (60/256 hàng với P16, giá trị 1 hoặc 2) vì mỗi hàng trong có tổng 4 − 1 − 1 − 1 − 1 = 0. Đặc điểm của vế phải không ảnh hưởng đến tính đúng đắn của phép giải nhưng có thể giải thích một phần nguyên nhân số vòng lặp thực nghiệm khác dự đoán (TN3a).
+
+% ### 5.1.3. Giao diện solver chung
+\subsection{Giao diện chương trình giải chung}
+
+\begin{Verbatim}[fontsize=\small,breaklines=true]
+def solve(A, b, method, omega=1.0, tol=1e-6, maxiter=10000, x0=None,
+          x_true=None, blowup=1e8):
+    # method: 'jacobi' | 'gs' | 'sor' | 'ssor'
+    # Trả về: x, status, iterations, sweeps, residual, error, hist_res, hist_err
+    ...
+    for k in range(1, maxiter + 1):
+        if method == 'jacobi':
+            jacobi_sweep(indptr, indices, data, diag, b, x, xnew); x, xnew = xnew, x
+        elif method in ('gs', 'sor'):
+            sor_sweep(indptr, indices, data, diag, b, x, omega, True)
+        else:  # ssor: quét xuôi rồi quét ngược
+            sor_sweep(indptr, indices, data, diag, b, x, omega, True)
+            sor_sweep(indptr, indices, data, diag, b, x, omega, False)
+        res = norm(b - A @ x) / norm(b)          # đo sau mỗi vòng hoàn chỉnh
+        if not finite(res):  status = 'loi_so';      break
+        if res <= tol:       status = 'dat_tol';     break
+        if res > blowup:     status = 'vuot_nguong'; break
+\end{Verbatim}
+
+Tiên phụ trách nhánh Jacobi, Gauss--Seidel và vòng điều khiển; nhánh SOR/SSOR do Ly viết và Tiên kiểm tra chéo.
+
+% ### 5.1.4. Tham số và chỉ tiêu
+\subsection{Tham số và chỉ tiêu}
+
+Các thí nghiệm sử dụng các tham số chung sau: tol = 10\(^{-6}\) (phần dư tương đối, chuẩn 2), maxiter = 10.000 vòng, ngưỡng vượt 10\(^{8}\). Lý do chọn phần dư thay cho tiêu chí hiệu hai bước của {[}1{]} đã nêu ở Mục 2.5.
+
+% Bảng 5.1 (đánh số tự động)
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Chỉ tiêu đo.}
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+Chỉ tiêu & Định nghĩa và cách đo \\
+\midrule
+Phần dư tương đối & ‖\(b\) − Ax‖\(_{2}\) / ‖\(b\)‖\(_{2}\); dùng để dừng \\
+Sai số tương đối & ‖\(x^{(k)}\) − \(x\)‖\(_{2}\) / ‖\(x\)‖\(_{2}\); chỉ dùng để đánh giá \\
+Số vòng, số lượt quét & Jacobi, GS, SOR: 1 lượt/vòng; SSOR: 2 lượt/vòng. So công việc theo số lượt quét \\
+Thời gian & \texttt{perf\_counter}, trung vị của 3 lần chạy; biên dịch JIT trước bằng một lần chạy khởi động; không tính thời gian dựng dữ liệu; có tính SpMV kiểm tra phần dư mỗi vòng \\
+ρ(\(T\)) & Trị riêng lớn nhất về mô-đun của ma trận lặp (SSOR: cho một vòng, tức hai lượt) \\
+Tốc độ thực đo & (\(r_{k}\) / \(r_{k−m}\))\(^{1/m}\) trên 30\% vòng cuối của lịch sử phần dư \\
+Trạng thái & Đạt tol; Hết maxiter; Vượt ngưỡng; Lỗi số (NaN/Inf); Đầu vào không hợp lệ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Quy tắc kết luận.} "Hết maxiter" không đồng nghĩa phân kỳ: phương pháp có thể hội tụ nhưng chậm. Nhóm chỉ kết luận phân kỳ khi có cả bằng chứng số (phần dư tăng theo cấp số nhân) và căn cứ lý thuyết (ρ(\(T\)) ≥ 1, hoặc vi phạm điều kiện cần và đủ như Định lý 3.6).
+
+% ### 5.1.5. Kiểm tra tính đúng trước khi đo
+\subsection{Kiểm tra tính đúng trước khi đo}
+
+\begin{itemize}
+\tightlist
+\item
+  Đối chiếu hai vòng đầu của cả bốn phương pháp với tính toán bằng phân số chính xác (TN2).
+\item
+  Chạy lại ví dụ 4 × 4 của giáo trình và so với Bảng 7.1, 7.2 của {[}1{]} (Mục 3.2.1).
+\item
+  Đối chiếu nghiệm với \nolinkurl{scipy.sparse.linalg.spsolve}.
+\item
+  Kiểm tra tốc độ hội tụ thực nghiệm bằng ρ(\(T\)) lý thuyết trên Poisson, nơi ρ có công thức đóng (TN3a).
+\end{itemize}
+
+% ### 5.1.6. Tái lập và giới hạn
+\subsection{Tái lập và giới hạn}
+
+Nhóm cố định hạt giống ngẫu nhiên (11, 22, 33). Nhóm ghi toàn bộ kết quả vào \nolinkurl{results/metrics.csv} (mỗi lượt chạy một dòng) và \nolinkurl{results/history.csv} (từng vòng). Số vòng và trạng thái là tất định; thời gian thay đổi theo máy và chỉ có ý nghĩa so sánh tương đối trên cùng máy. Các thí nghiệm chỉ sử dụng thứ tự đánh số tự nhiên. thời gian bao gồm chi phí tính phần dư (xấp xỉ một lượt quét mỗi vòng), nên chênh lệch thời gian giữa các phương pháp nhỏ hơn chênh lệch số vòng.

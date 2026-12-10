@@ -1,0 +1,35 @@
+% Tệp chính — biên dịch bằng pdfLaTeX
+\documentclass[12pt,a4paper]{report}
+\usepackage{config/preamble}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\Large\bfseries TIỂU LUẬN\par}
+\vspace{1cm}
+{\LARGE\bfseries Phương pháp lặp đơn giải hệ phương trình tuyến tính thưa\par}
+\vspace{2cm}
+{\large Nguyễn Mạnh Tiến\\[6pt] Tiên\\[6pt] Ly\par}
+\vfill
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\include{chapters/01_Nguyen_Manh_Tien/chuong1}
+\include{chapters/02_Thuy_Tien/chuong2}
+\include{chapters/03_Thuy_Tien/chuong3}
+\include{chapters/04_Ly/chuong4}
+\include{chapters/05_Thuc_nghiem/chuong5}
+\chapter*{Kết luận và hướng phát triển}
+\phantomsection
+\addcontentsline{toc}{chapter}{Kết luận và hướng phát triển}
+\input{ket_luan/RQ1_Tien}
+\input{ket_luan/RQ2_RQ3_Tien}
+\input{ket_luan/RQ4_Ly}
+\input{phu_luc/ma_nguon_Tien}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\input{tai_lieu/tai_lieu_tham_khao}
+\end{document}

@@ -1,0 +1,86 @@
+% !TeX root = ../main.tex
+% =====================================================================
+% PHẦN 2 — Tiên. Chuyển từ "Phan cua Tien (phan 2) - ban chi tiet.docx", giữ nguyên nội dung.
+% =====================================================================
+% ## Kết luận phần 2 và chuẩn bị vấn đáp
+\section*{Kết luận phần 2 và chuẩn bị vấn đáp}
+
+% ### Kết luận cho RQ2 và RQ3 (Tiên viết trong phần Kết luận chung)
+\subsection*{Kết luận cho RQ2 và RQ3 (Tiên viết trong phần Kết luận chung)}
+
+\textbf{RQ2 --- Bốn phương pháp hội tụ trong điều kiện nào?}
+
+\begin{itemize}
+\tightlist
+\item
+  Cả bốn là trường hợp riêng của khung tách \(A\) = \(M\) − \(N\) và hội tụ với mọi \(x^{(0)}\) khi và chỉ khi ρ(\(T\)) \textless{} 1 (Định lý 2.1, theo {[}1, Định lý 7.19{]}).
+\item
+  Điều kiện đủ kiểm tra trực tiếp trên \(A\): chéo trội chặt đủ cho Jacobi và Gauss--Seidel; xác định dương đủ cho Gauss--Seidel nhưng không đủ cho Jacobi, và Jacobi khi đó hội tụ khi và chỉ khi 2D − \(A\) cũng xác định dương (Bảng~\ref{tab:ch3original4}).
+\item
+  TN2 xác nhận điều này: trên C02 (xác định dương), phần dư Jacobi tăng đúng 1,6 lần mỗi vòng còn Gauss--Seidel đạt tol sau 36 vòng.
+\item
+  Ngoài các lớp trên không có thứ hạng chung giữa Jacobi và Gauss--Seidel; ví dụ trong bài tập của {[}1{]} cho cả hai chiều (Bảng~\ref{tab:ch3original3}).
+\end{itemize}
+
+\textbf{RQ3 --- Kích thước, cấu trúc và mức chéo trội ảnh hưởng thế nào?}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Kích thước:} với Poisson, ρ(\(T_{j}\)) = cos πh → 1 khi lưới mịn, nên số vòng Jacobi và Gauss--Seidel tăng tỉ lệ với \(N\) (đo được: tăng 3,35--3,47 lần khi \(N\) tăng 4 lần), còn SOR với \(ω_{opt}\) tỉ lệ với √\(N\) (tăng 1,83--1,84 lần). Tốc độ hội tụ thực nghiệm trùng ρ lý thuyết tới 6 chữ số.
+\item
+  \textbf{Cấu trúc:} cùng một phương pháp có thể có hiệu quả khác nhau tùy theo cấu trúc ma trận. Nới lỏng trên (SOR với ω \textgreater{} 1) tăng tốc mạnh trên Poisson nhưng làm chậm, thậm chí phân kỳ, trên ma trận ngẫu nhiên không đối xứng.
+\item
+  \textbf{Mức chéo trội:} α từ 1,05 lên 3 giảm số lượt quét 1,5--3,8 lần tùy phương pháp; cận ‖\(T_{j}\)\(\|_\infty\) = 1/α đúng nhưng lớn gần gấp hai lần so với ρ thực.
+\item
+  \textbf{Cách đo:} số vòng, số lượt quét và thời gian cho thứ hạng khác nhau (Gauss--Seidel ít hơn Jacobi một nửa số vòng nhưng chỉ nhanh hơn 20--50\% về thời gian; SSOR ít vòng hơn nhưng nhiều lượt quét hơn Gauss--Seidel trên ma trận ngẫu nhiên). Mọi so sánh phải nêu rõ đơn vị đo.
+\end{itemize}
+
+% ### Biên tập Mở đầu và Kết luận chung
+\subsection*{Biên tập Mở đầu và Kết luận chung}
+
+Tiên biên tập hai phần này cho cả nhóm. Việc cần làm khi ghép bài:
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  Thống nhất ký hiệu theo {[}1{]} trong toàn bài: \(T_{j}\), \(T_{g}\), \(T_{ω}\), \(A\) = \(D\) − \(L\) − \(U\), \(K\)(\(A\)), "xác định dương".
+\item[$\square$]
+  Thống nhất đánh số định lý, bảng, hình giữa phần của Tiến (Chương 1, TN1), Tiên (Chương 2--3, TN2, TN3a-\(b\)) và Ly (Chương 4, TN3c, TN4).
+\item[$\square$]
+  Kiểm tra mọi con số trong Kết luận khớp bảng kết quả (results/metrics.csv).
+\item[$\square$]
+  Mở đầu nêu đủ 4 câu hỏi nghiên cứu RQ1--RQ4 và Kết luận trả lời đủ 4 câu.
+\end{itemize}
+
+% ### Câu hỏi vấn đáp dự kiến cho Tiên
+\subsection*{Câu hỏi vấn đáp dự kiến cho Tiên}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Vì sao không dùng luôn khử Gauss cho ma trận thưa?} --- Fill-in: với Poisson 64 × 64, \(L\) và \(U\) có 524.414 phần tử so với 20.224 của \(A\) (gấp 26 lần), và tăng như \(N^{3/2}\). Phương pháp lặp chỉ cần lưu \(A\).
+\item
+  \textbf{Phát biểu và chứng minh điều kiện cần và đủ để phương pháp lặp hội tụ.} --- ρ(\(T\)) \textless{} 1 (Định lý 2.1): chiều đủ dùng chuỗi Neumann, chiều cần chọn \(x^{(0)}\) = \(x\) − \(z\).
+\item
+  \textbf{ρ(\(T\)) \textless{} 1 và ‖\(T\)‖ \textless{} 1 khác nhau thế nào?} --- ‖\(T\)‖ \textless{} 1 là điều kiện đủ; ví dụ C02 có ‖\(T_{g}\)\(\|_\infty\) = 1,6 nhưng ρ(\(T_{g}\)) ≈ 0,72 nên vẫn hội tụ.
+\item
+  \textbf{Chứng minh Jacobi hội tụ khi \(A\) chéo trội chặt.} --- ‖\(T_{j}\)\(\|_\infty\) = \(\max_{i}\) \(\sum_{j≠i}\)\textbar{}\(a_{ij}\)\textbar/\textbar{}\(a_{ii}\)\textbar{} \textless{} 1 (Định lý 3.3).
+\item
+  \textbf{\(A\) xác định dương thì Jacobi có hội tụ không?} --- Không nhất thiết; cần thêm 2D − \(A\) xác định dương (Định lý 3.6). Phản ví dụ C02: ρ(\(T_{j}\)) = 1,6. Gauss--Seidel thì luôn hội tụ (Định lý 3.5).
+\item
+  \textbf{Vì sao phần dư Jacobi trên C02 tăng đúng 1,6 lần mỗi vòng?} --- Sai số ban đầu −(1, 1, 1) là véc-tơ riêng của \(T_{j}\) ứng trị riêng −1,6.
+\item
+  \textbf{Gauss--Seidel có luôn nhanh gấp đôi Jacobi không?} --- Chỉ khi ma trận có thứ tự nhất quán (ví dụ Poisson, ba đường chéo xác định dương), và "gấp đôi" là về số vòng tiệm cận; thời gian chỉ giảm 20--50\% trong thực nghiệm. Trên ma trận ngẫu nhiên, ρ(\(T_{g}\)) khác ρ(\(T_{j}\))\(^{2}\).
+\item
+  \textbf{Vì sao Jacobi và Gauss--Seidel chậm dần khi lưới mịn?} --- ρ(\(T_{j}\)) = cos πh ≈ 1 − π\(^{2}\)h\(^{2}\)/2, nên số vòng ≈ 2,8(\(n\)+1)\(^{2}\) với tol 10\(^{-6}\); thành phần sai số trơn nhất giảm chậm nhất.
+\item
+  \textbf{Vì sao nhóm dừng theo phần dư mà không theo hiệu hai bước như giáo trình?} --- Phần dư gắn với sai số qua \(K\)(\(A\)) (Định lý 2.7) và so sánh được giữa các phương pháp; hiệu hai bước có thể nhỏ hơn sai số tới ‖\(T\)‖/(1 − ‖\(T\)‖) lần.
+\item
+  \textbf{Phần dư nhỏ có nghĩa là nghiệm đúng không?} --- Không; sai số tương đối có thể lớn hơn phần dư tương đối tới \(K\)(\(A\)) lần. Ví dụ 2 × 2 của {[}1, Mục 7.5{]} và P32 (phần dư 10\(^{-6}\), sai số 2·10\(^{-5}\)).
+\item
+  \textbf{Thuật toán của nhóm có đúng với giáo trình không?} --- Chạy lại ví dụ 4 × 4 của {[}1{]}: mọi vòng trùng Bảng 7.1, 7.2 tới 4 chữ số; Gauss--Seidel dừng sau 5 vòng như sách.
+\item
+  \textbf{Gauss--Seidel có song song hóa được không?} --- Không trực tiếp vì phụ thuộc tuần tự; với Poisson dùng thứ tự đỏ--đen để cập nhật song song từng màu.
+\end{enumerate}

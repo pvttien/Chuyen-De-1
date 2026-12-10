@@ -1,0 +1,861 @@
+% !TeX root = ../../main.tex
+
+\chapter{Phương pháp Jacobi và Gauss--Seidel}
+\phutrach{Tiên}
+
+
+
+Jacobi và Gauss--Seidel là hai phương pháp lặp 
+được xây dựng từ phép tách ma trận trình bày 
+ở Mục 2.3. Hai phương pháp khác nhau chủ yếu 
+ở cách sử dụng nghiệm xấp xỉ trong quá trình 
+cập nhật từng thành phần: Jacobi sử dụng các 
+giá trị của bước lặp trước, trong khi 
+Gauss--Seidel sử dụng ngay các giá trị vừa 
+được cập nhật.
+
+Chương này trình bày công thức lặp, cách cài 
+đặt trên ma trận thưa, điều kiện hội tụ và 
+phân tích tốc độ hội tụ của hai phương pháp 
+trên bài toán Poisson hai chiều.
+
+
+\section{Phương pháp Jacobi}
+
+Xét hệ phương trình \(Ax=b\) với 
+\(a_{ii}\neq 0\), \(i=1,\ldots,N\).
+Giải phương trình thứ \(i\) theo ẩn \(x_i\) 
+và sử dụng các giá trị xấp xỉ tại bước 
+\(k-1\), ta thu được công thức lặp Jacobi
+{[}1, (7.5){]}:
+
+\[
+x_i^{(k)}
+=\frac{1}{a_{ii}}
+\left(
+b_i-\sum_{\substack{j=1\\j\neq i}}^N
+a_{ij}x_j^{(k-1)}
+\right),
+\quad i=1,\ldots,N.
+\]
+
+Với phép tách \(A=D-L-U\), công thức trên 
+tương đương với:
+
+\[
+Dx^{(k)}=(L+U)x^{(k-1)}+b.
+\]
+
+Do đó, dạng ma trận của phương pháp Jacobi là:
+
+\[
+x^{(k)}=T_jx^{(k-1)}+c_j,
+\]
+
+trong đó:
+
+\[
+T_j=D^{-1}(L+U),\qquad c_j=D^{-1}b.
+\]
+
+Ma trận lặp \(T_j\) có các phần tử:
+
+\[
+(T_j)_{ij}=
+\begin{cases}
+-a_{ij}/a_{ii}, & i\neq j,\\
+0, & i=j.
+\end{cases}
+\]
+
+Dạng ma trận được sử dụng để phân tích 
+điều kiện hội tụ, còn công thức từng thành 
+phần được sử dụng khi triển khai thuật toán.
+
+
+
+Khi lưu trữ ma trận dưới định dạng CSR, 
+thuật toán chỉ duyệt các phần tử khác không 
+của từng hàng. Các phần tử đường chéo được 
+lưu riêng để thực hiện phép chia trong 
+công thức cập nhật.
+
+Mỗi bước lặp có độ phức tạp 
+\(O(\mathrm{nnz})\), trong đó 
+\(\mathrm{nnz}\) là số phần tử khác không 
+của ma trận. Phương pháp cần hai véc-tơ 
+để lưu nghiệm tại bước hiện tại và bước 
+trước. Do các thành phần của nghiệm được 
+cập nhật độc lập, Jacobi thuận lợi cho 
+việc tính toán song song.
+
+Một biến thể của phương pháp là Jacobi 
+có trọng số:
+
+\[
+x^{(k)}=x^{(k-1)}
++\omega D^{-1}r^{(k-1)},
+\]
+
+với ma trận lặp:
+
+\[
+T_{J,\omega}=(1-\omega)I+\omega T_j.
+\]
+
+Đối với bài toán Poisson, việc lựa chọn 
+\(\omega=2/3\) giúp suy giảm các thành 
+phần sai số tần số cao. Đây là cơ sở 
+để sử dụng Jacobi có trọng số làm phương 
+pháp làm trơn trong multigrid.
+
+
+
+\section{Phương pháp Gauss--Seidel}
+
+Khác với Jacobi, phương pháp Gauss--Seidel 
+sử dụng ngay các thành phần đã được cập 
+nhật trong cùng bước lặp. Khi tính 
+\(x_i^{(k)}\), các thành phần có chỉ số 
+\(j<i\) được lấy tại bước \(k\), còn các 
+thành phần có chỉ số \(j>i\) được lấy 
+tại bước \(k-1\).
+
+Công thức lặp có dạng {[}1, (7.8){]}:
+
+\[
+x_i^{(k)}=\frac{1}{a_{ii}}
+\left(
+b_i
+-\sum_{j=1}^{i-1}a_{ij}x_j^{(k)}
+-\sum_{j=i+1}^{N}a_{ij}x_j^{(k-1)}
+\right).
+\]
+
+Với \(A=D-L-U\), ta có:
+
+\[
+(D-L)x^{(k)}=Ux^{(k-1)}+b.
+\]
+
+Suy ra:
+
+\[
+x^{(k)}=T_gx^{(k-1)}+c_g,
+\]
+
+trong đó:
+
+\[
+T_g=(D-L)^{-1}U,\qquad
+c_g=(D-L)^{-1}b.
+\]
+
+Do \(D-L\) là ma trận tam giác dưới 
+khả nghịch, mỗi bước lặp Gauss--Seidel 
+tương ứng với một phép thế tiến.
+
+\textbf{Thuật toán 3.2.}
+Thuật toán Gauss--Seidel được thực hiện 
+tương tự Thuật toán 3.1, nhưng các thành 
+phần của véc-tơ nghiệm được cập nhật 
+trực tiếp theo thứ tự \(i=1,\ldots,N\).
+
+
+Tương tự Jacobi, mỗi bước lặp 
+Gauss--Seidel có độ phức tạp 
+\(O(\mathrm{nnz})\). Tuy nhiên, việc 
+cập nhật trực tiếp cho phép phương 
+pháp chỉ sử dụng một véc-tơ nghiệm.
+
+Sự phụ thuộc giữa các thành phần 
+trong cùng bước lặp hạn chế khả năng 
+tính toán song song và làm cho kết 
+quả phụ thuộc vào thứ tự đánh số ẩn.
+
+Đối với lưới Poisson, có thể sử dụng 
+kỹ thuật tô màu đỏ--đen để tổ chức 
+cập nhật song song {[}8{]}. Trong 
+phạm vi thực nghiệm của tiểu luận, 
+nhóm sử dụng thứ tự đánh số tự nhiên.
+
+
+Kết quả tại từng bước lặp phù hợp với 
+Bảng 7.1 và 7.2 của tài liệu {[}1{]}, 
+ngoại trừ một sai khác nhỏ do làm tròn. 
+Với cùng tiêu chuẩn dừng, Gauss--Seidel 
+cần 5 bước, trong khi Jacobi cần 9 bước. 
+Giáo trình ghi nhận Jacobi dừng ở bước 
+thứ 10, mặc dù tỷ số dừng tại bước thứ 
+9 đã nhỏ hơn \(10^{-3}\).
+
+Bán kính phổ của hai ma trận lặp lần 
+lượt là \(\rho(T_j)\approx0{,}426\) 
+và \(\rho(T_g)\approx0{,}090\). Kết 
+quả này phù hợp với tốc độ hội tụ 
+quan sát được trong thực nghiệm. 
+Do ma trận hệ số chéo trội chặt, 
+cả hai phương pháp đều hội tụ với 
+mọi giá trị khởi tạo.
+
+
+\section{Điều kiện hội tụ}
+
+Theo Định lý 2.1, điều kiện cần và đủ 
+để Jacobi và Gauss--Seidel hội tụ với 
+mọi giá trị khởi tạo lần lượt là:
+
+\[
+\rho(T_j)<1,\qquad \rho(T_g)<1.
+\]
+
+Đối với các hệ phương trình có kích 
+thước lớn, việc xác định trực tiếp 
+bán kính phổ có thể tốn kém. Vì vậy, 
+các định lý dưới đây xem xét điều 
+kiện hội tụ dựa trên tính chất của 
+ma trận hệ số \(A\).
+
+
+\textbf{Định lý 3.3} {[}1, Định lý 7.21{]}.
+Nếu \(A\) chéo trội chặt theo hàng thì 
+phương pháp Jacobi hội tụ với mọi 
+\(x^{(0)}\).
+
+\emph{Chứng minh.}
+Từ cấu trúc của ma trận lặp Jacobi 
+và giả thiết chéo trội chặt, ta có:
+
+\[
+\|T_j\|_\infty
+=\max_i\sum_{j\neq i}
+\frac{|a_{ij}|}{|a_{ii}|}<1.
+\]
+
+Theo Bổ đề 2.2,
+
+\[
+\rho(T_j)\leq\|T_j\|_\infty<1.
+\]
+
+Áp dụng Định lý 2.1, phương pháp 
+Jacobi hội tụ với mọi \(x^{(0)}\).
+\hfill\(\square\)
+
+
+\textbf{Định lý 3.4} {[}1, Định lý 7.21{]}.
+Nếu \(A\) chéo trội chặt theo hàng thì 
+phương pháp Gauss--Seidel hội tụ với 
+mọi \(x^{(0)}\).
+
+\emph{Chứng minh.}
+Đặt:
+
+\[
+r_i=\sum_{j<i}\frac{|a_{ij}|}{|a_{ii}|},
+\qquad
+s_i=\sum_{j>i}\frac{|a_{ij}|}{|a_{ii}|}.
+\]
+
+Theo giả thiết, \(r_i+s_i<1\) với mọi \(i\).
+Từ công thức lặp Gauss--Seidel, sai số 
+tại bước \(k\) thỏa mãn:
+
+\[
+e_i^{(k)}
+=-\frac{1}{a_{ii}}
+\left(
+\sum_{j<i}a_{ij}e_j^{(k)}
++\sum_{j>i}a_{ij}e_j^{(k-1)}
+\right).
+\]
+
+Chọn \(i\) sao cho 
+\(|e_i^{(k)}|=\|e^{(k)}\|_\infty\).
+Khi đó:
+
+\[
+\|e^{(k)}\|_\infty
+\leq r_i\|e^{(k)}\|_\infty
++s_i\|e^{(k-1)}\|_\infty.
+\]
+
+Suy ra:
+
+\[
+\|e^{(k)}\|_\infty
+\leq\gamma\|e^{(k-1)}\|_\infty,
+\qquad
+\gamma=\max_i\frac{s_i}{1-r_i}<1.
+\]
+
+Do đó \(e^{(k)}\to0\) khi \(k\to\infty\).
+\hfill\(\square\)
+
+Mặt khác, từ \(r_i+s_i<1\), ta có:
+
+\[
+\frac{s_i}{1-r_i}\leq r_i+s_i.
+\]
+
+Do đó:
+
+\[
+\gamma\leq\max_i(r_i+s_i)
+=\|T_j\|_\infty.
+\]
+
+Như vậy, đối với ma trận chéo trội 
+chặt, cận co theo chuẩn vô cùng của 
+Gauss--Seidel không lớn hơn cận co 
+tương ứng của Jacobi.
+
+
+
+\textbf{Định lý 3.5}
+{[}1, bài tập cuối Mục 7.3{]}.
+Nếu \(A\) đối xứng xác định dương thì 
+Gauss--Seidel hội tụ với mọi \(x^{(0)}\).
+
+\emph{Chứng minh.}
+Do \(A\) đối xứng xác định dương, 
+ta có \(U=L^t\) và \(D\) xác định dương.
+
+Đặt \(M=D-L\). Với mọi \(e\neq0\), 
+đặt \(y=M^{-1}Ae\). Khi đó:
+
+\[
+T_ge=e-y,\qquad Ae=My.
+\]
+
+Xét chuẩn năng lượng:
+
+\[
+\begin{aligned}
+\|T_ge\|_A^2
+&=\|e-y\|_A^2\\
+&=\|e\|_A^2-2y^tAe+y^tAy\\
+&=\|e\|_A^2-y^t(M+M^t-A)y\\
+&=\|e\|_A^2-y^tDy.
+\end{aligned}
+\]
+
+Vì \(D\) xác định dương và \(y\neq0\), 
+suy ra:
+
+\[
+\|T_ge\|_A<\|e\|_A.
+\]
+
+Do mặt cầu đơn vị theo chuẩn năng lượng 
+là tập compact, bất đẳng thức trên cho:
+
+\[
+\rho(T_g)\leq\|T_g\|_A<1.
+\]
+
+Theo Định lý 2.1, phương pháp hội tụ 
+với mọi \(x^{(0)}\).
+\hfill\(\square\)
+
+
+\textbf{Định lý 3.6} {[}2, Chương 4{]}.
+Cho \(A\) đối xứng xác định dương. 
+Phương pháp Jacobi hội tụ với mọi 
+\(x^{(0)}\) khi và chỉ khi \(2D-A\) 
+xác định dương.
+
+\emph{Chứng minh.}
+Đặt:
+
+\[
+\widehat{A}=D^{-1/2}AD^{-1/2}.
+\]
+
+Ma trận \(\widehat{A}\) đối xứng xác 
+định dương nên có các trị riêng 
+\(\mu_i>0\).
+
+Do:
+
+\[
+T_j=I-D^{-1}A
+=D^{-1/2}(I-\widehat{A})D^{1/2},
+\]
+
+ma trận \(T_j\) đồng dạng với 
+\(I-\widehat{A}\) và có các trị 
+riêng \(1-\mu_i\). Vì vậy:
+
+\[
+\begin{aligned}
+\rho(T_j)<1
+&\iff 0<\mu_i<2,\quad\forall i\\
+&\iff 2I-\widehat{A}
+\text{ xác định dương}\\
+&\iff 2D-A
+\text{ xác định dương}.
+\end{aligned}
+\]
+
+Tương đương cuối cùng suy ra từ:
+
+\[
+2D-A=D^{1/2}
+(2I-\widehat{A})D^{1/2}.
+\]
+
+Áp dụng Định lý 2.1, ta có điều 
+phải chứng minh.
+\hfill\(\square\)
+
+Định lý 3.5 và 3.6 cho thấy tính 
+xác định dương của ma trận hệ số 
+đủ để bảo đảm sự hội tụ của 
+Gauss--Seidel, nhưng chưa đủ đối 
+với Jacobi.
+
+Xét ma trận C02 trong thực nghiệm TN2:
+
+\[
+A=
+\begin{pmatrix}
+1&0.8&0.8\\
+0.8&1&0.8\\
+0.8&0.8&1
+\end{pmatrix}.
+\]
+
+Ma trận \(A\) có các trị riêng 
+\(2{,}6;\,0{,}2;\,0{,}2\), nên 
+xác định dương. Tuy nhiên, do 
+\(D=I\), ma trận lặp Jacobi có 
+bán kính phổ:
+
+\[
+\rho(T_j)=|1-2{,}6|=1{,}6>1.
+\]
+
+Vì vậy, Jacobi không hội tụ với mọi 
+giá trị khởi tạo, trong khi 
+Gauss--Seidel hội tụ theo Định lý 3.5.
+
+
+\textbf{Định lý 3.7 (Stein--Rosenberg)}
+{[}1, Định lý 7.22{]}.
+
+Nếu \(a_{ij}\leq0\) với mọi \(i\neq j\)
+và \(a_{ii}>0\) với mọi \(i\), thì 
+xảy ra đúng một trong bốn trường hợp:
+
+\[
+\begin{aligned}
+\text{(i)}\quad&
+0\leq\rho(T_g)<\rho(T_j)<1;\\
+\text{(ii)}\quad&
+1<\rho(T_j)<\rho(T_g);\\
+\text{(iii)}\quad&
+\rho(T_j)=\rho(T_g)=0;\\
+\text{(iv)}\quad&
+\rho(T_j)=\rho(T_g)=1.
+\end{aligned}
+\]
+
+Chứng minh được trình bày trong {[}5{]}.
+
+Trong lớp ma trận trên, Jacobi và 
+Gauss--Seidel có cùng tính chất hội 
+tụ đối với mọi giá trị khởi tạo. 
+Khi bán kính phổ của hai phương pháp 
+nằm trong khoảng \((0,1)\), 
+Gauss--Seidel có tốc độ hội tụ tiệm 
+cận cao hơn Jacobi.
+
+Kết quả này không áp dụng cho mọi 
+ma trận. Bảng~\ref{tab:ch3original3} trình bày hai 
+phản ví dụ từ tài liệu {[}1{]}, 
+trong đó một phương pháp hội tụ 
+với mọi giá trị khởi tạo còn phương 
+pháp kia không có tính chất này.
+
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Hai hệ 3 × 3 có nghiệm (1, 2, −1) trong bài tập của giáo trình.}
+\begin{tabularx}{\linewidth}{@{}L L r L@{}}
+\toprule
+Hệ & ρ(\(T_{j}\)) & ρ(\(T_{g}\)) & Kết luận \\
+\midrule
+2x\(_{1}\) − \(x_{2}\) + \(x_{3}\) = −1; 2x\(_{1}\) + 2x\(_{2}\) + 2x\(_{3}\) = 4; −\(x_{1}\) − \(x_{2}\) + 2x\(_{3}\) = −5 & √5/2 ≈ 1,118 & 0,5 & Jacobi phân kỳ, Gauss--Seidel hội tụ \\
+\(x_{1}\) + 2x\(_{2}\) − 2x\(_{3}\) = 7; \(x_{1}\) + \(x_{2}\) + \(x_{3}\) = 2; 2x\(_{1}\) + 2x\(_{2}\) + \(x_{3}\) = 5 & 0 & 2 & Jacobi hội tụ (sau hữu hạn bước vì \(T_{j}\) lũy linh), Gauss--Seidel phân kỳ \\
+\bottomrule
+\end{tabularx}
+\label{tab:ch3original3}
+\end{table}
+
+Các kết quả trên cho thấy khả năng 
+hội tụ của Jacobi và Gauss--Seidel 
+phụ thuộc vào cấu trúc của ma trận 
+hệ số. Do đó, không thể thiết lập 
+một thứ tự ưu tiên chung giữa hai 
+phương pháp cho mọi hệ phương trình 
+tuyến tính.
+
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Tóm tắt điều kiện đủ (✓ = bảo đảm hội tụ).}
+\begin{tabularx}{\linewidth}{@{}L L L L@{}}
+\toprule
+Tính chất của \(A\) & Jacobi & Gauss--Seidel & Nguồn \\
+\midrule
+Chéo trội chặt & ✓ & ✓ & Định lý 3.3, 3.4 \\
+Xác định dương & ✓ khi và chỉ khi 2D − \(A\) xác định dương & ✓ & Định lý 3.5, 3.6 \\
+\(a_{ij}\) ≤ 0 (\(i\) ≠ \(j\)), \(a_{ii}\) \textgreater{} 0 & Cùng hội tụ hoặc cùng phân kỳ với GS & GS nhanh hơn khi hội tụ & Định lý 3.7 \\
+Không thuộc các lớp trên & Phải xét ρ(\(T_{j}\)) & Phải xét ρ(\(T_{g}\)) & Định lý 2.5 \\
+\bottomrule
+\end{tabularx}
+\label{tab:ch3original4}
+\end{table}
+
+\section{Phân tích trên bài toán mẫu Poisson 2D}
+
+Xét bài toán Poisson:
+
+\[
+-\Delta u=f
+\quad\text{trên }\Omega=(0,1)^2,
+\qquad u|_{\partial\Omega}=0.
+\]
+
+Rời rạc hóa bằng sơ đồ sai phân hữu hạn 
+năm điểm trên lưới đều \(n\times n\) 
+điểm trong, với bước lưới \(h=1/(n+1)\), 
+thu được hệ phương trình gồm \(N=n^2\) ẩn:
+
+\[
+4u_{i,j}-u_{i-1,j}-u_{i+1,j}
+-u_{i,j-1}-u_{i,j+1}=h^2f_{i,j}.
+\]
+
+Ma trận hệ số có dạng:
+
+\[
+A=I\otimes H+H\otimes I,
+\]
+
+trong đó:
+
+\[
+H=\mathrm{tridiag}(-1,2,-1).
+\]
+
+\textbf{Phổ của ma trận hệ số.}
+
+Xét véc-tơ \(v_k\) có các thành phần:
+
+\[
+(v_k)_i=\sin(ik\pi h),
+\qquad k=1,\ldots,n.
+\]
+
+Sử dụng công thức lượng giác và điều 
+kiện biên, ta có:
+
+\[
+\begin{aligned}
+(Hv_k)_i
+&=2\sin(ik\pi h)
+-\sin((i-1)k\pi h)\\
+&\quad-\sin((i+1)k\pi h)\\
+&=(2-2\cos(k\pi h))(v_k)_i.
+\end{aligned}
+\]
+
+Do đó, các trị riêng của \(H\) là:
+
+\[
+\lambda_k(H)=2-2\cos(k\pi h).
+\]
+
+Từ tính chất của tích Kronecker, 
+ma trận \(A\) có các trị riêng:
+
+\[
+\lambda_{jk}
+=4-2\cos(j\pi h)-2\cos(k\pi h),
+\quad 1\leq j,k\leq n.
+\]
+
+Tất cả các trị riêng đều dương, 
+do đó \(A\) đối xứng xác định dương.
+
+Khi \(h\to0\), ta có:
+
+\[
+\lambda_{\min}(A)\approx2\pi^2h^2,
+\qquad
+\lambda_{\max}(A)\approx8.
+\]
+
+Số điều kiện theo chuẩn 2 là:
+
+\[
+K_2(A)
+=\frac{\lambda_{\max}(A)}
+{\lambda_{\min}(A)}
+\approx\frac{4}{\pi^2h^2}
+=O(N).
+\]
+
+Như vậy, số điều kiện của ma trận 
+tăng theo kích thước hệ phương trình.
+
+\textbf{Bán kính phổ của Jacobi và 
+Gauss--Seidel.}
+
+Do \(D=4I\), ma trận lặp Jacobi là:
+
+\[
+T_j=I-\frac14A.
+\]
+
+Các trị riêng tương ứng có dạng:
+
+\[
+\mu_{jk}
+=1-\frac{\lambda_{jk}}4
+=\frac{\cos(j\pi h)+\cos(k\pi h)}2.
+\]
+
+Giá trị tuyệt đối lớn nhất đạt tại 
+\((j,k)=(1,1)\) và \((n,n)\), do đó:
+
+\[
+\rho(T_j)=\cos(\pi h)
+\approx1-\frac{\pi^2h^2}{2}.
+\]
+
+Ma trận Poisson với thứ tự đánh số 
+tự nhiên có tính thứ tự nhất quán. 
+Theo kết quả của Young {[}5{]}:
+
+\[
+\rho(T_g)=\rho(T_j)^2
+=\cos^2(\pi h)
+\approx1-\pi^2h^2.
+\]
+
+Vì \(0<\rho(T_j)<1\), cả hai 
+phương pháp đều hội tụ. Tuy nhiên, 
+bán kính phổ tiến gần tới 1 khi 
+lưới được làm mịn, dẫn đến tốc độ 
+hội tụ giảm.
+
+\textbf{Số bước lặp và độ phức tạp.}
+
+Áp dụng công thức ước lượng số bước 
+lặp tại Mục 2.4, với mức giảm sai 
+số \(\varepsilon\), ta có:
+
+\[
+k_J\approx
+\frac{2\ln(1/\varepsilon)}{\pi^2}
+(n+1)^2,
+\]
+
+và:
+
+\[
+k_{GS}\approx\frac{k_J}{2}.
+\]
+
+Với \(\varepsilon=10^{-6}\):
+
+\[
+k_J\approx2{,}80(n+1)^2.
+\]
+
+Do \(N=n^2\), số bước lặp của hai 
+phương pháp có bậc \(O(N)\) theo 
+ước lượng tiệm cận trên. Mỗi bước 
+lặp có chi phí \(O(N)\), vì ma trận 
+Poisson có khoảng \(5N\) phần tử 
+khác không. Tổng chi phí tính toán 
+ước lượng là \(O(N^2)\).
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Bán kính phổ và số vòng dự đoán (\(k\) = ln 10\(^{-6}\) / ln ρ) theo kích thước lưới.}
+\begin{tabularx}{\linewidth}{@{}r r r R R L L@{}}
+\toprule
+Lưới \(n\) × \(n\) & \(N\) & \(h\) & ρ(\(T_{j}\)) = cos πh & ρ(\(T_{g}\)) = cos\(^{2}\) πh & \(k\) Jacobi & \(k\) Gauss--Seidel \\
+\midrule
+8 × 8 & 64 & 1/9 & 0,93969 & 0,88302 & 222 & 111 \\
+16 × 16 & 256 & 1/17 & 0,98297 & 0,96624 & 804 & 402 \\
+32 × 32 & 1.024 & 1/33 & 0,99547 & 0,99096 & 3.044 & 1.522 \\
+64 × 64 & 4.096 & 1/65 & 0,99883 & 0,99767 & 11.824 & 5.912 \\
+1000 × 1000 & 10\(^{6}\) & 1/1001 & 0,999995 & 0,99999 & ≈ 2,8·10\(^{6}\) & ≈ 1,4·10\(^{6}\) \\
+\bottomrule
+\end{tabularx}
+\label{tab:ch3original5}
+\end{table}
+
+Kết quả tại Bảng~\ref{tab:ch3original5} cho thấy số 
+bước lặp tăng nhanh theo kích thước 
+lưới. Mặc dù Gauss--Seidel có số 
+bước lặp ước lượng bằng khoảng một 
+nửa Jacobi, hai phương pháp có cùng 
+bậc độ phức tạp tính toán trên bài 
+toán Poisson 2D.
+
+\textbf{Phân tích sai số theo tần số.}
+
+Khai triển sai số ban đầu theo hệ 
+véc-tơ riêng \(v_j\otimes v_\ell\), 
+ta có:
+
+\[
+e^{(0)}
+=\sum_{j,\ell}c_{j\ell}
+(v_j\otimes v_\ell).
+\]
+
+Sau \(k\) bước Jacobi:
+
+\[
+e^{(k)}
+=\sum_{j,\ell}c_{j\ell}\mu_{j\ell}^{k}
+(v_j\otimes v_\ell).
+\]
+
+Các thành phần sai số tần số thấp 
+có trị riêng gần 1 nên suy giảm 
+chậm. Các thành phần có trị riêng 
+gần 0 được loại bỏ nhanh hơn.
+
+Đối với Jacobi thông thường, một 
+số thành phần tần số cao cũng suy 
+giảm chậm do trị riêng gần \(-1\). 
+Jacobi có trọng số giúp khắc phục 
+hạn chế này thông qua việc điều 
+chỉnh phổ của ma trận lặp.
+
+Đây là cơ sở của phương pháp 
+multigrid, trong đó các bước lặp 
+được sử dụng để làm trơn sai số 
+trước khi xử lý các thành phần 
+tần số thấp trên lưới thô hơn.
+
+
+\section{Ví dụ tính tay trên hệ C01}
+
+Xét hệ phương trình C01 được sử dụng 
+trong thực nghiệm TN2:
+
+\[
+\begin{cases}
+4x_1-x_2=3,\\
+-x_1+4x_2-x_3=2,\\
+-x_2+4x_3=3.
+\end{cases}
+\]
+
+Hệ có nghiệm đúng \(x=(1,1,1)^t\). 
+Chọn nghiệm khởi tạo \(x^{(0)}=0\).
+
+Ma trận lặp Jacobi có dạng:
+
+\[
+T_j=\frac14
+\begin{pmatrix}
+0&1&0\\
+1&0&1\\
+0&1&0
+\end{pmatrix}.
+\]
+
+Từ phương trình đặc trưng:
+
+\[
+\det(T_j-\lambda I)
+=-\lambda\left(\lambda^2-\frac18\right),
+\]
+
+suy ra:
+
+\[
+\rho(T_j)=\frac{1}{2\sqrt2}
+\approx0{,}3536.
+\]
+
+Tương tự, ma trận lặp Gauss--Seidel là:
+
+\[
+T_g=
+\begin{pmatrix}
+0&\frac14&0\\
+0&\frac1{16}&\frac14\\
+0&\frac1{64}&\frac1{16}
+\end{pmatrix}.
+\]
+
+Do:
+
+\[
+\det(T_g-\lambda I)
+=-\lambda^2\left(\lambda-\frac18\right),
+\]
+
+ta có:
+
+\[
+\rho(T_g)=\frac18=\rho(T_j)^2.
+\]
+
+Ma trận hệ số chéo trội chặt nên 
+cả hai phương pháp đều hội tụ. 
+Kết quả tính toán trong ba bước 
+lặp đầu tiên được trình bày dưới đây.
+
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Sai số lớn nhất ‖\(x^{(k)}\) − x\(\|_\infty\).}
+\begin{tabularx}{\linewidth}{@{}r L L@{}}
+\toprule
+\(k\) & Jacobi & Gauss--Seidel \\
+\midrule
+0 & 1 & 1 \\
+1 & 1/2 = 0,5 & 5/16 ≈ 0,3125 \\
+2 & 1/8 = 0,125 & 5/64 ≈ 0,0781 \\
+3 & 1/16 = 0,0625 & 5/512 ≈ 0,0098 \\
+\bottomrule
+\end{tabularx}
+\label{tab:ch3original6}
+\end{table}
+
+Kết quả tại Bảng~\ref{tab:ch3original6} cho thấy sai số 
+của Gauss--Seidel giảm nhanh hơn 
+Jacobi trên hệ C01.
+
+Đối với Jacobi, sai số sau hai bước 
+lặp liên tiếp giảm theo hệ số:
+
+\[
+\rho(T_j)^2=\frac18.
+\]
+
+Đối với Gauss--Seidel, từ bước lặp 
+thứ hai trở đi, sai số giảm theo 
+hệ số \(1/8\) sau mỗi bước.
+
+Kết quả này phù hợp với quan hệ 
+\(\rho(T_g)=\rho(T_j)^2\) và minh 
+họa sự khác biệt về tốc độ hội tụ 
+của hai phương pháp trên hệ C01.

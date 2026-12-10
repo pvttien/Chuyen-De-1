@@ -1,0 +1,111 @@
+\ProvidesPackage{preamble}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T5]{fontenc}
+\RequirePackage[vietnamese]{babel}
+\RequirePackage[a4paper,margin=2.5cm]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs,tabularx,array}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\tikzset{dinh/.style={circle,draw,thick,minimum size=6mm,inner sep=0pt,font=\small},
+  canh/.style={thick},lapday/.style={thick,red!80!black,dashed}}
+% \luoi{cấp}{ô khác 0 ban đầu: hàng/cột,...}{ô lấp đầy: hàng/cột,...}
+\newcommand{\luoi}[3]{\begin{tikzpicture}[scale=0.38]
+  \foreach \r/\c in {#2} \fill[blue!55!black] (\c-0.9,-\r+0.1) rectangle ++(0.8,0.8);
+  \edef\ld{#3}\ifx\ld\empty\else
+  \foreach \r/\c in {#3} \fill[red!75] (\c-0.9,-\r+0.1) rectangle ++(0.8,0.8);\fi
+  \draw[gray!60] (0,0) grid (#1,-#1);
+  \end{tikzpicture}}
+\RequirePackage{algorithm}
+\RequirePackage[noend]{algpseudocode}
+\RequirePackage{caption}
+\RequirePackage{hyperref}
+\RequirePackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{‖}{\ensuremath{\|}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}
+\newunicodechar{⇐}{\ensuremath{\Leftarrow}}
+\newunicodechar{⇔}{\ensuremath{\Leftrightarrow}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{⊗}{\ensuremath{\otimes}}
+\newunicodechar{∎}{\ensuremath{\blacksquare}}
+\newunicodechar{✓}{\ensuremath{\checkmark}}
+\newunicodechar{½}{\ensuremath{\tfrac12}}
+\newunicodechar{Σ}{\ensuremath{\sum}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\RequirePackage{fvextra}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% ---- Ô đánh dấu chỗ cần tự viết -------------------------------------
+\newcommand{\tuviet}[1]{%
+  \par\noindent\fcolorbox{orange}{yellow!15}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+  \textbf{[Tiến viết]} #1}}\par\medskip}
+% ---- Bản nháp do Claude viết: Tiến sửa lại bằng lời của mình rồi đổi
+%      \nhap{...} thành nội dung thường (xóa "\nhap{" và dấu "}" cuối) ----
+\newcommand{\nhap}[1]{%
+  \par\noindent\fcolorbox{green!50!black}{green!6}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+  {\small\textbf{[Nháp — Tiến sửa lại]}}\par #1}}\par\medskip}
+
+\captionsetup{labelsep=period}
+\floatname{algorithm}{Giả mã}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+
+% Quy cách trình bày thống nhất
+\RequirePackage{setspace}
+\RequirePackage{enumitem}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\setstretch{1.25}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=1.25cm,labelsep=.5em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlist[enumerate,2]{label*=.\arabic*,leftmargin=1.25cm,labelsep=.5em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[itemize]{leftmargin=1.25cm,labelsep=.5em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\titleformat{\chapter}[display]{\normalfont\bfseries\Large}{\chaptertitlename\ \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{.75em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{.75em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\normalsize}{\thesubsubsection}{.75em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+\setlength{\cftsecindent}{1.25em}
+\setlength{\cftsubsecindent}{3.5em}
+\setlength{\cftsubsubsecindent}{6em}
+\setlength{\cftsecnumwidth}{2.5em}
+\setlength{\cftsubsecnumwidth}{3.2em}
+\setlength{\cftsubsubsecnumwidth}{4em}
+\setlength{\cftbeforechapskip}{7pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt,justification=centering}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\hypersetup{hidelinks,bookmarksnumbered=true}
+\newcommand{\phutrach}[1]{\par\noindent\textit{Phụ trách: #1.}\par\smallskip}

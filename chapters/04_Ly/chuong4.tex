@@ -1,0 +1,130 @@
+% !TeX root = ../../main.tex
+
+\chapter{Phương pháp SOR và SSOR}
+\phutrach{Ly}
+
+
+\section{Phương pháp SOR}
+Phương pháp SOR được xây dựng dựa trên cốt lõi của Gauss–Seidel, tuy nhiên thay vì cập nhật nghiệm bằng giá trị $\tilde{x}_{i}$ tính được từ Gauss–Seidel, SOR sử dụng một tham số nới lỏng $\omega$ để lấy tổ hợp có trọng số giữa giá trị nghiệm cũ và giá trị $\tilde{x}_{i}$. 
+\begin{equation}
+    \label{eq:sor_update}
+    x_i^{(k+1)} = (1 - \omega)\,x_i^{(k)} + \omega\,\tilde{x}_i
+\end{equation}
+Tuỳ theo giá trị của $\omega$ ta lại có một kiểu SOR khác nhau:
+\begin{itemize}
+    \item Với $\omega = 1$: $x_i^{(k+1)} = \tilde{x}_i$ - Đây chính là giá trị tính được từ Gauss–Seidel
+
+\item Với $0 < \omega < 1$ (Nới lỏng dưới): Nghiệm mới nằm ở giữa $x_i^{(k)}$ và $\tilde{x}_i$ , được sử dụng một bước hãm lại bước nhảy giá trị nghiệm mới để đảm bảo tính ổn định cho các trường hợp khó hội tụ như Gauss–Seidel đi zíc zắc hay nhảy vọt quá nghiệm thực.
+\item Với $\omega > 1$ (Nới lỏng trên): Nghiệm mới vượt quá $\tilde{x}_i$ cùng hướng, thường được sử dụng trong trường hợp Gauss–Seidel hội tụ quá chậm để đẩy nhanh tốc độ, giảm bớt số vòng lặp.
+\end{itemize}
+
+Ý tưởng của phương pháp SOR còn được thể hiện góc nhìn qua phần dư. Ở phương trình thứ $i$, trước khi cập nhật $x_i$, ta gọi $r_i$ là độ lệch giữa vế trái hiện tại và vế phải $b_i$. Ở phương pháp Gauss–Seidel, ta sẽ chọn nghiệm mới sao cho phần dư đó bị triệt tiêu, tức là $x_i \leftarrow x_i + \frac{r_i}{a_{ii}}$. Trong khi đó với SOR, việc ép phần dư đó về 0 chưa chắc đã khiến toàn bộ vecto phần dư giảm nhanh nhất, do vậy ta thực hiện nhân lượng hiệu chỉnh đó với $\omega$, tức $x_i \leftarrow x_i + \omega \frac{r_i}{a_{ii}}$ để rút ngắn quãng đường tới nghiệm thực.
+
+Ta xét dạng ma trận và chi phí cài đặt ứng với phương pháp SOR. Với phép tách $A = M - N$ và quy ước $A = D - L - U$ (trong đó $D$ là ma trận đường chéo của $A$, $-L$ và $-U$ lần lượt là phần tam giác dưới chặt và tam giác trên chặt của $A$), ta có:
+$$M = \frac{1}{\omega}D - L, \qquad N = \frac{1 - \omega}{\omega}D + U$$
+do đó, ma trận lặp là:
+$$T_\omega = (D - \omega L)^{-1}\big[(1 - \omega)D + \omega U\big]$$
+Về cơ bản, cài đặt cho SOR gần giống khi làm việc với Gauss–Seidel, ta sẽ chỉ sử dụng một vecto nghiệm $x$  và thực hiện ghi đè trong quá trình quét từng hàng. Điểm khác biệt là ở cuối mỗi hàng $i$, với $s = b_i - \sum_{j \ne i} a_{ij} x_j$, giá trị mới được tính bằng công thức:
+$$x_i = (1 - \omega) x_i + \omega \frac{s}{a_{ii}}$$
+Do đó chi phí bộ nhớ và tính toán mỗi vòng lặp của SOR vẫn giống như Gauss–Seidel, giá trị lớn nhất mà SOR mang lại là khi chọn được một $\omega$ tốt ta có thể giảm mạnh được số vòng lặp.
+
+\subsection{Điều kiện hội tụ theo $\omega$}
+\textbf{Định lý 4.1 (Kahan) - Điều kiện cần}: Với mọi ma trận $A$ có các phần tử đường chéo khác $0$, bán kính phổ của SOR luôn thỏa mãn:
+$$\rho(T_\omega) \ge \lvert \omega - 1 \rvert$$
+Do vậy SOR chỉ có thể hội tụ khi $0 < \omega < 2$.
+
+\textbf{Định lý 4.2 (Ostrowski–Reich) - Điều kiện đủ:} Nếu $A$ đối xứng xác định dương, thì SOR hội tụ với mọi $x^{(0)}$ khi và chỉ khi $0 < \omega < 2$.
+
+Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, định lý Ostrowski–Reich chính là kết quả hội tụ của Gauss–Seidel cho ma trận xác định dương (Định lý 3.3). 
+Ngoài ra, cần lưu ý hai trường hợp hội tụ với điều kiện \textit{"đối xứng xác định dương"} và \textit{"chéo trội chặt theo hàng"}: Với ma trận $A$ chéo trội chặt theo hàng và không đối xứng xác định dương, SOR chỉ đảm bảo hội tụ với $0 < \omega \le 1$, việc chọn $\omega > 1$ có thể dẫn đến phân kỳ.
+
+\subsection{$\omega$ tối ưu và định lý Young}
+Việc xác định được khoảng của $\omega$ đảm bảo việc phương pháp lặp SOR hội tụ, tuy nhiên khi ứng dụng trong thực tế, ta lại quan tâm tới việc lựa chọn giá trị $\omega$ tốt nhất, hay còn gọi là $\omega$ tối ưu, để đạt tốc độ hội tụ nhanh nhất.
+
+\textbf{Định lý 4.3 (Young):}
+Cho ma trận $A$ có cấu trúc thứ tự nhất quán (consistently ordered) và ma trận lặp Jacobi $T_j$ chỉ có giá trị riêng thực với $\rho_J = \rho(T_j) < 1$.
+Khi đó mỗi giá trị riêng $\lambda$ của SOR ($T_\omega$) và mỗi giá trị riêng $\mu$ của Jacobi ($T_j$) liên hệ với nhau thông qua phương trình:
+$$(\lambda + \omega - 1)^2 = \lambda \, \omega^2 \, \mu^2$$
+Giải bài toán cực tiểu hoá $\max \lvert \lambda \rvert$ từ phương trình bậc hai trên ta tìm được giá trị $\omega$ tối ưu sao cho bán kính phổ là nhỏ nhất:
+$$\omega_{\text{opt}} = \frac{2}{1 + \sqrt{1 - \rho_J^2}}, \qquad \rho(T_{\omega_{\text{opt}}}) = \omega_{\text{opt}} - 1$$
+Trong thực tế, việc tìm kiếm $\omega_{\text{opt}}$ không phải lúc nào cũng dễ dàng và tiêu tốn ít tài nguyên. Do đó trong trường hợp không xác định được giá trị $\omega_{\text{opt}}$ cụ thể, việc lựa chọn $\omega > \omega_{\text{opt}}$ một chút thường tốt hơn so với việc chọn giá trị nhỏ hơn. Nhận xét này sẽ được thực nghiệm trên dữ liệu thực tế ở TN4.
+
+\subsection{Phân tích trên bài toán mẫu Poisson 2D}
+Ta có lưới Poisson 2D kích thước $n \times n$ ($N = n^2$ ẩn, bước $h = \frac{1}{n+1}$). Từ chương 3 ta đã tính được $\rho_J = \cos(\pi h)$, thay vào công thức Young ta có:
+$$\omega_{\text{opt}} = \frac{2}{1 + \sin(\pi h)}, \qquad \rho_{\text{opt}} = \omega_{\text{opt}} - 1 = \frac{1 - \sin(\pi h)}{1 + \sin(\pi h)}$$
+\begin{table}[htbp]
+\centering
+\caption{So sánh độ phức tạp giữa Jacobi, Gauss--Seidel và SOR}
+\label{tab:sor_complexity}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\hline
+\textbf{Phương pháp} & \textbf{Xấp xỉ $\rho$ (khi $h$ nhỏ)} & \textbf{Khoảng cách $1 - \rho$} & \textbf{Số vòng lặp} & \textbf{Tổng chi phí} \\
+\hline
+Jacobi & $1 - \frac{\pi^2 h^2}{2}$ & $O(h^2)$ & $O(N)$ & $O(N^2)$ \\
+Gauss-Seidel& $1 - \pi^2 h^2$ & $O(h^2)$ & $O(N)$ (bằng $\frac{1}{2}$ Jacobi) & $O(N^2)$ \\
+SOR ($\omega_{\text{opt}}$) & $1 - 2\pi h$ & $O(h)$ & $O(\sqrt{N})$ & $O(N^{3/2})$ \\
+\hline
+\end{tabular}}
+\end{table}
+Từ bảng so sánh ta thấy với phương pháp SOR, việc chọn được $\omega_{\text{opt}}$ đem lại hiệu quả rất lớn đặc biệt là với những bài toán lớn. Với Jacobi và Gauss-Seidel, khi lưới mịn dần ($h$ nhỏ), khoảng cách $1 - \rho$ thu hẹp theo bậc hai $O(h^2)$, trong đó số vòng lặp của Gauss-Seidel giảm bằng một nửa so với Jacobi, tuy nhiên vẫn ở mức $O(N)$. Ngược lại với SOR, khoảng cách $1 - \rho$ được thu hẹp theo bậc nhất $O(h)$, khi đó số vòng lặp chỉ còn $O(\sqrt{N})$ và tổng chi phí tính toán giảm còn $O(N^{3/2})$ thay vì $O(N^2)$ như hai phương pháp trên.
+Do đó khi làm việc với các bài toán lớn, nếu độ mịn lưới tăng lên gấp đôi (N tăng 4 lần), số vòng lặp của Jacobi và Gauss-Seidel cũng tăng xấp xỉ 4 lần trong khi SOR chỉ tăng khoảng 2 lần.
+
+Trong thực tế việc tìm được $\omega_{\text{opt}}$ theo định lý Young không hề dễ dàng khi phải giải các hệ phương trình lớn. Đối với bài toán mẫu Poisson 2D ta có công thức $\rho_J = \cos(\pi h)$ để tính ngay, tuy nhiên những hệ lớn hay những ma trận bất kỳ không có quy tắc khác sẽ rất tốn kém về chi phí lưu trữ và tính toán để tìm được $\omega_{\text{opt}}$, thậm chí còn tốn kém hơn cả khi giải thẳng để tìm nghiệm $x$ của hệ phương trình. Do đó ta thường sẽ sử dụng giá trị xấp xỉ qua ước lượng $\rho_J$ sử dụng phương pháp luỹ thừa, dự đoán giá trị hợp lý dựa trên kinh nghiệm đối với những bài toán rời rạc hóa trên lưới  (như Poisson hay bài toán miền đều) có cấu trúc lưới quen thuộc, hay điều chỉnh $\omega$  trong quá trình lặp.
+
+\section{Phương pháp SSOR}
+Khi giải các hệ phương trình lớn có ma trận $A$ đối xứng xác định dương, phương pháp Gradient liên hợp có tiền điều kiện (PCG - Preconditioned Conjugate Gradient) là một trong những cách giải hiện đại mạnh nhất hiện nay. Tuy nhiên để có thể khai thác PCG một cách hiệu quả nhất, ta cần một ma trận tiền điều kiện $M$ có vai trò xấp xỉ $A$ nhưng bắt buộc cũng phải đối xứng xác định dương. Vấn đề của SOR khiến cho phương pháp này không đủ điều kiện để sử dụng cho PCG đến từ ma trận tách của nó. 
+Dù $A$ là ma trận đối xứng nhưng cơ chế quét của SOR chỉ quét một chiều từ hàng $1 \to N$ nên ma trận tách $M_{\text{SOR}} = \frac{1}{\omega}D - L$ chỉ chứa phần tam giác dưới $L$ mà không có phần tam giác trên $U$, dẫn đến $M_{\text{SOR}}$ không đối xứng.
+Phương pháp SSOR (Symmetric Successive Over-Relaxation) được tạo ra để có thể giải quyết vấn đề đó của SOR bằng cách gộp hai bước quét ngược chiều nhau với cùng một tham số $\omega$. Tiểu luận chỉ nhắc đến PCG như một ứng dụng thực tế của SSOR chứ không triển khai cụ thể phương pháp này.
+
+Ý tưởng hoạt động của SSOR được chia thành hai giai đoạn dựa trên chiều quét:
+\begin{itemize}
+    \item Chiều xuôi ($i = 1 \to N$): Cập nhật từ $x^{(k)}$ sang vecto trung gian $x^{(k+1/2)}$ theo thứ tự tăng dần của chỉ số hàng.
+$$x_i^{(k+1/2)} = (1 - \omega)x_i^{(k)} + \frac{\omega}{a_{ii}}\left(b_i - \sum_{j < i} a_{ij}x_j^{(k+1/2)} - \sum_{j > i} a_{ij}x_j^{(k)}\right)$$
+    \item Chiều ngược ($i = N \to 1$): Cập nhật từ $x^{(k+1/2)}$ ngược chỉ số hàng để thu được $x^{(k+1)}$.
+$$x_i^{(k+1)} = (1 - \omega)x_i^{(k+1/2)} + \frac{\omega}{a_{ii}}\left(b_i - \sum_{j > i} a_{ij}x_j^{(k+1)} - \sum_{j < i} a_{ij}x_j^{(k+1/2)}\right)$$
+\end{itemize}
+Với quy ước $A = D - L - U$, trong đó $D$ là ma trận đường chéo khả nghịch, $-L$ là ma trận tam giác dưới chặt, $-U$ là ma trận tam giác trên chặt, ta có thể viết được hai công thức trên dưới dạng ma trận:
+$$(D - \omega L)x^{(k+1/2)} = \big[(1 - \omega)D + \omega U\big]x^{(k)} + \omega b$$
+$$(D - \omega U)x^{(k+1)} = \big[(1 - \omega)D + \omega L\big]x^{(k+1/2)} + \omega b$$
+Ma trận lặp cho một vòng đầy đủ gồm cả chiều xuôi và ngược là:
+\begin{align*}
+    T_{\text{SSOR}} &= (D - \omega U)^{-1}\big[(1 - \omega)D + \omega L\big]\,(D - \omega L)^{-1}\big[(1 - \omega)D + \omega U\big] \\
+    &= I - \omega(2 - \omega)(D - \omega U)^{-1} D (D - \omega L)^{-1} A
+\end{align*}
+Cuối cùng, đối chiếu hai vế và lấy nghịch đảo, ta thu được biểu thức cho ma trận tách $M_{\text{SSOR}}$:
+$$M_{\text{SSOR}} = \frac{1}{\omega(2 - \omega)}\,(D - \omega L)\,D^{-1}\,(D - \omega U)$$
+Việc ứng dụng SSOR sẽ đem lại hiệu quả mạnh khi $A$ đối xứng xác định dương và $0 < \omega < 2$:
+\begin{itemize}
+    \item Ma trận tiền điều kiện cho PCG: Đặt $C = D - \omega L$, ta viết được $M_{\text{SSOR}} = \frac{1}{\omega(2-\omega)} C D^{-1} C^T$. Do $\omega(2 - \omega) > 0$, $D^{-1} > 0$ và $C$ khả nghịch, $M_{\text{SSOR}}$ luôn đối xứng xác định dương, do đó phù hợp để làm ma trận tiền điều kiện cho PCG.
+    \item Đảm bảo hội tụ toàn cục: Do $\Vert T_{\text{SSOR}} \Vert_A \le \Vert T_{\text{ngược}} \Vert_A \cdot \Vert T_{\text{xuôi}} \Vert_A < 1$ nên $\rho(T_{\text{SSOR}}) < 1$ dẫn tới SSOR hội tụ với mọi điểm xuất phát $x^{(0)}$.
+    \item Sai số suy giảm đơn điệu: Do $M_{\text{SSOR}}$ đối xứng xác định dương và $M_{\text{SSOR}} - A$ nửa xác định dương, mọi giá trị riêng của $T_{\text{SSOR}}$ đều là số thực thuộc $[0,1)$, giúp cho sai số không dao động đổi dấu và giảm ổn định hơn.
+
+
+
+\end{itemize}
+
+Trong thực tế, ứng dụng quan trọng nhất của SSOR là làm tiền điều kiện cho phương pháp PCG. Nếu xét độc lập, SSOR với $\omega_{opt}$ thường hội tụ chậm hơn khi so sánh cùng SOR với $\omega_{opt}$ do SSOR cần gấp đôi lượt quét mỗi vòng, đồng thời $\omega_{opt}$ ở hai phương pháp SOR và SSOR là khác nhau. Ưu và nhược điểm của SSOR khi chạy độc lập sẽ được thực nghiệm trong TN4.
+
+\section{So sánh bốn phương pháp lặp}
+\begin{table}[htbp]
+\centering
+\caption{So sánh bốn phương pháp lặp}
+\label{tab:four_stationary_methods}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc l}
+\hline
+\textbf{Phương pháp} & \textbf{Ma trận} \textbf{$M$}& \textbf{Tham số} & \textbf{Vectơ nghiệm} & \textbf{Lượt quét mỗi vòng} & \textbf{Điều kiện hội tụ đủ} & \textbf{Song song hoá}& \textbf{$\rho$ trên Poisson 2D} \\
+\hline
+Jacobi & $D$ & không & $2$ & $1$ & Chéo trội chặt; với $A$ xác định dương: $2D - A$ xác định dương & Dễ & $\cos \pi h \approx 1 - \pi^2 h^2/2$ \\
+Gauss-Seidel& $D - L$ & không & $1$ & $1$ & Chéo trội chặt; $A$ xác định dương & Cần tô màu đồ thị& $\cos^2 \pi h \approx 1 - \pi^2 h^2$ \\
+SOR & $D/\omega - L$ & $\omega \in (0, 2)$ & $1$ & $1$ & $A$ xác định dương và $0 < \omega < 2$ & Cần tô màu đồ thị& $\approx 1 - 2\pi h$ với $\omega_{\text{opt}}$ \\
+SSOR & $M_{\text{SSOR}}$ & $\omega \in (0, 2)$ & $1$ & $2$ & $A$ xác định dương và $0 < \omega < 2$ & Cần tô màu đồ thị & Không có công thức đơn giản; đo ở TN4 \\
+\hline
+\end{tabular}}
+\end{table}
+Trong bốn phương pháp, chỉ có Jacobi là cần dùng với hai vecto để lưu nghiệm, cho phép cập nhật độc lập từng thành phần, trong khi Gauss-Seidel, SOR và SSOR đều chỉ dùng vecto nghiệm và ghi đè trực tiếp trên đó nên sẽ tiết kiệm chi phí lưu trữ hơn dù phải phụ thuộc vào thứ tự quét từng hàng. 
+SSOR là phương pháp duy nhất cần hai lượt quét cho mỗi vòng lặp dẫn tới chi phí tính toán thực tế không những phải xét đến số vòng lặp mà còn cần xét đến tổng số lượt quét khi đem ra so sánh với 3 phương pháp còn lại.
+Việc song song hoá để rút ngắn thời gian chạy ở Jacobi là dễ nhất do 3 phương pháp còn lại cần đến kỹ thuật tô màu đồ thị để thay đổi thứ tự đánh số ẩn.
+Nhìn chung không có phương pháp nào là toàn diện hay vượt trội hơn hẳn so với các phương pháp khác. SOR để tối ưu tốc độ sẽ phù hợp với các bài toán hội tụ chậm, trong khi SSOR mặc dù có chi phí tính toán đắt hơn khi chạy độc lập nhưng lại là tiền đề phù hợp cho các phương pháp hiện đại hơn.
+

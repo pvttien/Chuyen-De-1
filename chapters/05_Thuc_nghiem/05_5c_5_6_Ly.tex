@@ -1,0 +1,133 @@
+% !TeX root = ../../main.tex
+
+\subsection{Phần (c) --- Áp dụng với các ma trận thực tế trong bộ SuiteSparse}
+\phutrach{Ly}
+Bên cạnh các bài toán lưới Poisson đều thường gặp trong các ví dụ, nhóm đã thực hiện đánh giá hiệu năng của bốn phương pháp lặp trên ba ma trận thực tế lấy từ bộ SuiteSparse bao gồm: \texttt{494\_bus} (mạng lưới điện), bcsstk03 (cơ học kết cấu) và \texttt{orsirr\_1} (mô phỏng vỉa dầu). Các ma trận này đều có nguồn gốc, tính chất và số điều kiện khác nhau, phù hợp để thể hiện sự khác biệt về cách thức vận hành của các phương pháp. Trong thực nghiệm này, SOR và SSOR được cố định với $\omega = 1{,}2$, $x^{(0)} = 0$, ngưỡng dừng $\text{tol} = 10^{-6}$ và số vòng lặp tối đa $\text{maxiter} = 10.000$ vòng.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả từng ma trận ứng với 4 phương pháp }
+\label{tab:results_per_matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc l}
+\hline
+\textbf{Ma trận} & \textbf{Phương pháp} & \textbf{$\rho(T)$} & \textbf{Số vòng (lượt quét)} & \textbf{Trạng thái} & \textbf{Phần dư cuối} & \textbf{Sai số cuối} \\
+\hline
+\texttt{494\_bus}& Jacobi & $0{,}999975$ & $10\,000$ & Hết maxiter & $3{,}8 \cdot 10^{-4}$ & $0{,}71$ \\
+\texttt{494\_bus}& Gauss-Seidel& $0{,}999949$ & $10\,000$ & Hết maxiter & $4{,}5 \cdot 10^{-4}$ & $0{,}55$ \\
+\texttt{494\_bus}& SOR & $0{,}999924$ & $10\,000$ & Hết maxiter & $4{,}5 \cdot 10^{-4}$ & $0{,}43$ \\
+\texttt{494\_bus}& SSOR & $0{,}999950$ & $10\,000$ ($20\,000$) & Hết maxiter & $5{,}1 \cdot 10^{-4}$ & $0{,}55$ \\
+\hline
+bcsstk03 & Jacobi & $1{,}895543$ & $35$ & Phân kỳ& $1{,}7 \cdot 10^{8}$ & $5{,}4 \cdot 10^{9}$ \\
+bcsstk03 & Gauss-Seidel& $0{,}999606$ & $10\,000$ & Hết maxiter & $2{,}1 \cdot 10^{-6}$ & $9{,}4 \cdot 10^{-2}$ \\
+bcsstk03 & SOR & $0{,}999409$ & $9\,444$ & Đạt tol & $1{,}0 \cdot 10^{-6}$ & $2{,}4 \cdot 10^{-2}$ \\
+bcsstk03 & SSOR & $0{,}999714$ & $10\,000$ ($20\,000$) & Hết maxiter & $2{,}2 \cdot 10^{-5}$ & $0{,}31$ \\
+\hline
+\texttt{orsirr\_1}& Jacobi & $0{,}999626$ & $10\,000$ & Hết maxiter & $2{,}5 \cdot 10^{-2}$ & $2{,}4 \cdot 10^{-2}$ \\
+\texttt{orsirr\_1}& Gauss-Seidel& $0{,}999253$ & $10\,000$ & Hết maxiter & $7{,}9 \cdot 10^{-4}$ & $5{,}8 \cdot 10^{-4}$ \\
+\texttt{orsirr\_1}& SOR & $0{,}998879$ & $10\,000$ & Hết maxiter & $2{,}2 \cdot 10^{-5}$ & $1{,}4 \cdot 10^{-5}$ \\
+\texttt{orsirr\_1} & SSOR & $0{,}998563$ & $9\,876$ ($19\,752$) & Đạt tol & $1{,}0 \cdot 10^{-6}$ & $6{,}8 \cdot 10^{-7}$ \\
+\hline
+\end{tabular}}
+\end{table}
+Với ma trận \texttt{494\_bus}, do đây là ma trận đối xứng xác định dương và $2D - A$ cũng xác định dương nên cả bốn phương pháp đều có $\rho(T) < 1$ nên hội tụ về mặt lý thuyết. Tuy nhiên trong thực tế do bán kính phổ gần sát 1 (khoảng từ $0{,}999924$ tới $0{,}999975$) nên tất cả các phương pháp đều hội tụ rất chậm, và thậm chí là chạy hết số vòng lặp cho phép (10.000 vòng) vẫn chưa đạt được ngưỡng dừng. Điều đáng chú ý là khi chạy hết 10.000 vòng, bốn phương pháp đều có phần dư cuối đã giảm về cỡ $10^{-4}$ nhưng sai số tương đối lại khá lớn ($0{,}43$--$0{,}71$), liên hệ trực tiếp hệ quả của số điều kiện lớn ($K \approx2,42 \times10^6$) theo bất đẳng thức ở mục 2.5.
+
+Ma trận bcsstk03 cũng là ma trận đối xứng xác định dương, nhưng khi $2D - A$ không xác định dương và $\rho(T_j) = 1{,}895543 > 1$, Jacobi phân kỳ chỉ sau 35 vòng lặp với phần dư lên tới $1,7\times10^8$, đúng theo Định lý 3.4. Ngược lại Gauss-Seidel, SOR và SSOR đều hội tụ theo lý thuyết với $\rho(T)<1$, trong đó chỉ có SOR là đạt ngưỡng dừng trước khi chạy hết 10.000 vòng lặp. Tuy nhiên do $K\approx6,79\times10^6$  nên ngay cả khi đạt ngưỡng dừng với phần dư chỉ còn $1,0\times10^{-6}$ thì sai số của SOR vẫn còn $2,4\times10^{-2}$. Đặc biệt với SSOR, dù đã chạy hết 10.000 vòng, tương ứng với 20.000 lần quét xuôi và ngược, nhưng sai số của phương pháp này vẫn rất lớn ở mức $0{,}31$.
+
+Đối với \texttt{orsirr\_1} là một ma trận không đối xứng nhưng chéo trội chặt, chỉ có duy nhất SSOR đạt ngưỡng dừng tol với 9.876 vòng, trong khi Jacobi, Gauss-Seidel và SOR đều chạy hết 10.000 vòng nhưng vẫn chưa đạt do $\rho(T)$ quá gần 1 (0,998563 - 0,999626). Tuy nhiên do SSOR luôn quét 2 lần xuôi và ngược cho mỗi lần chạy, trên thực tế phương pháp đã thực hiện tới 19.752 lần quét, tương đương với hệ số co sai số mỗi lượt quét là $\sqrt{0,998563}\approx0,99928$, vẫn chậm hơn so với SOR là 0,998879. Như vậy với \texttt{orsirr\_1} không có phương pháp nào là vượt trội rõ rệt về hiệu suất tính toán, đồng thời cũng cho thấy phương pháp có ít vòng lặp hơn chưa chắc đã có chi phí tính toán thấp hơn.
+
+\begin{table}[htbp]
+\centering
+\caption{SOR tại $\omega$ tốt nhất theo bán kính phổ }
+\label{tab:sor_best_omega_spectral}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc l}
+\hline
+\textbf{Ma trận} & \textbf{$\rho(T_j)$} & \textbf{$\omega$ theo công thức Young} & \textbf{$\omega$ tốt nhất trên lưới} & \textbf{$\rho(T_\omega)$} & \textbf{Số vòng đến tol} & \textbf{Sai số cuối} \\
+\hline
+\texttt{494\_bus}& $0{,}999975$ & $1{,}9859$ & $1{,}985$ & $0{,}9901$ & $1\,219$ & $9{,}4 \cdot 10^{-6}$ \\
+bcsstk03 & $1{,}895543$ & không xác định ($\rho_J > 1$) & $1{,}955$ & $0{,}9761$ & $490$ & $3{,}0 \cdot 10^{-4}$ \\
+\texttt{orsirr\_1} & $0{,}999626$ & $1{,}9468$ & $1{,}950$ & $0{,}9501$ & $331$ & $3{,}8 \cdot 10^{-8}$ \\
+\hline
+\end{tabular}}
+\end{table}
+Bảng 5.10 là kết quả thực nghiệm bổ sung cho phương pháp SOR khi tìm tham số $\omega_{opt}$ trên lưới rời rạc với bước nhảy 0,005 thay vì cố định $\omega =  1,2$. Ta có thể thấy rằng tốc độ hội tụ của SOR cải thiện rõ rệt trên cả ba ma trận.
+Với \texttt{494\_bus} và \texttt{orsirr\_1}, $\omega$ tốt nhất dò được trên lưới lần lượt là 1,985 và 1,950 kéo bán kính phổ từ rất sát 1 (tương ứng với 0,999924 và 0,998879 khi $\omega = 1,2$) xuống 0,9901 và 0,9501. Việc $\rho(T_\omega)$ giảm khiến số vòng cần chạy để đạt ngưỡng dừng giảm mạnh, từ mức chạm trần 10.000 vòng xuống còn 1.219 vòng cho \texttt{494\_bus} và 331 vòng cho \texttt{orsirr\_1}, kéo theo sai số cuối cũng giảm từ $0{,}43$ xuống $9{,}4 \times 10^{-6}$ và từ $1{,}4 \times 10^{-5}$ xuống $3{,}8 \times 10^{-8}$.
+
+Với bcsstk03, do $\rho(T_j)>1$ dẫn đến Jacobi phân kỳ và không tính được $\omega_{opt}$ trực tiếp qua công thức Young. Thông qua dò tìm trên lưới ta vẫn tìm được giá trị $\omega =  1,955$ giúp SOR hội tụ với $\rho(T_\omega) = 0,9761$ sau 490 vòng, giảm đáng kể so với 9.444 vòng với $\omega=1,2$. Tuy nhiên sai số cuối vẫn ở mức $3{,}0 \times 10^{-4}$ tương đối cao do tính chất kém điều kiện của ma trận.
+
+Thông qua thực nghiệm, đặc biệt với ma trận \texttt{494\_bus}, $\omega_{opt}$ dò được trên lưới gần xấp xỉ với giá trị tính được theo công thức Young cho thấy đối với các bài toán có cấu trúc ma trận phù hợp, ta hoàn toàn có thể sử dụng giá trị này như một mốc tham chiếu nhằm đạt được tốc độ hội tụ tốt. Ngược lại với những bài toán không thể áp dụng công thức Young, việc dò tìm trên lưới hay chiến lược thích nghi sẽ được áp dụng linh hoạt để tăng hiệu năng tính toán.
+
+\section{TN4 --- Thực nghiệm với tham số nới lỏng $\omega$ (RQ4)}
+Ở các thực nghiệm trước, $\omega$ của SOR và SSOR thường được cố định tại một giá trị cho trước ($\omega=1,2$) hoặc chỉ xét tại điểm tối ưu lý thuyết trên lưới Poisson đều. Tuy nhiên trong thực tế, việc lựa chọn sai giá trị $\omega$ ảnh hưởng rất mạnh tới tốc độ hội tụ, thậm chí gây phân kỳ nếu ma trận không thoả mãn điều kiện đối xứng xác định dương theo Định lý Ostrowski–Reich (Định lý 4.2).
+Ở thực nghiệm TN4, câu hỏi được đặt ra là tham số $\omega$ ảnh hưởng như thế nào tới tốc độ hội tụ và độ ổn định của SOR và SSOR trên hai ma trận tiêu biểu: Ma trận đối xứng xác định dương có cấu trúc nhất quán và Ma trận ngẫu nhiên không đối xứng chéo trội chặt.
+Cả hai phương pháp SOR và SSOR sẽ được khảo sát đồng thời trên một dải tham số $\omega$ trong khoảng (0,2), điểm khởi tạo $x^{(0)} = 0$, ngưỡng dừng $\text{tol} = 10^{-6}$, số vòng giới hạn $\text{maxiter} = 10.000$ vòng. Hai ma trận đại diện được lựa chọn để đưa vào thực nghiệm bao gồm:
+\begin{itemize}
+    \item Ma trận lưới Poisson 2D P16 ($N = 256$): Đây là ma trận đối xứng xác định dương, thoả mãn điều kiện thứ tự nhất quán với $\omega_{opt}$ tính được qua công thức Young là 1,6895.
+    \item Ma trận \texttt{R\_s11\_a1.05} ($N = 256$): Đây là ma trận ngẫu nhiên không đối xứng chéo trội chặt nên nằm ngoài phạm vi đảm bảo hội tụ $(0, 2)$ theo Định lý Ostrowski–Reich (Định lý 4.2).
+\end{itemize}
+Kết quả cuối cùng sẽ được đối chiếu và so sánh qua số lượt quét, bán kính phổ và thời gian chạy thực tế.
+\begin{table}[htbp]
+\centering
+\caption{Kết quả TN4 cho lưới Poisson 2D P16}
+\label{tab:p16_omega_sweep}
+\begin{tabular}{lcccc}
+\hline
+\textbf{$\omega$} & \textbf{SOR: lượt quét} & \textbf{SOR: $\rho(T_\omega)$} & \textbf{SSOR: lượt quét} & \textbf{SSOR: $\rho$ mỗi vòng} \\
+\hline
+$0{,}8$ & $511$ & $0{,}9775$ & $516$ & $0{,}9559$ \\
+$1{,}0$ & $340$ & $0{,}9662$ & $346$ & $0{,}9351$ \\
+$1{,}2$ & $225$ & $0{,}9492$ & $236$ & $0{,}9059$ \\
+$1{,}4$ & $142$ & $0{,}9199$ & $158$ & $0{,}8635$ \\
+$1{,}6$ & $77$ & $0{,}8501$ & $108$ & $0{,}8055$ \\
+$1{,}65$ & $61$ & $0{,}8071$ & $100$ & $0{,}7914$ \\
+$1{,}675$ & $52$ & $0{,}7664$ & $96$ & $0{,}7856$ \\
+$1{,}6895$ ($\omega_{\text{opt}}$) & $46$ & $0{,}6895$ & $96$ & $0{,}7829$ \\
+$1{,}7$ & $\mathbf{44}$ & $0{,}7000$ & $94$ & $0{,}7814$ \\
+$1{,}725$ & $50$ & $0{,}7250$ & $94$ & $0{,}7796$ \\
+$1{,}75$ & $58$ & $0{,}7500$ & $94$ & $0{,}7814$ \\
+$1{,}8$ & $68$ & $0{,}8000$ & $102$ & $0{,}8026$ \\
+$1{,}9$ & $137$ & $0{,}9000$ & $188$ & $0{,}8998$ \\
+\hline
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{hinh/tn4_omega.png}
+\caption{P16: số lượt quét và bán kính phổ theo tham số $\omega$.}
+\label{fig:tn4_omega}
+\end{figure}
+
+Với ma trận Poisson 2D P16, cả hai phương pháp SOR và SSOR đều hội tụ trên dải $\omega \in (0,2)$, tuy nhiên biểu đồ về hiệu năng giữa hai phương pháp lại có sự khác biệt đáng kể.
+Đối với SOR, biểu đồ hiệu năng với bán kính phổ $\rho(T_\omega)$ và giá trị $\omega$ tương ứng có hình dạng chữ V bất đối xứng, với nửa bên trái giảm sâu và mạnh hơn khi tiệm cận $\omega_{opt}$ và nửa bên phải $\omega_{opt}$ tăng thoải hơn. Khi $\omega$ còn nhỏ, 0,8 và 1,0 ,  thuật toán hội tụ khá chậm, cần tới 340 - 511 lượt quét để có thể đạt ngưỡng dừng. Khi $\omega$ vượt ngưỡng 1,0 và tiệm cận dần về giá trị $\omega_{opt-Young}$ =  1,6895, số lượt quét bắt đầu giảm mạnh và chạm đáy tối ưu thực tế với 44 lượt quét ở mức $\omega =  1,7$. Vượt qua con số này, số lượt quét bắt đầu tăng trở lại nhưng không dao động mạnh như ở nửa bên trái. Từ biểu đồ này ta có thể đưa ra nhận xét rằng việc lựa chọn $\omega > \omega_{opt}$ một lượng nhỏ thường tốt hơn về mặt hiệu năng so với việc chọn một giá trị nhỏ hơn.
+Đối với SSOR, một điểm dễ nhận thấy là phương pháp này không quá nhạy với sự thay đổi của $\omega$ như SOR. Ở khoảng $\omega \in [1,65; 1,8]$, số lượt quét của SSOR chỉ biến thiên nhẹ ở mức $8\%$ , trong khi con số này của SOR là khoảng $55\%$. Tuy nhiên như đã đề cập ở mục 4.2, SSOR không được sinh ra như một phương pháp tối ưu hơn SOR về mặt tốc độ hội tụ khi ngay ở cấu hình tốt nhất, SSOR vẫn cần 94 lượt quét, tương ứng với 47 vòng lặp, để đạt ngưỡng dừng, cao gấp 2,1 lần so với mức tốt nhất của SOR.
+
+\begin{table}[htbp]
+\centering
+\caption{Tùy chọn: \texttt{R\_s11\_a1,05} (ma trận không đối xứng, chéo trội chặt; mọi cấu hình SSOR đều đạt tol)}
+\label{tab:r_s11_a1_05}
+\begin{tabular}{llccc}
+\hline
+\textbf{$\omega$} & \textbf{SOR: số vòng, trạng thái} & \textbf{SOR: $\rho(T_\omega)$} & \textbf{SSOR: lượt quét} & \textbf{SSOR: $\rho$} \\
+\hline
+$0{,}8$ & $18$, đạt tol & $0{,}495$ & $20$ & $0{,}288$ \\
+$1{,}0$ & $\mathbf{13}$, đạt tol & $0{,}350$ & $18$ & $0{,}205$ \\
+$1{,}2$ & $50$, đạt tol & $0{,}769$ & $18$ & $0{,}229$ \\
+$1{,}4$ & $93$, vượt ngưỡng & $1{,}236$ & $26$ & $0{,}360$ \\
+$1{,}6$ & $37$, vượt ngưỡng & $1{,}728$ & $44$ & $0{,}546$ \\
+$1{,}7$ & $29$, vượt ngưỡng & $1{,}984$ & $62$ & $0{,}651$ \\
+$1{,}8$ & $24$, vượt ngưỡng & $2{,}249$ & $100$ & $0{,}763$ \\
+$1{,}9$ & $21$, vượt ngưỡng & $2{,}524$ & $208$ & $0{,}880$ \\
+\hline
+\end{tabular}
+\end{table}
+Phương pháp SOR hội tụ nhanh với $\omega \le1,2$ và phân kỳ nếu vượt ngưỡng này, ngược lại SSOR đạt điều kiện hội tụ ở mọi ngưỡng $\omega$. Tại $\omega=1,0$ SOR đạt tốc độ tối ưu với 13 lượt quét, nhưng chỉ cần tăng $\omega$ lên mốc 1,2 số vòng cần thiết để SOR hội tụ đã đạt 50 vòng, tức là tăng gấp 3,8 lần. Trong khi đó do SSOR không nhạy cảm với $\omega$ bằng SOR, phương pháp này cũng đạt mức tối ưu tại $\omega = 1,0$ với số lượt quét = 18 (tương đương 9 vòng lặp), việc tăng $\omega=1,2$ cũng không ảnh hưởng gì tới thuật toán khi số lượt quét và số vòng vẫn giữ nguyên.
+Khi tăng từ $\omega = 1{,}2$ lên $\omega = 1{,}4$, bán kính phổ $\rho(T_\omega)$ tăng vọt từ $0{,}769 < 1$ lên $1{,}236 > 1$ (tăng gấp $1{,}6$ lần), khiến SOR phân kỳ với mọi $\omega \ge 1{,}4$.
+
+Từ kết quả chạy thực nghiệm trên hai ma trận đại diện với tính chất khác nhau, ta có thể rút ra một số các nhận xét đánh giá:
+\begin{enumerate}
+    \item $\omega\in(0,2)$ theo Định lý Ostrowski–Reich chỉ đảm bảo hội tụ với các ma trận đối xứng xác định dương. Với các ma trận chéo trội chặt theo hàng không đối xứng, lý thuyết chỉ đảm bảo hội tụ khi $\omega \in (0, 1]$, việc lựa chọn $\omega$ vượt khỏi khoảng này tiềm ẩn rủi ro mất ổn định và bùng nổ phân kỳ.
+    \item Từ biểu đồ tốc độ hội tụ của lưới Poisson 2D P16, nhánh bên phải mốc $\omega_{\text{opt}}$ thường có độ dốc thoải hơn nhánh trái, do vậy trong thực tế khi chưa tìm được chính xác giá trị tối ưu, việc ước lượng cao hơn một chút so với $\omega_{opt}$ sẽ đem lại hiệu năng tốt hơn so với việc ước lượng thấp hơn.
+    \item Mặc dù SSOR ổn định và ít nhạy cảm với $\omega$ hơn so với SOR, trên thực tế phương pháp này tốn 2 lượt quét mỗi một vòng lặp khiến cho chi phí tính toán khi chạy độc lập thường đắt đỏ hơn SOR tại khoảng $\omega$ tối ưu. Điều này cũng củng cố cho nhận xét ở Mục 4.2 khi giá trị lớn nhất SSOR đem lại nằm ở việc cung cấp ma trận tiền điều kiện cho phương pháp PCG. 
+\end{enumerate}
+

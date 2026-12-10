@@ -1,0 +1,308 @@
+% !TeX root = ../../main.tex
+% =====================================================================
+% PHẦN 2 — Tiên. Chuyển từ "Phan cua Tien (phan 2) - ban chi tiet.docx", giữ nguyên nội dung.
+% =====================================================================
+% ## 5.4. TN2 — Kiểm chứng thuật toán và điều kiện hội tụ (RQ2)
+\section{TN2 --- Kiểm chứng thuật toán và điều kiện hội tụ (RQ2)}
+\phutrach{Tiên}
+
+\textbf{Kết quả chính:} cả bốn chương trình giải cho kết quả trùng với tính toán chính xác bằng phân số. Trên phản ví dụ xác định dương C02, phần dư Jacobi tăng đúng 1,6 lần mỗi vòng (ρ(\(T_{j}\)) = 1,6) trong khi Gauss--Seidel và SOR đạt tol sau 36 và 34 vòng --- phù hợp với Định lý 3.5 và 3.6 dự đoán.
+
+% ### 5.4.1. Mục tiêu và thiết lập
+\subsection{Mục tiêu và thiết lập}
+
+TN2 có hai mục tiêu: (1) xác nhận cài đặt đúng trước khi chạy các thí nghiệm lớn; (2) minh họa bằng số các điều kiện hội tụ ở Mục 3.3, đặc biệt rằng tính xác định dương đủ cho Gauss--Seidel nhưng không đủ cho Jacobi.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{C01} = {[}{[}4, −1, 0{]}, {[}−1, 4, −1{]}, {[}0, −1, 4{]}{]}, \(b\) = (3, 2, 3): ba đường chéo, chéo trội chặt, xác định dương.
+\item
+  \textbf{C02} = {[}{[}1; 0,8; 0,8{]}, {[}0,8; 1; 0,8{]}, {[}0,8; 0,8; 1{]}{]}, \(b\) = (2,6; 2,6; 2,6): xác định dương (trị riêng 2,6; 0,2; 0,2), không chéo trội, 2D − \(A\) không xác định dương.
+\item
+  Cả hai có nghiệm đúng \(x\) = (1, 1, 1); \(x^{(0)}\) = 0; SOR và SSOR dùng ω = 1,2.
+\item
+  C01 chạy đến tol = 10\(^{-6}\); C02 chạy đúng 50 vòng (vô hiệu hóa điều kiện dừng khi vượt ngưỡng) để khảo sát diễn biến của phần dư.
+\item
+  Hai vòng đầu trên C01 được tính bằng mô-đun \texttt{fractions} (số hữu tỉ chính xác, thay cho tính tay) và so với solver bằng \texttt{allclose} với sai lệch tuyệt đối 10\(^{-14}\).
+\end{itemize}
+
+% ### 5.4.2. Hai vòng đầu trên C01
+\subsection{Hai vòng đầu trên C01}
+
+Jacobi và Gauss--Seidel đã tính chi tiết ở Mục 3.5. Phần tính cho SOR và SSOR (ω = 1,2) như sau.
+
+\textbf{SOR, vòng 1} (giá trị Gauss--Seidel \(\tilde{x}\)\_i rồi \(x_{i}\) = −0,2·\(x_{i}\) cũ + 1,2·\(\tilde{x}\)\_i):
+
+\begin{itemize}
+\tightlist
+\item
+  \(\tilde{x}_{1}\) = 3/4 ⇒ \(x_{1}\) = 1,2 · 0,75 = 0,9.
+\item
+  \(\tilde{x}_{2}\) = (2 + 0,9)/4 = 0,725 ⇒ \(x_{2}\) = 1,2 · 0,725 = 0,87.
+\item
+  \(\tilde{x}_{3}\) = (3 + 0,87)/4 = 0,9675 ⇒ \(x_{3}\) = 1,2 · 0,9675 = 1,161.
+\end{itemize}
+
+\textbf{SOR, vòng 2:} \(x_{1}\) = −0,2·0,9 + 1,2·(3 + 0,87)/4 = −0,18 + 1,161 = 0,981; \(x_{2}\) = −0,2·0,87 + 1,2·(2 + 0,981 + 1,161)/4 = −0,174 + 1,2426 = 1,0686; \(x_{3}\) = −0,2·1,161 + 1,2·(3 + 1,0686)/4 = −0,2322 + 1,22058 = 0,98838.
+
+\textbf{SSOR, vòng 1} = lượt xuôi (giống SOR vòng 1, cho (0,9; 0,87; 1,161)) rồi lượt ngược \(i\) = 3, 2, 1:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_{3}\) = −0,2·1,161 + 1,2·(3 + 0,87)/4 = −0,2322 + 1,161 = 0,9288.
+\item
+  \(x_{2}\) = −0,2·0,87 + 1,2·(2 + 0,9 + 0,9288)/4 = −0,174 + 1,14864 = 0,97464.
+\item
+  \(x_{1}\) = −0,2·0,9 + 1,2·(3 + 0,97464)/4 = −0,18 + 1,192392 = 1,012392.
+\end{itemize}
+
+% Bảng 5.5 (đánh số tự động)
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Hai vòng đầu trên C01 (giá trị chính xác). Cả 8 dòng trùng kết quả chương trình giải.}
+\begin{tabularx}{\linewidth}{@{}L r r r r@{}}
+\toprule
+Phương pháp & Vòng & \(x_{1}\) & \(x_{2}\) & \(x_{3}\) \\
+\midrule
+Jacobi & 1 & 3/4 & 1/2 & 3/4 \\
+Jacobi & 2 & 7/8 & 7/8 & 7/8 \\
+Gauss--Seidel & 1 & 3/4 & 11/16 & 59/64 \\
+Gauss--Seidel & 2 & 59/64 & 123/128 & 507/512 \\
+SOR (1,2) & 1 & 0,9 & 0,87 & 1,161 \\
+SOR (1,2) & 2 & 0,981 & 1,0686 & 0,98838 \\
+SSOR (1,2) & 1 & 1,012392 & 0,97464 & 0,9288 \\
+SSOR (1,2) & 2 & 1,001595 & 0,998592 & 0,992517 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+(SSOR vòng 2 làm tròn 6 chữ số; giá trị chính xác là phân số có mẫu 1.953.125.000.)
+
+% ### 5.4.3. Ma trận lặp và bán kính phổ
+\subsection{Ma trận lặp và bán kính phổ}
+
+\textbf{C02.} Vì \(D\) = \(I\):
+
+\[
+\begin{gathered}T_j = -\begin{pmatrix}0&0{,}8&0{,}8\\0{,}8&0&0{,}8\\0{,}8&0{,}8&0\end{pmatrix}, \quad \sigma(T_j) = \{-1{,}6;\ 0{,}8;\ 0{,}8\} \\ T_g = \begin{pmatrix}0&-0{,}8&-0{,}8\\0&0{,}64&-0{,}16\\0&0{,}128&0{,}768\end{pmatrix}, \quad \sigma(T_g) = \{0;\ 0{,}704 \pm 0{,}128i\}.\end{gathered}
+\]
+
+\textbar0,704 ± 0,128i\textbar{} = √0,512 ≈ 0,7155, nên ρ(\(T_{g}\)) ≈ 0,7155 \textless{} 1. Đáng chú ý: ‖\(T_{g}\)\(\|_\infty\) = 1,6 \textgreater{} 1 mà Gauss--Seidel vẫn hội tụ --- điều kiện ‖\(T\)‖ \textless{} 1 chỉ là điều kiện đủ (Bổ đề 2.2 chỉ có một chiều). Trị riêng phức giải thích vì sao đường phần dư của Gauss--Seidel hơi gợn sóng thay vì thẳng trên thang log.
+
+% Bảng 5.6 (đánh số tự động)
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Bán kính phổ và kết quả chạy.}
+\begin{tabularx}{\linewidth}{@{}L L r r R L r r@{}}
+\toprule
+Hệ & Phương pháp & ρ(\(T\)) & ‖T\(\|_\infty\) & Số vòng (lượt quét) & Trạng thái & Phần dư cuối & Sai số cuối \\
+\midrule
+C01 & Jacobi & 0,3536 & 0,5 & 14 & Đạt tol & 4,8·10\(^{-7}\) & 4,8·10\(^{-7}\) \\
+C01 & Gauss--Seidel & 0,1250 & 0,3125 & 8 & Đạt tol & 2,3·10\(^{-7}\) & 1,9·10\(^{-7}\) \\
+C01 & SOR (1,2) & 0,2000 & --- & 10 & Đạt tol & 4,1·10\(^{-7}\) & 2,6·10\(^{-7}\) \\
+C01 & SSOR (1,2) & 0,1380 & --- & 7 (14) & Đạt tol & 2,0·10\(^{-7}\) & 1,1·10\(^{-7}\) \\
+C02 & Jacobi & 1,6000 & 1,6 & 50 & Phân kỳ & 1,6·10\(^{10}\) & 1,6·10\(^{10}\) \\
+C02 & Gauss--Seidel & 0,7155 & 1,6 & 36 & Đạt tol & 9,2·10\(^{-7}\) & 8,9·10\(^{-6}\) \\
+C02 & SOR (1,2) & 0,6882 & --- & 34 & Đạt tol & 7,6·10\(^{-7}\) & 5,2·10\(^{-6}\) \\
+C02 & SSOR (1,2) & 0,8243 & --- & 50 (100) & Hết 50 vòng & 1,1·10\(^{-5}\) & 8,3·10\(^{-5}\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Bảng 5.7 (đánh số tự động)
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Phần dư tương đối trên C02 theo vòng ("---": đã đạt tol và dừng).}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+Vòng & Jacobi & Gauss--Seidel & SOR (1,2) & SSOR (1,2) \\
+\midrule
+0 & 1 & 1 & 1 & 1 \\
+5 & 10,5 & 3,5·10\(^{-2}\) & 4,6·10\(^{-2}\) & 7,0·10\(^{-2}\) \\
+10 & 110 & 5,1·10\(^{-3}\) & 4,2·10\(^{-3}\) & 2,6·10\(^{-2}\) \\
+15 & 1,2·10\(^{3}\) & 7,7·10\(^{-4}\) & 1,0·10\(^{-3}\) & 9,9·10\(^{-3}\) \\
+20 & 1,2·10\(^{4}\) & 2,1·10\(^{-4}\) & 1,2·10\(^{-4}\) & 3,8·10\(^{-3}\) \\
+25 & 1,3·10\(^{5}\) & 4,0·10\(^{-5}\) & 2,1·10\(^{-5}\) & 1,4·10\(^{-3}\) \\
+30 & 1,3·10\(^{6}\) & 5,1·10\(^{-6}\) & 3,4·10\(^{-6}\) & 5,5·10\(^{-4}\) \\
+35 & 1,4·10\(^{7}\) & 1,2·10\(^{-6}\) & --- & 2,1·10\(^{-4}\) \\
+40 & 1,5·10\(^{8}\) & --- & --- & 7,9·10\(^{-5}\) \\
+50 & 1,6·10\(^{10}\) & --- & --- & 1,1·10\(^{-5}\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ### 5.4.4. Nhận xét
+\subsection{Nhận xét}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Kết quả kiểm tra chương trình giải.} Cả 8 dòng của Bảng 5.5 trùng solver tới 10\(^{-14}\), nghiệm trực tiếp \texttt{spsolve} khớp \(x\) (sai số 0 với C01, 8,7·10\(^{-16}\) với C02), và ví dụ của giáo trình ở Mục 3.2.1 cũng khớp. Các phép đối chiếu này là cơ sở kiểm tra chương trình trước khi thực hiện TN3 và TN4.
+\item
+  \textbf{Đối chiếu kết quả trên C01 với lý thuyết.} ρ(\(T_{g}\)) = 1/8 = ρ(\(T_{j}\))\(^{2}\) như {[}1, Định lý 7.26{]}. Công thức ω tối ưu cho \(ω_{opt}\) = 2/(1 + √(1 − 1/8)) ≈ 1,033; ω = 1,2 nằm bên phải nên ρ(\(T_{ω}\)) = ω − 1 = 0,2 --- trùng số đo. Vì vậy trên hệ này SOR với ω = 1,2 (10 vòng) còn chậm hơn Gauss--Seidel (8 vòng).
+\item
+  \textbf{Trên C02, phần dư của Jacobi tăng theo cấp số nhân với công bội 1,6.} Phần dư sau \(k\) vòng bằng đúng 1,6\(^{k}\) (ví dụ 1,6\(^{5}\) = 10,49; 1,6\(^{10}\) = 109,95). Nguyên nhân là \(x^{(0)}\) = 0 nên sai số ban đầu \(e^{(0)}\) = −(1, 1, 1), mà (1, 1, 1) là véc-tơ riêng của \(A\) với trị riêng 2,6, tức của \(T_{j}\) với trị riêng 1 − 2,6 = −1,6. Do đó \(e^{(k)}\) = (−1,6)\(^{k}\)e\(^{(0)}\) chính xác, không có giai đoạn quá độ. Kết luận phân kỳ dựa trên cả số liệu lẫn Định lý 3.6 (2D − \(A\) có trị riêng 2 − 2,6 = −0,6).
+\item
+  \textbf{Xác định dương đủ cho Gauss--Seidel, SOR, SSOR.} Cả ba đều giảm phần dư đều đặn trên C02 (Định lý 3.5 và Ostrowski--Reich). SSOR chưa đạt tol sau 50 vòng vì ρ = 0,824 mỗi vòng, tương đương √0,824 ≈ 0,908 mỗi lượt quét --- chậm hơn Gauss--Seidel (0,716 mỗi lượt).
+\item
+  \textbf{Quan hệ giữa sai số và phần dư.} Khi Gauss--Seidel dừng với phần dư 9,2·10\(^{-7}\), sai số còn 8,9·10\(^{-6}\), gấp khoảng 10 lần. Kết quả phù hợp Định lý 2.7 với \(K_{2}\)(C02) = 2,6/0,2 = 13.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+% Hình 5.2 (đánh số tự động); mô tả ảnh trong bản Docs: Lịch sử phần dư và sai số trên C02
+\includegraphics[width=\linewidth]{hinh/tien_hinh5_2_c02.png}
+\caption{Lịch sử phần dư (trái) và sai số (phải) trên C02 trong 50 vòng. Đường Jacobi là đường thẳng đi lên trên thang log với độ dốc log 1,6.}
+\end{figure}
+
+% ## 5.5. TN3 — Hiệu quả theo kích thước và tính chất ma trận (RQ3)
+\section{TN3 --- Hiệu quả theo kích thước và tính chất ma trận (RQ3)}
+
+Tiên điều phối TN3 và viết hai phần dưới đây; phần (c) về ma trận SuiteSparse do Ly viết, bảng tổng hợp do Tiến làm. Thiết lập chung: 15 hệ × 4 phương pháp = 60 lượt; trên Poisson, SOR dùng \(ω_{opt}\) lý thuyết của từng lưới và SSOR dùng ω = 1,2; trên ma trận ngẫu nhiên, cả SOR và SSOR dùng ω = 1,2. Đây là so sánh các cấu hình đã chọn, không phải các thuật toán đã được tối ưu ngang nhau.
+
+% ### 5.5.1. Phần (a) — Poisson 2D theo kích thước lưới
+\subsection{Phần (a) --- Poisson 2D theo kích thước lưới}
+
+\textbf{Kết quả chính:} tốc độ giảm phần dư đo được của Jacobi, Gauss--Seidel và SSOR trùng ρ(\(T\)) lý thuyết tới 6--9 chữ số; khi \(N\) tăng 4 lần, số vòng Jacobi và Gauss--Seidel tăng khoảng 3,4 lần còn SOR với \(ω_{opt}\) chỉ tăng 1,8 lần.
+
+% Bảng 5.8 (đánh số tự động)
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Kết quả trên Poisson (tất cả đạt tol). "Dự đoán" = ln 10\(^{-6}\) / ln ρ(\(T\)).}
+\begin{tabularx}{\linewidth}{@{}L L r R R r r r R r@{}}
+\toprule
+Hệ & Phương pháp & ω & ρ(\(T\)) lý thuyết & Tốc độ thực đo & Vòng dự đoán & Vòng thực tế & Lượt quét & Thời gian (ms) & Sai số cuối \\
+\midrule
+P08 & Jacobi & --- & 0,939693 & 0,939693 & 222 & 202 & 202 & 1,6 & 3,1·10\(^{-6}\) \\
+P08 & Gauss--Seidel & --- & 0,883022 & 0,883022 & 111 & 102 & 102 & 0,8 & 3,0·10\(^{-6}\) \\
+P08 & SOR & 1,4903 & 0,490291 & 0,467646 & 19 & 25 & 25 & 0,2 & 1,2·10\(^{-6}\) \\
+P08 & SSOR & 1,2 & 0,721146 & 0,721146 & 42 & 39 & 78 & 0,4 & 2,5·10\(^{-6}\) \\
+P16 & Jacobi & --- & 0,982973 & 0,982973 & 804 & 676 & 676 & 7,2 & 7,8·10\(^{-6}\) \\
+P16 & Gauss--Seidel & --- & 0,966236 & 0,966236 & 402 & 340 & 340 & 4,1 & 7,4·10\(^{-6}\) \\
+P16 & SOR & 1,6895 & 0,689547 & 0,654456 & 37 & 46 & 46 & 0,5 & 2,6·10\(^{-6}\) \\
+P16 & SSOR & 1,2 & 0,905901 & 0,905901 & 140 & 118 & 236 & 1,8 & 7,3·10\(^{-6}\) \\
+P32 & Jacobi & --- & 0,995472 & 0,995472 & 3.044 & 2.343 & 2.343 & 61,1 & 2,0·10\(^{-5}\) \\
+P32 & Gauss--Seidel & --- & 0,990964 & 0,990964 & 1.522 & 1.173 & 1.173 & 48,6 & 2,0·10\(^{-5}\) \\
+P32 & SOR & 1,8263 & 0,826391 & 0,738556 & 72 & 84 & 84 & 3,6 & 7,1·10\(^{-6}\) \\
+P32 & SSOR & 1,2 & 0,973448 & 0,973448 & 513 & 395 & 790 & 16,4 & 2,0·10\(^{-5}\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Nhận xét (a).}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Đối chiếu tốc độ hội tụ với bán kính phổ.} Với Jacobi, Gauss--Seidel và SSOR, tốc độ hội tụ thực nghiệm trùng ρ(\(T\)) tới 6 chữ số. ρ(\(T_{j}\)) đo được trùng cos πh và ρ(\(T_{g}\)) trùng cos\(^{2}\) πh (Bảng 3.5), xác nhận phân tích ở Mục 3.4 và công thức của {[}1, Mục 12.1{]}.
+\item
+  \textbf{Số vòng thực tế ít hơn dự đoán 8--23\% với Jacobi, Gauss--Seidel, SSOR.} Công thức dự đoán giả định phần dư giảm đúng ρ\(^{k}\) từ đầu, tức ‖\(r^{(k)}\)‖ ≈ \(C\)·ρ\(^{k}\)‖\(r^{(0)}\)‖ với \(C\) = 1. Thực tế \(C\) \textless{} 1 vì \(r^{(0)}\) = \(b\) chỉ khác 0 ở các hàng sát biên (Mục 5.1.2) nên chỉ một phần của nó nằm trên thành phần chậm nhất; các thành phần nhanh tắt sớm. Độ dốc về sau vẫn đúng bằng ln ρ.
+\item
+  \textbf{SOR cần nhiều vòng hơn dự đoán 17--32\%} (25/19, 46/37, 84/72), và lịch sử phần dư trên P16 có một đoạn giảm chậm khoảng 30 vòng đầu rồi giảm rất nhanh (Hình 5.3). Lần chạy ngắn nên chưa vào hẳn giai đoạn tiệm cận. Một nguyên nhân thường được nêu là tại \(ω_{opt}\) ma trận \(T_{ω}\) không chéo hóa được nên giai đoạn quá độ dài hơn {[}5{]}; nhóm chưa kiểm chứng riêng điều này.
+\item
+  \textbf{Bậc tăng số vòng.} Tỉ số số lượt quét giữa hai lưới liên tiếp (\(N\) tăng 4 lần):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Jacobi: 676/202 = 3,35 và 2.343/676 = 3,47; Gauss--Seidel: 3,33 và 3,45 --- tiến dần tới tỉ số lý thuyết ((\(n\)+1)\(^{2}\) tăng 3,57 rồi 3,77 lần, giới hạn 4), tức \(O\)(\(N\)) vòng.
+  \item
+    SOR với \(ω_{opt}\): 46/25 = 1,84 và 84/46 = 1,83 --- gần tỉ số (\(n\)+1) tăng 1,89 rồi 1,94 lần, tức \(O\)(√\(N\)) vòng.
+  \item
+    SSOR với ω = 1,2 cố định: 3,03 và 3,35 --- cùng bậc với Gauss--Seidel vì ω không được chỉnh theo lưới.
+  \end{itemize}
+
+  Với chỉ ba kích thước, nhóm ghi nhận xu hướng khớp lý thuyết chứ không khẳng định bậc phức tạp (Hình 5.4).
+\item
+  \textbf{Gauss--Seidel cần đúng một nửa số vòng Jacobi} (102/202 = 0,505; 340/676 = 0,503; 1.173/2.343 = 0,501), khớp với ln ρ(\(T_{g}\)) = 2·ln ρ(\(T_{j}\)). Nhưng thời gian chỉ giảm 50\%, 43\% và 20\%: mỗi vòng còn một phép SpMV để tính phần dư, chi phí này như nhau cho mọi phương pháp; nhóm chưa tách riêng được phần chênh lệch còn lại ở P32. 
+\item
+  \textbf{SOR với \(ω_{opt}\) vượt trội:} ở P32 cần 84 lượt so với 1.173 của Gauss--Seidel (ít hơn 14 lần) và nhanh hơn 13 lần về thời gian. SSOR với ω = 1,2 ít vòng hơn Gauss--Seidel (395 so với 1.173) nhưng tính theo lượt quét (790) chỉ ít hơn 33\%.
+\item
+  \textbf{Sai số cuối lớn hơn phần dư} (2·10\(^{-5}\) ở P32 khi phần dư 10\(^{-6}\)) và tăng theo \(N\), phù hợp với \(K_{2}\)(\(A\)) ≈ 4/(π\(^{2}\)h\(^{2}\)) tăng theo \(N\) (Mục 3.4).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+% Hình 5.3 (đánh số tự động); mô tả ảnh trong bản Docs: Lịch sử phần dư trên P16
+\includegraphics[width=\linewidth]{hinh/tien_hinh5_3_p16.png}
+\caption{Lịch sử phần dư trên P16 (\(N\) = 256). Ở giai đoạn tiệm cận, độ dốc của mỗi đường trên thang log bằng log ρ(\(T\)).}
+\end{figure}
+
+% ### 5.5.2. Phần (b) — Ma trận ngẫu nhiên theo mức chéo trội α
+\subsection{Phần (b) --- Ma trận ngẫu nhiên theo mức chéo trội α}
+
+\textbf{Kết quả chính:} cả 36 lượt đều đạt tol; α càng lớn mọi phương pháp càng nhanh; Gauss--Seidel ít lượt quét nhất ở cả 9 ma trận, còn SOR với ω = 1,2 lại chậm nhất.
+
+\textbf{Dữ liệu.} \(N\) = 256; mỗi hàng có 4 phần tử ngoài đường chéo ở cột ngẫu nhiên, dấu ngẫu nhiên, độ lớn trong {[}0,1; 1{]}; \(a_{ii}\) = α·\(\sum_{j≠i}\) \textbar{}\(a_{ij}\)\textbar. Ba seed (11, 22, 33) × ba mức α (1,05; 1,5; 3); với cùng seed, phần ngoài đường chéo giữ nguyên nên mọi khác biệt giữa ba mức α chỉ do đường chéo. Ma trận không đối xứng, có phần tử ngoài chéo cả âm lẫn dương, nên không thuộc lớp của Định lý 3.5--3.7; chỉ Định lý 3.3--3.4 (chéo trội chặt) áp dụng, với ‖\(T_{j}\)\(\|_\infty\) = 1/α.
+
+% Bảng 5.9 (đánh số tự động)
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Số lượt quét và ρ(\(T\)) của từng ma trận (SOR, SSOR: ω = 1,2; SSOR ghi số vòng/lượt quét).}
+\begin{tabularx}{\linewidth}{@{}L r r r r r r r r@{}}
+\toprule
+Ma trận & Jacobi & ρ(\(T_{j}\)) & Gauss--Seidel & ρ(\(T_{g}\)) & SOR & ρ(\(T_{ω}\)) & SSOR & ρ(\(T_{SSOR}\)) \\
+\midrule
+seed 11, α = 1,05 & 22 & 0,545 & 13 & 0,350 & 50 & 0,769 & 9/18 & 0,229 \\
+seed 22, α = 1,05 & 22 & 0,553 & 15 & 0,412 & 66 & 0,830 & 9/18 & 0,225 \\
+seed 33, α = 1,05 & 22 & 0,525 & 13 & 0,351 & 43 & 0,746 & 9/18 & 0,223 \\
+seed 11, α = 1,5 & 14 & 0,382 & 9 & 0,207 & 22 & 0,543 & 7/14 & 0,139 \\
+seed 22, α = 1,5 & 14 & 0,387 & 10 & 0,255 & 24 & 0,585 & 7/14 & 0,142 \\
+seed 33, α = 1,5 & 14 & 0,367 & 9 & 0,211 & 20 & 0,532 & 7/14 & 0,142 \\
+seed 11, α = 3 & 9 & 0,191 & 6 & 0,079 & 13 & 0,346 & 6/12 & 0,084 \\
+seed 22, α = 3 & 9 & 0,194 & 7 & 0,104 & 13 & 0,368 & 6/12 & 0,081 \\
+seed 33, α = 3 & 9 & 0,184 & 6 & 0,086 & 13 & 0,340 & 6/12 & 0,082 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Bảng 5.10 (đánh số tự động)
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Tổng hợp theo α: trung vị (min--max) số lượt quét trên 3 seed.}
+\begin{tabularx}{\linewidth}{@{}r R r r r r@{}}
+\toprule
+α & Cận ‖\(T_{j}\)\(\|_\infty\) = 1/α & Jacobi & Gauss--Seidel & SOR (1,2) & SSOR (1,2) \\
+\midrule
+1,05 & 0,952 & 22 (22--22) & 13 (13--15) & 50 (43--66) & 18 (18--18) \\
+1,5 & 0,667 & 14 (14--14) & 9 (9--10) & 22 (20--24) & 14 (14--14) \\
+3 & 0,333 & 9 (9--9) & 6 (6--7) & 13 (13--13) & 12 (12--12) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Nhận xét (b).}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Ảnh hưởng của mức chéo trội đến số lượt quét.} Từ α = 1,05 lên 3, số lượt quét giảm 2,4 lần với Jacobi, 2,2 lần với Gauss--Seidel, 3,8 lần với SOR và 1,5 lần với SSOR. Điều này phù hợp với kết quả tại Mục 2.4: α lớn làm ρ nhỏ và số vòng tỉ lệ với 1/(−ln ρ).
+\item
+  \textbf{Mức độ chặt của cận theo chuẩn vô cùng.} ρ(\(T_{j}\)) đo được chỉ khoảng 55--58\% của cận 1/α (ví dụ 0,545 so với 0,952). Nguyên nhân là dấu ngẫu nhiên của các phần tử ngoài chéo làm các đóng góp triệt tiêu một phần, trong khi ‖\(T_{j}\)\(\|_\infty\) cộng trị tuyệt đối. Do đó Hệ quả 2.6 cho số vòng dự phòng lớn hơn nhiều so với cần thiết (với α = 1,05, cận (\(i\)) cần khoảng 280 vòng để giảm sai số 10\(^{6}\) lần, trong khi thực tế chỉ 22 vòng).
+\item
+  \textbf{Gauss--Seidel luôn tốt hơn Jacobi ở đây} (ρ(\(T_{g}\)) \textless{} ρ(\(T_{j}\)) ở cả 9 ma trận), nhưng đây là quan sát thực nghiệm: các ma trận không thỏa \(a_{ij}\) ≤ 0 nên Định lý Stein--Rosenberg không áp dụng. Cũng không có ρ(\(T_{g}\)) = ρ(\(T_{j}\))\(^{2}\) (ví dụ 0,350 so với 0,545\(^{2}\) = 0,297) vì ma trận không có thứ tự nhất quán.
+\item
+  \textbf{Ảnh hưởng của tham số nới lỏng.} SOR với ω = 1,2 có ρ lớn hơn cả Jacobi (0,746--0,830 so với 0,525--0,553 ở α = 1,05) và cần 43--66 lượt. TN4 cho thấy với ω ≥ 1,4 SOR còn phân kỳ trên ma trận seed 11, α = 1,05. Chéo trội chặt chỉ bảo đảm SOR với 0 \textless{} ω ≤ 1.
+\item
+  \textbf{So sánh SSOR và Gauss--Seidel theo số lượt quét.} SSOR cần 9, 7, 6 vòng --- ít hơn Gauss--Seidel --- nhưng tính theo lượt quét (18, 14, 12) vẫn nhiều hơn Gauss--Seidel (13, 9, 6). Thứ hạng giữa SSOR và Gauss--Seidel đảo ngược tùy cách đếm.
+\item
+  \textbf{Mức biến thiên giữa các mẫu ngẫu nhiên.} Jacobi và SSOR cho đúng cùng số vòng ở cả 3 seed dù ρ khác nhau chút ít; SOR biến động nhiều nhất (43--66 lượt ở α = 1,05) vì ρ(\(T_{ω}\)) gần 1 hơn nên nhạy hơn. Thời gian mỗi lượt chạy đều dưới 1 ms nên không dùng để so sánh.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+% Hình 5.4 (đánh số tự động); mô tả ảnh trong bản Docs: Số lượt quét theo N và theo α
+\includegraphics[width=\linewidth]{hinh/tien_hinh5_4_scaling.png}
+\caption{Số lượt quét theo \(N\) trên Poisson (trái, thang log--log) và theo α trên ma trận ngẫu nhiên (phải; điểm là trung vị, vạch là min--max của 3 seed).}
+\end{figure}
