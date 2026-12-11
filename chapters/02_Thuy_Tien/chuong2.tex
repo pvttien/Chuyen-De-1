@@ -1,965 +1,296 @@
 % !TeX root = ../../main.tex
 \chapter{Cơ sở lý thuyết của phương pháp lặp}
-\phutrach{Tiên}
 
-Chương 1 đã trình bày bài toán giải hệ phương trình tuyến tính thưa và những đặc điểm của ma trận hệ số. Đối với các hệ phương trình có số ẩn lớn, việc lựa chọn phương pháp giải không chỉ phụ thuộc vào độ chính xác của nghiệm mà còn phải xem xét chi phí tính toán và yêu cầu bộ nhớ. Hai hướng tiếp cận phổ biến là phương pháp trực tiếp và phương pháp lặp. Trong khi phương pháp trực tiếp xác định nghiệm thông qua một số hữu hạn phép biến đổi đại số, phương pháp lặp xây dựng một dãy nghiệm xấp xỉ từ một giá trị khởi tạo cho trước. Chương này phân tích cơ sở lựa chọn phương pháp lặp đối với hệ phương trình tuyến tính thưa, trình bày nguyên lý xây dựng công thức lặp, điều kiện hội tụ, tốc độ hội tụ và tiêu chuẩn dừng. Đây là nền tảng để nghiên cứu các phương pháp Jacobi, Gauss--Seidel, SOR và SSOR trong những chương tiếp theo.
 
-\section{Phương pháp trực tiếp và chi phí tính toán}
+Chương 1 đã trình bày những đặc điểm của hệ phương trình tuyến tính thưa và cách khai thác cấu trúc thưa của ma trận hệ số trong quá trình lưu trữ và tính toán. Trên cơ sở đó, chương này trình bày cơ sở lựa chọn phương pháp lặp, cách xây dựng công thức lặp, điều kiện và tốc độ hội tụ, cũng như tiêu chuẩn dừng, làm nền tảng cho việc nghiên cứu các phương pháp Jacobi, Gauss--Seidel, SOR và SSOR trong các chương tiếp theo.
 
-\subsection{Chi phí của phương pháp trực tiếp}
+\section{Các phương pháp giải hệ phương trình tuyến tính}
 
-Phương pháp khử Gauss giải hệ phương trình tuyến tính 
-\(Ax=b\) bằng cách đưa ma trận hệ số về dạng tam giác 
-trên, sau đó xác định nghiệm bằng phép thế ngược. 
-Dưới dạng ma trận, quá trình này tương ứng với phép 
-phân rã:
+\subsection{Phương pháp trực tiếp}
 
+Phương pháp trực tiếp giải hệ phương trình tuyến tính \(Ax=b\) thông qua một số hữu hạn phép biến đổi đại số. Các phương pháp thường được sử dụng bao gồm khử Gauss, phân rã LU và phân rã Cholesky.
+
+Phương pháp khử Gauss dựa trên việc thực hiện các phép biến đổi sơ cấp trên hàng để đưa ma trận hệ số về dạng tam giác trên, sau đó xác định nghiệm bằng phép thế ngược. Khi không cần hoán vị hàng, quá trình khử Gauss tương ứng với phép phân rã:
 \[
 A=LU,
 \]
+trong đó \(L\) và \(U\) lần lượt là ma trận tam giác dưới và ma trận tam giác trên. Trường hợp cần hoán vị hàng, phép phân rã có dạng \(PA=LU\), với \(P\) là ma trận hoán vị.
 
-trong đó \(L\) và \(U\) lần lượt là ma trận tam giác 
-dưới và ma trận tam giác trên. Nếu cần hoán vị hàng, 
-phép phân rã có dạng \(PA=LU\), với \(P\) là ma trận 
-hoán vị.
+Đối với ma trận đặc cấp \(N\), phân rã LU có độ phức tạp tính toán \(O(N^3)\) và chi phí lưu trữ \(O(N^2)\). Nếu ma trận hệ số đối xứng xác định dương, có thể sử dụng phân rã Cholesky \(A=LL^T\) để giảm khoảng một nửa số phép tính so với phân rã LU thông thường.
 
-Đối với ma trận đặc cấp \(N\), phân rã LU có độ phức 
-tạp tính toán \(O(N^3)\) và yêu cầu bộ nhớ \(O(N^2)\). 
-Nếu ma trận đối xứng xác định dương, phân rã Cholesky 
-\(A=LL^t\) có thể giảm khoảng một nửa số phép tính 
-so với phân rã LU thông thường [11, Chương 6].
+Chi phí tính toán và lưu trữ của phương pháp trực tiếp có thể giảm đáng kể nếu khai thác được cấu trúc của ma trận hệ số. Chẳng hạn, đối với ma trận băng (band matrix), các phần tử khác không tập trung trong một dải quanh đường chéo chính, với nửa độ rộng băng \(w=\max_{a_{ij}\neq 0}|i-j|\). Khi đó, với \(w\geq 1\), phương pháp khử Gauss không hoán vị hàng có độ phức tạp tính toán \(O(Nw^2)\) và chi phí lưu trữ \(O(Nw)\).
 
-Chi phí tính toán có thể giảm đáng kể nếu khai thác 
-được cấu trúc của ma trận hệ số. Chẳng hạn, đối với 
-ma trận băng có nửa độ rộng băng \(w\), khử Gauss 
-không hoán vị có độ phức tạp tính toán \(O(Nw^2)\) 
-và yêu cầu bộ nhớ \(O(Nw)\).
+Tuy nhiên, quá trình phân rã ma trận có thể làm phát sinh các phần tử khác không (fill-in), dẫn đến tăng chi phí tính toán và lưu trữ. Đây là một trong những cơ sở để xem xét việc sử dụng phương pháp lặp đối với các hệ phương trình tuyến tính thưa có kích thước lớn.
 
-Xét bài toán Poisson hai chiều trên lưới \(n\times n\). 
-Với thứ tự đánh số tự nhiên, ma trận hệ số có 
-\(N=n^2\) và \(w=n=\sqrt{N}\). Khi đó, chi phí 
-tính toán của phương pháp LU băng là \(O(N^2)\), 
-còn yêu cầu bộ nhớ là \(O(N^{3/2})\).
+\subsection{Phương pháp lặp}
 
-Mặc dù ma trận Poisson hai chiều chỉ có khoảng 
-\(5N\) phần tử khác không, số phần tử cần lưu trữ 
-trong quá trình phân rã có thể tăng đáng kể do 
-hiện tượng fill-in.
-
-\subsection{Hiện tượng phát sinh phần tử khác không}
-
-Fill-in là hiện tượng một số vị trí có giá trị bằng 
-không trong ma trận ban đầu trở thành các phần tử 
-khác không trong các nhân tử của phép phân rã.
-
-Hiện tượng này có thể được giải thích thông qua 
-biểu diễn đồ thị của ma trận đã giới thiệu ở 
-Chương 1. Khi khử một ẩn, các đỉnh lân cận chưa 
-bị khử có thể được nối với nhau, làm phát sinh 
-những phần tử khác không mới trong ma trận.
-
-Xét hai ma trận có cấu trúc mũi tên cấp 5 dưới đây, 
-trong đó dấu \(\times\) biểu thị vị trí của các 
-phần tử khác không:
-
+Xét hệ phương trình tuyến tính \(Ax=b\), trong đó \(A\in\mathbb{R}^{N\times N}\) là ma trận hệ số khả nghịch, \(b\in\mathbb{R}^{N}\) là véc-tơ vế phải và \(x\in\mathbb{R}^{N}\) là véc-tơ nghiệm cần tìm. Thay vì xác định nghiệm thông qua các phép biến đổi đại số trực tiếp, phương pháp lặp xuất phát từ một nghiệm xấp xỉ ban đầu \(x^{(0)}\), gọi là nghiệm khởi tạo, và xây dựng dãy nghiệm xấp xỉ:
 \[
-\begin{gathered}
-\begin{pmatrix}
-\times&\times&\times&\times&\times\\
-\times&\times&&&\\
-\times&&\times&&\\
-\times&&&\times&\\
-\times&&&&\times
-\end{pmatrix}
-\quad\Longrightarrow\quad
-\text{Phát sinh fill-in}
-\\[10pt]
-\begin{pmatrix}
-\times&&&&\times\\
-&\times&&&\times\\
-&&\times&&\times\\
-&&&\times&\times\\
-\times&\times&\times&\times&\times
-\end{pmatrix}
-\quad\Longrightarrow\quad
-\text{Không phát sinh fill-in}.
-\end{gathered}
+x^{(0)},\;x^{(1)},\;x^{(2)},\;\ldots,\;x^{(k)},\;\ldots
 \]
 
-Hai ma trận trên chỉ khác nhau về thứ tự đánh số 
-các ẩn. Trong trường hợp thứ nhất, việc khử ẩn 
-trung tâm trước có thể làm phát sinh liên kết 
-giữa tất cả các ẩn còn lại. Trong trường hợp 
-thứ hai, ẩn trung tâm được khử cuối cùng nên 
-không phát sinh liên kết mới.
-
-Do đó, các bộ giải trực tiếp cho ma trận thưa 
-thường sử dụng các thuật toán sắp xếp lại ma trận 
-nhằm hạn chế fill-in, chẳng hạn như phương pháp 
-bậc tối thiểu, COLAMD và chia cắt lồng nhau 
-[1, Mục 3.6].
-
-\subsection{Khảo sát fill-in trên ma trận Poisson hai chiều}
-
-Để minh họa ảnh hưởng của fill-in đến yêu cầu 
-lưu trữ, nhóm thực hiện phân rã LU trên ba kích 
-thước lưới Poisson hai chiều bằng hàm 
-\nolinkurl{scipy.sparse.linalg.splu}, với hai cách 
-sắp xếp cột: thứ tự tự nhiên và COLAMD.
-
-Kết quả được đánh giá thông qua tổng số phần tử 
-khác không của hai nhân tử \(L\) và \(U\), so 
-sánh với số phần tử khác không của ma trận 
-ban đầu.
-
-\begin{table}[htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{Số phần tử khác không khi phân rã LU 
-ma trận Poisson 2D.}
-\begin{tabularx}{\linewidth}{@{}r r r R r R r@{}}
-\toprule
-Lưới & \(N\) & nnz(\(A\))
-& nnz(\(L\))+nnz(\(U\)), tự nhiên
-& Tỷ số
-& nnz(\(L\))+nnz(\(U\)), COLAMD
-& Tỷ số \\
-\midrule
-16 × 16 & 256 & 1.216 & 8.222 & 6,8 & 5.450 & 4,5 \\
-32 × 32 & 1.024 & 4.992 & 65.598 & 13,1 & 37.334 & 7,5 \\
-64 × 64 & 4.096 & 20.224 & 524.414 & 25,9 & 220.624 & 10,9 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Với thứ tự tự nhiên, khi số ẩn tăng gấp 4 lần, 
-tổng số phần tử khác không của hai nhân tử LU 
-tăng xấp xỉ 8 lần. Xu hướng này phù hợp với 
-bậc tăng trưởng bộ nhớ \(O(N^{3/2})\) của 
-phương pháp LU băng.
-
-Thuật toán COLAMD làm giảm đáng kể số phần tử 
-cần lưu trữ sau phân rã. Tuy nhiên, tại lưới 
-\(64\times64\), tổng số phần tử khác không của 
-hai nhân tử LU vẫn gấp 10,9 lần ma trận ban đầu.
-
-Trong khi đó, các phương pháp lặp đơn không 
-cần lưu trữ các nhân tử LU mà chủ yếu sử dụng 
-ma trận hệ số và một số véc-tơ độ dài \(N\). 
-Đây là một lợi thế quan trọng khi giải các hệ 
-phương trình tuyến tính thưa có kích thước lớn.
-
-\section{So sánh phương pháp trực tiếp và phương pháp lặp}
-
-Khác với phương pháp trực tiếp, phương pháp lặp bắt đầu 
-từ một nghiệm xấp xỉ \(x^{(0)}\) và xây dựng dãy:
-
+Tại mỗi vòng lặp, nghiệm xấp xỉ mới được xác định từ nghiệm của các vòng lặp trước theo một công thức lặp nhất định. Mục đích của quá trình này là từng bước hiệu chỉnh nghiệm xấp xỉ để tiến tới nghiệm đúng của hệ phương trình. Nếu phương pháp lặp hội tụ tới nghiệm đúng, ta có:
 \[
-x^{(0)},x^{(1)},x^{(2)},\ldots
+\lim_{k\to\infty}x^{(k)}=x^*,\qquad Ax^*=b,
 \]
+trong đó \(x^*\) là nghiệm đúng duy nhất của hệ phương trình. Trong thực tế, quá trình lặp được kết thúc sau một số hữu hạn vòng lặp khi thỏa mãn tiêu chuẩn dừng đã đặt ra. Do đó, hai vấn đề quan trọng khi xây dựng phương pháp lặp là xác định điều kiện bảo đảm sự hội tụ và đánh giá tốc độ hội tụ của dãy nghiệm xấp xỉ.
 
-theo một công thức lặp xác định. Nếu phương pháp hội tụ, 
-dãy nghiệm xấp xỉ sẽ tiến tới nghiệm của hệ phương trình.
+Các phương pháp lặp đơn được nghiên cứu trong tiểu luận gồm Jacobi, Gauss--Seidel, SOR và SSOR. Các phương pháp này không cần phân rã LU mà có thể thực hiện các phép tính trực tiếp trên các phần tử khác không của ma trận hệ số. Khi sử dụng định dạng lưu trữ thưa, chi phí tính toán tại mỗi vòng lặp và chi phí lưu trữ đều có bậc \(O(\operatorname{nnz}(A)+N)\). Nếu thực hiện \(k\) vòng lặp, tổng chi phí tính toán có bậc \(O(k(\operatorname{nnz}(A)+N))\).
 
-Đối với các phương pháp lặp đơn được nghiên cứu trong 
-tiểu luận, chi phí tính toán tại mỗi bước lặp có bậc 
-\(O(\operatorname{nnz}(A))\), còn yêu cầu bộ nhớ có 
-bậc \(O(\operatorname{nnz}(A)+N)\). Tuy nhiên, tổng 
-chi phí tính toán còn phụ thuộc vào số bước lặp cần 
-thiết để đạt độ chính xác yêu cầu.
+Đối với ma trận thưa mà số phần tử khác không trung bình trên mỗi hàng không vượt quá một hằng số độc lập với kích thước ma trận, ta có \(\operatorname{nnz}(A)=O(N)\). Khi đó, chi phí tính toán tại mỗi vòng lặp và chi phí lưu trữ đều có bậc \(O(N)\), còn tổng chi phí tính toán có bậc \(O(kN)\). Vì vậy, hiệu quả của phương pháp lặp không chỉ phụ thuộc vào tính thưa của ma trận mà còn phụ thuộc vào tốc độ hội tụ.
+
+\subsection{So sánh phương pháp trực tiếp và phương pháp lặp}
+
+Trên cơ sở nguyên lý và chi phí tính toán đã trình bày, Bảng~\ref{tab:direct_iterative} tổng hợp những đặc điểm khác biệt giữa phương pháp trực tiếp và phương pháp lặp trong giải hệ phương trình tuyến tính.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
-\caption{So sánh phương pháp trực tiếp và phương pháp lặp.}
-\begin{tabularx}{\linewidth}{@{}L L L@{}}
+\renewcommand{\arraystretch}{1.3}
+\caption{So sánh phương pháp trực tiếp và phương pháp lặp}
+\label{tab:direct_iterative}
+\begin{tabularx}{\linewidth}{@{}p{0.21\linewidth} L L@{}}
 \toprule
-Tiêu chí & Phương pháp trực tiếp & Phương pháp lặp \\
+\textbf{Tiêu chí} & \textbf{Phương pháp trực tiếp} & \textbf{Phương pháp lặp} \\
 \midrule
-Nguyên lý
-& Phân rã ma trận và giải các hệ tam giác
-& Cập nhật liên tiếp nghiệm xấp xỉ \\
+Nguyên lý & Thực hiện các phép biến đổi hoặc phân rã ma trận & Cập nhật liên tiếp các nghiệm xấp xỉ \\
 
-Kết quả
-& Nghiệm sau hữu hạn bước, có sai số làm tròn
-& Nghiệm xấp xỉ theo tiêu chuẩn dừng \\
+Độ chính xác & Cho nghiệm đúng trong số học chính xác sau hữu hạn bước; chịu ảnh hưởng của sai số làm tròn trong thực tế & Cho nghiệm xấp xỉ, chịu ảnh hưởng của sai số do dừng lặp và sai số làm tròn \\
 
-Bộ nhớ
-& Phụ thuộc số phần tử phát sinh khi phân rã
-& Chủ yếu lưu ma trận hệ số và các véc-tơ \\
+Chi phí tính toán & Phụ thuộc vào kích thước và cấu trúc ma trận hệ số & Phụ thuộc vào chi phí mỗi vòng lặp và số vòng lặp \\
 
-Chi phí tính toán
-& Tập trung ở bước phân rã
-& Phụ thuộc chi phí mỗi bước và số bước lặp \\
+Chi phí lưu trữ & Phụ thuộc vào cấu trúc ma trận và mức độ fill-in & Chủ yếu lưu trữ ma trận hệ số và các véc-tơ \\
 
-Khả năng hội tụ
-& Không phụ thuộc quá trình lặp
-& Phụ thuộc tính chất của ma trận hệ số \\
+Điều kiện hội tụ & Không đặt ra điều kiện hội tụ lặp & Phụ thuộc vào ma trận hệ số và phương pháp lặp \\
 
-Nghiệm khởi tạo
-& Không yêu cầu
-& Có thể ảnh hưởng đến số bước lặp \\
+Nghiệm khởi tạo & Không yêu cầu & Cần xác định trước khi lặp, có thể ảnh hưởng đến số vòng lặp \\
 
-Giải nhiều vế phải
-& Có thể sử dụng lại kết quả phân rã
-& Thường phải thực hiện quá trình lặp cho từng vế phải \\
+Giải nhiều vế phải & Có thể sử dụng lại kết quả phân rã & Thường phải thực hiện quá trình lặp cho từng vế phải \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Phương pháp trực tiếp thường phù hợp với các hệ có 
-kích thước nhỏ hoặc khi cần giải nhiều hệ phương trình 
-có cùng ma trận hệ số nhưng khác véc-tơ vế phải. 
-Phương pháp lặp có lợi thế về bộ nhớ đối với các hệ 
-thưa kích thước lớn, với điều kiện phương pháp hội tụ 
-và có tốc độ hội tụ phù hợp.
+Phương pháp trực tiếp thường phù hợp với các hệ có kích thước vừa và nhỏ, có cấu trúc thuận lợi cho việc phân rã hoặc cần giải nhiều vế phải. Đối với hệ phương trình tuyến tính thưa có kích thước lớn, phương pháp lặp có thể giảm chi phí lưu trữ, song lợi thế về thời gian tính toán còn phụ thuộc vào tốc độ hội tụ.
 
-Để so sánh chi phí của các phương pháp trên cùng một 
-bài toán, xét hệ phương trình thu được từ quá trình 
-rời rạc hóa phương trình Poisson hai chiều với \(N\) ẩn.
-
-\begin{table}[htbp]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\caption{Độ phức tạp điển hình khi giải bài toán 
-Poisson 2D đến một độ chính xác cố định [12].}
-\begin{tabularx}{\linewidth}{@{}L L L@{}}
-\toprule
-Phương pháp & Chi phí tính toán & Bộ nhớ \\
-\midrule
-LU đặc
-& \(O(N^3)\) & \(O(N^2)\) \\
-
-LU băng
-& \(O(N^2)\) & \(O(N^{3/2})\) \\
-
-LU thưa với chia cắt lồng nhau
-& \(O(N^{3/2})\) & \(O(N\log N)\) \\
-
-Jacobi, Gauss--Seidel
-& \(O(N^2)\) & \(O(N)\) \\
-
-SOR với \(\omega\) tối ưu
-& \(O(N^{3/2})\) & \(O(N)\) \\
-
-Gradient liên hợp không tiền điều kiện
-& \(O(N^{3/2})\) & \(O(N)\) \\
-
-Multigrid
-& \(O(N)\) & \(O(N)\) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Trên bài toán Poisson hai chiều, Jacobi và Gauss--Seidel 
-có cùng bậc chi phí tính toán với LU băng nhưng yêu cầu 
-bộ nhớ thấp hơn. Khi lựa chọn được tham số nới lỏng 
-tối ưu, SOR còn có thể giảm bậc chi phí tính toán 
-xuống \(O(N^{3/2})\).
-
-Như vậy, lợi thế của phương pháp lặp không chỉ phụ 
-thuộc vào cấu trúc thưa của ma trận mà còn phụ thuộc 
-vào tốc độ hội tụ. Để phân tích vấn đề này, trước hết 
-cần xem xét nguyên lý xây dựng công thức lặp.
-
-
-\section{Cơ sở xây dựng phương pháp lặp}
+\section{Cơ sở xây dựng các phương pháp lặp đơn}
 
 \subsection{Phép tách ma trận và công thức lặp tổng quát}
 
-Xét hệ phương trình tuyến tính \(Ax=b\), trong đó 
-\(A\) là ma trận khả nghịch cấp \(N\).
-
-Ý tưởng chung của các phương pháp lặp đơn là biến 
-đổi hệ phương trình ban đầu về dạng cho phép xác 
-định nghiệm xấp xỉ mới từ nghiệm xấp xỉ hiện tại.
-
-Để thực hiện điều này, ta phân tách ma trận hệ số:
-
+Để đơn giản hóa quá trình tính toán khi giải hệ \(Ax=b\), ma trận hệ số được phân tách thành \(A=M-Q\), trong đó \(M\) là ma trận tách khả nghịch có cấu trúc thuận tiện cho việc giải hệ phương trình, chẳng hạn ma trận đường chéo hoặc ma trận tam giác, và \(Q=M-A\). Thay phép tách trên vào hệ phương trình ban đầu, ta có:
 \[
-A=M-N,
+Ax=b\Longleftrightarrow Mx=Qx+b\Longleftrightarrow x=M^{-1}Qx+M^{-1}b.
 \]
-
-trong đó \(M\) là ma trận khả nghịch được lựa chọn 
-sao cho việc giải hệ phương trình với ma trận 
-hệ số \(M\) đơn giản hơn so với ma trận \(A\).
-
-Từ hệ phương trình ban đầu, ta có:
-
+Đặt \(T=M^{-1}Q\) và \(c=M^{-1}b\), ta thu được phương trình điểm bất động (fixed-point equation) \(x=Tx+c\). Nghiệm đúng \(x^*\) không thay đổi khi áp dụng phép biến đổi \(Tx+c\). Xuất phát từ nghiệm khởi tạo \(x^{(0)}\), ta xây dựng công thức lặp tổng quát:
 \[
-Ax=b
-\Longleftrightarrow Mx=Nx+b
-\Longleftrightarrow x=M^{-1}Nx+M^{-1}b.
+\boxed{x^{(k)}=Tx^{(k-1)}+c,\qquad k=1,2,\ldots}
 \]
+trong đó \(T\) là ma trận lặp và \(c\) là véc-tơ hằng số. Do \(T\) và \(c\) không thay đổi trong quá trình tính toán, đây là phương pháp lặp dừng (stationary iterative method).
 
-Đặt:
-
+Trong thực tế, ma trận nghịch đảo \(M^{-1}\) và ma trận lặp \(T\) có thể không còn thưa. Vì vậy, thay vì xây dựng trực tiếp các ma trận này, tại mỗi vòng lặp ta giải hệ phương trình tương đương:
 \[
-T=M^{-1}N,\qquad c=M^{-1}b,
+Mx^{(k)}=Qx^{(k-1)}+b.
 \]
+Nếu dãy nghiệm xấp xỉ hội tụ tới \(\bar{x}\), lấy giới hạn hai vế ta có \(M\bar{x}=Q\bar{x}+b\), suy ra \(A\bar{x}=b\). Do \(A\) khả nghịch, \(\bar{x}=x^*\). Như vậy, nếu quá trình lặp hội tụ thì giới hạn của dãy lặp chính là nghiệm đúng.
 
-ta thu được phương trình điểm bất động:
+\subsection{Công thức lặp dưới dạng hiệu chỉnh phần dư}
 
-\[
-x=Tx+c.
-\]
-
-Với một véc-tơ khởi tạo \(x^{(0)}\), công thức 
-lặp tổng quát được xác định bởi:
-
-\[
-\boxed{
-x^{(k)}=Tx^{(k-1)}+c,\qquad k=1,2,\ldots
-}
-\]
-
-trong đó \(T\) được gọi là ma trận lặp. Do \(T\) 
-và \(c\) không thay đổi trong suốt quá trình 
-tính toán, phương pháp này được gọi là phương 
-pháp lặp dừng (stationary iterative method).
-
-Trong thực tế, thay vì tính trực tiếp \(M^{-1}\) 
-hoặc xây dựng ma trận \(T\), tại mỗi bước lặp 
-ta giải hệ phương trình:
-
-\[
-Mx^{(k)}=Nx^{(k-1)}+b.
-\]
-
-Nếu dãy nghiệm xấp xỉ hội tụ tới \(x^*\), lấy 
-giới hạn hai vế của công thức trên cho kết quả:
-
-\[
-Mx^*=Nx^*+b
-\Longrightarrow Ax^*=b.
-\]
-
-Do đó, nếu quá trình lặp hội tụ thì giới hạn 
-của dãy chính là nghiệm của hệ phương trình 
-ban đầu.
-
-\subsection{Biểu diễn công thức lặp qua phần dư}
-
-Tại bước lặp thứ \(k-1\), phần dư của nghiệm 
-xấp xỉ được xác định bởi:
-
+Véc-tơ phần dư (residual) tại vòng lặp thứ \(k-1\) được xác định bởi:
 \[
 r^{(k-1)}=b-Ax^{(k-1)}.
 \]
+Phần dư phản ánh mức độ thỏa mãn hệ phương trình của nghiệm xấp xỉ. Nếu \(r^{(k-1)}=0\), nghiệm hiện tại chính là nghiệm đúng.
 
-Từ công thức lặp và quan hệ \(N=M-A\), suy ra:
-
+Thay \(Q=M-A\) vào công thức \(Mx^{(k)}=Qx^{(k-1)}+b\) và chuyển vế, ta có:
 \[
-M\left(x^{(k)}-x^{(k-1)}\right)
-=b-Ax^{(k-1)}.
+M(x^{(k)}-x^{(k-1)})=b-Ax^{(k-1)}=r^{(k-1)}.
 \]
-
-Do đó:
-
+Do \(M\) khả nghịch, công thức lặp được viết lại dưới dạng:
 \[
-\boxed{
-x^{(k)}=x^{(k-1)}+M^{-1}r^{(k-1)}.
-}
+\boxed{x^{(k)}=x^{(k-1)}+M^{-1}r^{(k-1)}.}
 \]
-
-Biểu thức trên cho thấy mỗi bước lặp thực chất 
-là một bước hiệu chỉnh nghiệm xấp xỉ hiện tại 
-dựa trên phần dư của hệ phương trình.
-
-Việc lựa chọn \(M\) cần bảo đảm hai yêu cầu: 
-hệ phương trình trung gian có thể được giải 
-với chi phí thấp và ma trận lặp có tính chất 
-hội tụ phù hợp. Chẳng hạn, nếu \(M=A\), phương 
-pháp cho nghiệm đúng sau một bước nhưng phải 
-giải chính hệ phương trình ban đầu. Ngược lại, 
-việc lựa chọn \(M\) quá đơn giản có thể làm 
-giảm chi phí mỗi bước nhưng không bảo đảm 
-khả năng hội tụ.
+Theo cách biểu diễn này, mỗi vòng lặp gồm ba thao tác:
+\[
+\begin{aligned}
+r^{(k-1)}&=b-Ax^{(k-1)} &&\text{(Tính phần dư)},\\
+M\delta^{(k-1)}&=r^{(k-1)} &&\text{(Tính lượng hiệu chỉnh)},\\
+x^{(k)}&=x^{(k-1)}+\delta^{(k-1)} &&\text{(Cập nhật nghiệm)}.
+\end{aligned}
+\]
+Việc lựa chọn ma trận tách \(M\) cần cân bằng giữa chi phí tính toán tại mỗi vòng lặp và tốc độ hội tụ. Chẳng hạn, nếu chọn \(M=A\), phương pháp cho nghiệm đúng sau một vòng lặp trong số học chính xác, nhưng việc tính lượng hiệu chỉnh khi đó tương đương với giải hệ phương trình ban đầu.
 
 \subsection{Phép tách ma trận của các phương pháp lặp đơn}
 
-Theo quy ước của Burden và Faires [11, Mục 7.3], 
-ma trận hệ số được biểu diễn dưới dạng:
-
+Điểm khác biệt giữa các phương pháp Jacobi, Gauss--Seidel, SOR và SSOR là cách lựa chọn ma trận tách \(M\). Theo quy ước của Burden và Faires [11, Mục 7.3], ma trận hệ số được biểu diễn dưới dạng:
 \[
 A=D-L-U,
 \]
-
-trong đó \(D\) là ma trận đường chéo, \(-L\) 
-là phần tam giác dưới chặt và \(-U\) là phần 
-tam giác trên chặt của \(A\).
-
-Cụ thể:
-
-\[
-d_{ij}=
-\begin{cases}
-a_{ii}, & i=j,\\
-0, & i\neq j,
-\end{cases}
-\]
-
-\[
-l_{ij}=
-\begin{cases}
--a_{ij}, & i>j,\\
-0, & i\leq j,
-\end{cases}
-\qquad
-u_{ij}=
-\begin{cases}
--a_{ij}, & i<j,\\
-0, & i\geq j.
-\end{cases}
-\]
-
-Từ cách phân tách trên, các phương pháp Jacobi, 
-Gauss--Seidel, SOR và SSOR được xây dựng thông 
-qua những lựa chọn khác nhau của ma trận \(M\).
+trong đó \(D\) là ma trận đường chéo, còn \(-L\) và \(-U\) lần lượt là phần tam giác dưới chặt và tam giác trên chặt của \(A\). Bảng~\ref{tab:matrix_splitting} tổng hợp các phép tách tương ứng.
 
 \begin{table}[htbp]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\caption{Phép tách ma trận của bốn phương pháp lặp đơn.}
-\begin{tabularx}{\linewidth}{@{}L L L L@{}}
-\toprule
-Phương pháp & Ma trận \(M\) & Ma trận \(N\)
-& Cách giải hệ trung gian \\
-\midrule
-Jacobi
-& \(D\)
-& \(L+U\)
-& Chia cho đường chéo \\
-
-Gauss--Seidel
-& \(D-L\)
-& \(U\)
-& Thế tiến \\
-
-SOR
-& \(\dfrac{D}{\omega}-L\)
-& \(\dfrac{1-\omega}{\omega}D+U\)
-& Thế tiến \\
-
-SSOR
-& \(\dfrac{(D-\omega L)D^{-1}(D-\omega U)}
-{\omega(2-\omega)}\)
-& \(M-A\)
-& Thế tiến và thế lùi \\
-\bottomrule
-\end{tabularx}
+\centering
+\caption{Phép tách ma trận của bốn phương pháp lặp đơn}
+\label{tab:matrix_splitting}
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{lcc}
+\hline
+\textbf{Phương pháp} & \textbf{Ma trận tách \(M\)} & \textbf{Ma trận \(Q\)}\\
+\hline
+Jacobi & \(D\) & \(L+U\)\\
+Gauss--Seidel & \(D-L\) & \(U\)\\
+SOR & \(\dfrac{1}{\omega}D-L\) & \(\dfrac{1-\omega}{\omega}D+U\)\\
+SSOR & \(\dfrac{(D-\omega L)D^{-1}(D-\omega U)}{\omega(2-\omega)}\) & \(M-A\)\\
+\hline
+\end{tabular}
 \end{table}
 
-Ma trận lặp tương ứng của mỗi phương pháp được 
-xác định theo công thức chung \(T=M^{-1}N\). 
-Các biểu thức cụ thể và công thức cập nhật 
-từng thành phần sẽ được trình bày ở Chương 3 
-và Chương 4.
-
-Sự khác biệt trong cách lựa chọn \(M\) dẫn 
-đến sự khác biệt về chi phí tính toán tại 
-mỗi bước, điều kiện hội tụ và tốc độ hội tụ 
-của các phương pháp.
+Trong bảng, \(\omega\) là tham số nới lỏng của SOR và SSOR. Các phép tách giả thiết \(a_{ii}\neq0\) với mọi \(i\); SOR yêu cầu \(\omega\neq0\), còn SSOR yêu cầu \(\omega\notin\{0,2\}\) để \(M\) được xác định và khả nghịch. Hệ trung gian của Jacobi được giải bằng phép chia cho các phần tử đường chéo, của Gauss--Seidel và SOR bằng phép thế tiến, còn SSOR sử dụng phép thế tiến và phép thế ngược mà không cần tính trực tiếp tích các ma trận. Điều kiện hội tụ của từng phương pháp được trình bày tại Chương 3 và Chương 4.
 
 \section{Điều kiện và tốc độ hội tụ}
 
-\subsection{Sai số và ma trận lặp}
+\subsection{Sai số và điều kiện hội tụ}
 
-Gọi \(x\) là nghiệm đúng của hệ phương trình 
-\(Ax=b\). Sai số tại bước lặp thứ \(k\) được 
-xác định bởi:
-
+Sai số tại vòng lặp thứ \(k\) được xác định bởi \(e^{(k)}=x^*-x^{(k)}\). Từ công thức lặp \(x^{(k)}=Tx^{(k-1)}+c\) và phương trình điểm bất động \(x^*=Tx^*+c\), ta có:
 \[
-e^{(k)}=x^{(k)}-x.
+e^{(k)}=Te^{(k-1)}=T^ke^{(0)}.
 \]
+Như vậy, sự thay đổi của sai số phụ thuộc vào ma trận lặp \(T\) và sai số ban đầu \(e^{(0)}\).
 
-Từ công thức lặp \(x^{(k)}=Tx^{(k-1)}+c\) 
-và phương trình điểm bất động \(x=Tx+c\), 
-ta có:
-
+Bán kính phổ của ma trận \(T\) là giá trị tuyệt đối lớn nhất trong các giá trị riêng của \(T\), tức \(\rho(T)=\max_{\lambda\in\sigma(T)}|\lambda|\), trong đó \(\sigma(T)\) là tập hợp các giá trị riêng của \(T\). Theo [11, Định lý 7.17], ta có:
 \[
-e^{(k)}=Te^{(k-1)}.
+\rho(T)<1\Longleftrightarrow T^k\to0\Longleftrightarrow T^kz\to0,\quad\forall z.
 \]
+\textbf{Định lý 2.1 (Điều kiện hội tụ).} Phương pháp lặp \(x^{(k)}=Tx^{(k-1)}+c\) hội tụ tới nghiệm duy nhất của phương trình \(x=Tx+c\) với mọi nghiệm khởi tạo khi và chỉ khi \(\rho(T)<1\) [11, Định lý 7.19].
 
-Áp dụng liên tiếp công thức trên, suy ra:
+\emph{Chứng minh.} Nếu \(\rho(T)<1\), ma trận \(I-T\) khả nghịch nên phương trình điểm bất động có nghiệm duy nhất. Từ \(e^{(k)}=T^ke^{(0)}\) và tính chất \(T^k\to0\), suy ra \(e^{(k)}\to0\) với mọi sai số ban đầu. Ngược lại, nếu phương pháp hội tụ tới nghiệm đúng với mọi nghiệm khởi tạo thì \(T^ke^{(0)}\to0\) với mọi \(e^{(0)}\), tương đương với \(\rho(T)<1\). \hfill \(\square\)
 
-\[
-\boxed{
-e^{(k)}=T^ke^{(0)}.
-}
-\]
-
-Như vậy, sự thay đổi của sai số qua các bước 
-lặp phụ thuộc vào ma trận lặp \(T\) và sai số 
-ban đầu \(e^{(0)}\).
-
-Để phương pháp hội tụ với mọi giá trị khởi 
-tạo, cần có \(T^ke^{(0)}\to 0\) khi 
-\(k\to\infty\). Điều kiện này được xác định 
-thông qua bán kính phổ của ma trận lặp.
-
-\subsection{Điều kiện hội tụ}
-
-Bán kính phổ của ma trận \(T\), ký hiệu 
-\(\rho(T)\), là giá trị tuyệt đối lớn nhất 
-trong các trị riêng của \(T\):
-
-\[
-\rho(T)=\max_{\lambda\in\sigma(T)}|\lambda|,
-\]
-
-trong đó \(\sigma(T)\) là tập hợp các trị 
-riêng của ma trận \(T\).
-
-Theo [11, Định lý 7.17], các điều kiện sau 
-tương đương:
-
-\[
-\rho(T)<1
-\Longleftrightarrow T^k\to 0
-\Longleftrightarrow T^kz\to 0,\quad \forall z.
-\]
-
-Từ kết quả trên, ta có định lý hội tụ cơ bản 
-của phương pháp lặp dừng.
-
-\textbf{Định lý 2.1 (Điều kiện hội tụ).}
-Phương pháp lặp
-
-\[
-x^{(k)}=Tx^{(k-1)}+c
-\]
-
-hội tụ tới nghiệm duy nhất của phương trình 
-\(x=Tx+c\) với mọi giá trị khởi tạo 
-\(x^{(0)}\) khi và chỉ khi \(\rho(T)<1\) 
-[11, Định lý 7.19].
-
-\emph{Chứng minh.}
-
-Nếu \(\rho(T)<1\), ma trận \(I-T\) khả nghịch 
-do mọi trị riêng của \(T\) đều có môđun nhỏ 
-hơn 1. Do đó, phương trình \(x=Tx+c\) có 
-nghiệm duy nhất:
-
-\[
-x=(I-T)^{-1}c.
-\]
-
-Mặt khác, từ công thức sai số:
-
-\[
-e^{(k)}=T^ke^{(0)},
-\]
-
-và tính chất \(T^k\to 0\), suy ra 
-\(e^{(k)}\to 0\) với mọi \(e^{(0)}\). 
-Vì vậy, \(x^{(k)}\to x\).
-
-Ngược lại, nếu phương pháp hội tụ với mọi 
-giá trị khởi tạo thì:
-
-\[
-T^ke^{(0)}\to 0,\qquad \forall e^{(0)}.
-\]
-
-Theo [11, Định lý 7.17], điều này tương 
-đương với \(\rho(T)<1\). \hfill \(\square\)
-
-Trong thực tế, việc xác định trực tiếp bán 
-kính phổ của một ma trận kích thước lớn có 
-thể tốn nhiều chi phí tính toán. Khi đó, 
-chuẩn ma trận có thể được sử dụng để kiểm 
-tra điều kiện đủ cho sự hội tụ.
-
-Với mọi chuẩn ma trận cảm sinh, ta có:
-
-\[
-\rho(T)\leq \|T\|.
-\]
-
-Do đó:
-
-\[
-\|T\|<1
-\Longrightarrow \rho(T)<1.
-\]
-
-Điều kiện \(\|T\|<1\) là điều kiện đủ, 
-nhưng không phải điều kiện cần. Một phương 
-pháp vẫn có thể hội tụ ngay cả khi chuẩn 
-của ma trận lặp lớn hơn hoặc bằng 1.
-
-\subsection{Cận sai số}
-
-Khi \(\|T\|<1\), từ công thức 
-\(e^{(k)}=T^ke^{(0)}\), ta thu được cận 
-sai số:
-
-\[
-\|x-x^{(k)}\|
-\leq \|T\|^k\|x-x^{(0)}\|.
-\]
-
-Do nghiệm đúng \(x\) thường chưa biết trước, 
-có thể sử dụng cận sai số không phụ thuộc 
-trực tiếp vào \(x\):
-
-\[
-\boxed{
-\|x-x^{(k)}\|
-\leq
-\frac{\|T\|^k}{1-\|T\|}
-\|x^{(1)}-x^{(0)}\|.
-}
-\]
-
-Cận trên được suy ra từ quan hệ:
-
-\[
-x^{(j+1)}-x^{(j)}
-=T^j(x^{(1)}-x^{(0)})
-\]
-
-và tổng của cấp số nhân hội tụ 
-[11, Hệ quả 7.20].
-
-Kết quả này cho phép ước lượng số bước lặp 
-cần thiết dựa trên chuẩn của ma trận lặp 
-và hai nghiệm xấp xỉ đầu tiên. Tuy nhiên, 
-cận sai số theo chuẩn có thể lớn hơn đáng 
-kể so với sai số thực tế.
+Trong thực tế, việc xác định bán kính phổ của ma trận kích thước lớn có thể tốn nhiều chi phí tính toán. Với chuẩn ma trận cảm sinh \(\|T\|=\max_{z\neq0}\|Tz\|/\|z\|\), ta có \(\rho(T)\leq\|T\|\). Do đó, \(\|T\|<1\) là điều kiện đủ, nhưng không phải điều kiện cần, để phương pháp hội tụ.
 
 \subsection{Tốc độ hội tụ}
 
-Ngoài việc xác định khả năng hội tụ, bán 
-kính phổ còn phản ánh tốc độ suy giảm sai 
-số về mặt tiệm cận.
-
-Theo công thức Gelfand:
-
+Ngoài việc xác định khả năng hội tụ, bán kính phổ còn phản ánh tốc độ suy giảm sai số về mặt tiệm cận. Theo công thức Gelfand, \(\lim_{k\to\infty}\|T^k\|^{1/k}=\rho(T)\). Nếu sai số suy giảm xấp xỉ theo cấp số nhân với công bội \(\rho(T)\), số vòng lặp cần thiết để giảm sai số xuống còn \(\varepsilon\) lần giá trị ban đầu được ước lượng bởi:
 \[
-\lim_{k\to\infty}\|T^k\|^{1/k}
-=\rho(T).
+k\approx\frac{\ln\varepsilon}{\ln\rho(T)},\qquad 0<\varepsilon<1,\quad 0<\rho(T)<1.
 \]
-
-Trong trường hợp sai số có tốc độ suy giảm 
-tiệm cận đặc trưng bởi \(\rho(T)\), có thể 
-ước lượng số bước lặp cần thiết để giảm 
-sai số xuống còn \(\varepsilon\) lần giá 
-trị ban đầu:
-
-\[
-k\approx
-\frac{\ln\varepsilon}{\ln\rho(T)},
-\qquad 0<\varepsilon<1.
-\]
-
-Khi \(\rho(T)\) tiến gần 1, sử dụng xấp xỉ 
-\(\ln\rho(T)\approx -(1-\rho(T))\), ta có:
-
-\[
-k\approx
-\frac{\ln(1/\varepsilon)}{1-\rho(T)}.
-\]
-
-Biểu thức này giải thích vì sao số bước 
-lặp có thể tăng rất nhanh khi bán kính 
-phổ tiến gần 1.
+Số vòng lặp thực tế còn phụ thuộc vào đặc điểm của ma trận lặp và sai số ban đầu.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Số bước lặp ước lượng để giảm sai số 
+\caption{Số vòng lặp ước lượng để giảm sai số 
 xuống còn \(10^{-6}\) lần giá trị ban đầu.}
 \begin{tabularx}{\linewidth}{@{}L r r r r r@{}}
 \toprule
 \(\rho(T)\) & 0,5 & 0,9 & 0,99 & 0,999 & 0,9999 \\
 \midrule
-Số bước lặp
+Số vòng lặp
 & 20 & 132 & 1.375 & 13.809 & 138.149 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Khi bán kính phổ tăng từ 0,99 lên 0,999, 
-số bước lặp ước lượng tăng khoảng 10 lần. 
-Vì vậy, hai phương pháp cùng thỏa mãn điều 
-kiện hội tụ vẫn có thể khác biệt đáng kể 
-về hiệu quả tính toán.
+Khi bán kính phổ tăng từ 0,99 lên 0,999, số vòng lặp ước lượng tăng khoảng 10 lần. Do đó, hai phương pháp cùng thỏa mãn điều kiện hội tụ vẫn có thể khác biệt đáng kể về hiệu quả tính toán. Đại lượng \(R(T)=-\ln\rho(T)\), với \(0<\rho(T)<1\), được gọi là tốc độ hội tụ tiệm cận; \(R(T)\) càng lớn thì tốc độ hội tụ tiệm cận càng cao.
 
-Đại lượng
+\subsection{Cận sai số}
 
+Khi \(\|T\|<1\), từ công thức \(e^{(k)}=T^ke^{(0)}\), ta thu được cận sai số:
 \[
-R(T)=-\ln\rho(T)
+\|x^*-x^{(k)}\|
+\leq \|T\|^k\|x^*-x^{(0)}\|.
 \]
+Do nghiệm đúng \(x^*\) thường chưa biết trước, có thể sử dụng cận sai số được xác định thông qua chuẩn của ma trận lặp và hai nghiệm xấp xỉ đầu tiên:
+\[
+\boxed{
+\|x^*-x^{(k)}\|
+\leq
+\frac{\|T\|^k}{1-\|T\|}
+\|x^{(1)}-x^{(0)}\|.
+}
+\]
+Cận trên được suy ra từ quan hệ:
+\[
+x^{(j+1)}-x^{(j)}
+=T^j(x^{(1)}-x^{(0)})
+\]
+và tổng của cấp số nhân hội tụ [11, Hệ quả 7.20].
 
-được gọi là tốc độ hội tụ tiệm cận, với 
-\(0<\rho(T)<1\). Giá trị \(R(T)\) càng lớn 
-thì tốc độ hội tụ tiệm cận càng cao.
-
-Trong các chương tiếp theo, bán kính phổ 
-được sử dụng để phân tích và so sánh tốc 
-độ hội tụ của các phương pháp Jacobi, 
-Gauss--Seidel, SOR và SSOR.
+Kết quả này cho phép ước lượng số vòng lặp cần thiết dựa trên chuẩn của ma trận lặp và hai nghiệm xấp xỉ đầu tiên. Tuy nhiên, cận sai số theo chuẩn có thể lớn hơn đáng kể so với sai số thực tế.
 
 \subsection{Một số tính chất của ma trận liên quan đến sự hội tụ}
 
-Điều kiện hội tụ của các phương pháp lặp đơn 
-thường được xác định thông qua những tính chất 
-của ma trận hệ số. Các tính chất được sử dụng 
-trong tiểu luận bao gồm:
+Điều kiện hội tụ của các phương pháp lặp đơn thường được xác định thông qua những tính chất của ma trận hệ số. Các tính chất được sử dụng trong tiểu luận bao gồm:
 
-\textbf{Ma trận chéo trội chặt.}
-Ma trận \(A\) được gọi là chéo trội chặt theo 
-hàng nếu:
-
+\textbf{Ma trận chéo trội chặt.} Ma trận \(A\) được gọi là chéo trội chặt theo hàng nếu:
 \[
 |a_{ii}|>
 \sum_{j\neq i}|a_{ij}|,\qquad \forall i.
 \]
+Đây là một điều kiện đủ bảo đảm sự hội tụ của phương pháp Jacobi và Gauss--Seidel [11, Định nghĩa 6.20].
 
-Đây là một điều kiện đủ bảo đảm sự hội tụ 
-của phương pháp Jacobi và Gauss--Seidel 
-[11, Định nghĩa 6.20].
-
-\textbf{Ma trận đối xứng xác định dương.}
-Ma trận thực \(A\) có tính chất đối xứng 
-xác định dương nếu:
-
+\textbf{Ma trận đối xứng xác định dương.} Ma trận thực \(A\) có tính chất đối xứng xác định dương nếu:
 \[
-A=A^t,\qquad
-x^tAx>0,\quad \forall x\neq 0.
+A=A^T,\qquad
+x^TAx>0,\quad \forall x\neq 0.
 \]
+Tính đối xứng xác định dương là cơ sở để phân tích sự hội tụ của Gauss--Seidel, SOR và SSOR. Các điều kiện hội tụ cụ thể của từng phương pháp được trình bày tại Chương 3 và Chương 4.
 
-Khi đó, biểu thức
-
-\[
-\|x\|_A=\sqrt{x^tAx}
-\]
-
-xác định một chuẩn, gọi là chuẩn năng lượng. 
-Tính xác định dương là cơ sở quan trọng 
-để phân tích sự hội tụ của Gauss--Seidel, 
-SOR và SSOR.
-
-\textbf{\(M\)-ma trận.}
-Ma trận \(A\) được gọi là \(M\)-ma trận 
-không suy biến nếu:
-
-\[
-a_{ij}\leq 0,\quad i\neq j,
-\qquad A^{-1}\geq 0
-\]
-
-theo từng phần tử, với \(A\) khả nghịch.
-
-\textbf{Ma trận có thứ tự nhất quán.}
-Ma trận \(A=D-L-U\) có thứ tự nhất quán 
-nếu tập hợp trị riêng của ma trận
-
-\[
-\alpha D^{-1}L+\alpha^{-1}D^{-1}U
-\]
-
-không phụ thuộc vào \(\alpha\neq 0\) [4], 
-với \(D\) khả nghịch.
-
-Tính chất này được sử dụng để thiết lập 
-mối quan hệ giữa bán kính phổ của Jacobi, 
-Gauss--Seidel và SOR.
-
-Ma trận Poisson hai chiều với điều kiện 
-biên Dirichlet và thứ tự đánh số tự nhiên 
-là một trường hợp điển hình có tính đối 
-xứng xác định dương, tính chất \(M\)-ma trận 
-và thứ tự nhất quán. Do đó, bài toán này 
-được sử dụng trong tiểu luận để đối chiếu 
-kết quả lý thuyết với kết quả thực nghiệm.
-
-\section{Tiêu chuẩn dừng và quan hệ giữa phần dư và sai số}
-
-Trong quá trình giải hệ phương trình bằng phương 
-pháp lặp, nghiệm đúng thường chưa được biết 
-trước. Vì vậy, việc kết thúc quá trình lặp 
-phải dựa trên những đại lượng có thể tính được 
-từ nghiệm xấp xỉ hiện tại.
-
-\subsection{Tiêu chuẩn dừng}
-
-Hai tiêu chuẩn dừng thường được sử dụng là 
-hiệu giữa hai nghiệm xấp xỉ liên tiếp và 
-phần dư của hệ phương trình.
-
-Tiêu chuẩn thứ nhất dựa trên mức độ thay 
-đổi của nghiệm xấp xỉ:
-
-\[
-\frac{\|x^{(k)}-x^{(k-1)}\|_\infty}
-{\|x^{(k)}\|_\infty}
-\leq \mathrm{tol},
-\]
-
-với \(\|x^{(k)}\|_\infty\neq 0\).
-
-Tiêu chuẩn này có chi phí tính toán thấp 
-nhưng hiệu giữa hai bước lặp nhỏ không 
-nhất thiết đồng nghĩa với sai số nhỏ, 
-đặc biệt khi phương pháp hội tụ chậm.
-
-Tiêu chuẩn thứ hai dựa trên phần dư tương 
-đối của hệ phương trình:
-
-\[
-\boxed{
-\frac{\|b-Ax^{(k)}\|_2}{\|b\|_2}
-\leq \mathrm{tol}.
-}
-\]
-
-Tiêu chuẩn này đánh giá trực tiếp mức độ 
-thỏa mãn hệ phương trình ban đầu của 
-nghiệm xấp xỉ. Do không phụ thuộc vào 
-công thức cập nhật của từng phương pháp, 
-phần dư tương đối phù hợp để so sánh 
-các phương pháp lặp trên cùng một bài toán.
-
-Nếu \(b=0\), tiêu chuẩn phần dư tuyệt đối 
-được sử dụng thay thế.
-
-Ngoài tiêu chuẩn về độ chính xác, cần 
-giới hạn số bước lặp tối đa để tránh 
-quá trình tính toán kéo dài khi phương 
-pháp hội tụ quá chậm hoặc phân kỳ.
+\section{Đánh giá độ chính xác và tiêu chuẩn dừng}
 
 \subsection{Quan hệ giữa phần dư và sai số}
 
-Gọi \(x\) là nghiệm đúng, \(\tilde{x}\) 
-là nghiệm xấp xỉ và
-
+Từ định nghĩa phần dư và sai số, kết hợp với \(Ax^*=b\), ta có:
 \[
-r=b-A\tilde{x}
+r^{(k)}=A(x^*-x^{(k)})=Ae^{(k)}\Longrightarrow e^{(k)}=A^{-1}r^{(k)}.
 \]
-
-là phần dư tương ứng.
-
-Do \(Ax=b\), ta có:
-
+Với chuẩn véc-tơ và chuẩn ma trận cảm sinh tương ứng, ta có:
 \[
-r=A(x-\tilde{x}).
+\|e^{(k)}\|\leq\|A^{-1}\|\|r^{(k)}\|,\qquad \|b\|\leq\|A\|\|x^*\|.
 \]
-
-Nếu \(A\) khả nghịch, suy ra:
-
+Kết hợp hai bất đẳng thức trên, với \(b\neq0\), thu được:
 \[
-x-\tilde{x}=A^{-1}r.
+\boxed{\frac{\|e^{(k)}\|}{\|x^*\|}\leq K(A)\frac{\|r^{(k)}\|}{\|b\|},}
 \]
-
-Từ đó, với chuẩn véc-tơ và chuẩn ma trận 
-cảm sinh tương ứng:
-
-\[
-\|x-\tilde{x}\|
-\leq \|A^{-1}\|\|r\|.
-\]
-
-Mặt khác, từ \(b=Ax\), ta có:
-
-\[
-\|b\|\leq \|A\|\|x\|.
-\]
-
-Kết hợp hai bất đẳng thức trên, với 
-\(x\neq 0\) và \(b\neq 0\), thu được:
-
-\[
-\boxed{
-\frac{\|x-\tilde{x}\|}{\|x\|}
-\leq
-K(A)\frac{\|r\|}{\|b\|},
-}
-\]
-
-trong đó
-
-\[
-K(A)=\|A\|\|A^{-1}\|
-\]
-
-là số điều kiện của ma trận \(A\) 
-[11, Định lý 7.27].
-
-Bất đẳng thức trên cho thấy phần dư 
-tương đối nhỏ không nhất thiết bảo đảm 
-sai số tương đối nhỏ nếu ma trận có 
-số điều kiện lớn.
+trong đó \(K(A)=\|A\|\|A^{-1}\|\) là số điều kiện của ma trận \(A\) [11, Định lý 7.27]. Bất đẳng thức cho thấy phần dư tương đối nhỏ không nhất thiết bảo đảm sai số tương đối nhỏ nếu ma trận có số điều kiện lớn.
 
 Chẳng hạn, xét hệ phương trình:
-
 \[
 \begin{cases}
 x_1+2x_2=3,\\
 1{,}0001x_1+2x_2=3{,}0001.
 \end{cases}
 \]
-
-Hệ có nghiệm đúng \(x=(1,1)^t\). Với 
-nghiệm xấp xỉ \(\tilde{x}=(3,0)^t\), 
-phần dư tương ứng là:
-
+Hệ có nghiệm đúng \(x^*=(1,1)^T\). Với nghiệm xấp xỉ \(\tilde{x}=(3,0)^T\), phần dư tương ứng là:
 \[
-r=(0,-0{,}0002)^t.
+r=(0,-0{,}0002)^T.
 \]
-
-Mặc dù phần dư rất nhỏ, sai số thực 
-vẫn có giá trị:
-
+Mặc dù phần dư rất nhỏ, sai số vẫn có giá trị:
 \[
-\|x-\tilde{x}\|_\infty=2.
+\|x^*-\tilde{x}\|_\infty=2.
 \]
+Ví dụ này minh họa sự khác biệt giữa phần dư và sai số đối với hệ phương trình có số điều kiện lớn [11, Mục 7.5].
 
-Ví dụ này minh họa sự khác biệt giữa 
-phần dư và sai số đối với hệ phương 
-trình có số điều kiện lớn [11, Mục 7.5].
+\subsection{Tiêu chuẩn dừng}
 
-\subsection{Tiêu chuẩn dừng sử dụng trong thực nghiệm}
+Hai tiêu chuẩn dừng thường được sử dụng dựa trên hiệu giữa hai nghiệm xấp xỉ liên tiếp và phần dư của hệ phương trình, với ngưỡng cho phép \(\mathrm{tol}>0\).
 
-Để bảo đảm tính nhất quán khi so sánh 
-bốn phương pháp lặp, nhóm sử dụng chung 
-tiêu chuẩn phần dư tương đối:
-
+Tiêu chuẩn thứ nhất dựa trên mức độ thay đổi của nghiệm xấp xỉ:
 \[
-\frac{\|b-Ax^{(k)}\|_2}{\|b\|_2}
-\leq 10^{-6}.
+\frac{\|x^{(k)}-x^{(k-1)}\|_\infty}
+{\|x^{(k)}\|_\infty}
+\leq \mathrm{tol},
 \]
+với \(\|x^{(k)}\|_\infty\neq 0\).
 
-Số bước lặp tối đa được giới hạn ở 
-10.000. Thuật toán cũng được kết thúc 
-khi phần dư vượt ngưỡng \(10^8\) hoặc 
-xuất hiện giá trị không hữu hạn 
-(NaN, Inf).
+Tiêu chuẩn này có chi phí tính toán thấp nhưng hiệu giữa hai vòng lặp nhỏ không nhất thiết đồng nghĩa với sai số nhỏ, đặc biệt khi phương pháp hội tụ chậm.
 
-Trong các thực nghiệm có nghiệm đúng 
-được xây dựng trước, nhóm đồng thời 
-tính sai số thực để đánh giá độ chính 
-xác của nghiệm thu được.
+Tiêu chuẩn thứ hai dựa trên phần dư tương đối của hệ phương trình:
+\[
+\boxed{
+\frac{\|r^{(k)}\|_2}{\|b\|_2}
+\leq \mathrm{tol}.
+}
+\]
+Tiêu chuẩn này đánh giá trực tiếp mức độ thỏa mãn hệ phương trình ban đầu của nghiệm xấp xỉ. Do không phụ thuộc vào công thức cập nhật của từng phương pháp, phần dư tương đối phù hợp để so sánh các phương pháp lặp trên cùng một bài toán.
+Trường hợp \(b=0\), tiêu chuẩn phần dư tuyệt đối được sử dụng thay cho phần dư tương đối.
 
-Việc sử dụng đồng thời phần dư, sai 
-số và số bước lặp cho phép đánh giá 
-khả năng hội tụ và chất lượng nghiệm 
-của các phương pháp trên cùng một 
-cơ sở so sánh.
+Ngoài tiêu chuẩn về độ chính xác, cần xác định số vòng lặp tối đa để tránh quá trình tính toán kéo dài khi phương pháp hội tụ quá chậm hoặc phân kỳ. Việc đạt đến số vòng lặp tối đa không đồng nghĩa với việc nghiệm xấp xỉ đã đạt độ chính xác yêu cầu.
 
-Các kết quả trên thiết lập cơ sở lý thuyết 
-chung cho việc nghiên cứu các phương pháp 
-lặp đơn. Phép tách ma trận quyết định công 
-thức cập nhật nghiệm, trong khi bán kính 
-phổ của ma trận lặp xác định điều kiện 
-hội tụ và phản ánh tốc độ hội tụ tiệm cận.
-
-Trên cơ sở đó, Chương 3 trình bày hai 
-phương pháp lặp cơ bản là Jacobi và 
-Gauss--Seidel, tập trung vào cách xây 
-dựng thuật toán, điều kiện hội tụ, chi 
-phí tính toán và đặc điểm của từng 
-phương pháp khi áp dụng cho hệ phương 
-trình tuyến tính thưa.
+Trên cơ sở lý thuyết đã trình bày, Chương 3 và Chương 4 phân tích cụ thể cách xây dựng thuật toán, điều kiện hội tụ và đặc điểm của bốn phương pháp lặp đơn khi áp dụng cho hệ phương trình tuyến tính thưa.
