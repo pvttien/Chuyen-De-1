@@ -29,14 +29,16 @@ $$x_i = (1 - \omega) x_i + \omega \frac{s}{a_{ii}}$$
 Do đó chi phí bộ nhớ và tính toán mỗi vòng lặp của SOR vẫn giống như Gauss–Seidel, giá trị lớn nhất mà SOR mang lại là khi chọn được một $\omega$ tốt ta có thể giảm mạnh được số vòng lặp.
 
 \subsection{Điều kiện hội tụ theo $\omega$}
+Giá trị lớn nhất của việc đưa thêm tham số $\omega$ vào phương pháp SOR là giúp tăng tốc độ hội tụ, tuy nhiên nó cũng tiềm ẩn nguy cơ khiến thuật toán mất ổn định và bùng nổ phân kỳ nếu không được kiểm soát. Do vậy trước khi tìm $\omega$ tối ưu, ta cần xác định được khoảng giá trị mà ở đó thuật toán chạy ổn định và đảm bảo hội tụ.
+\textbf{Bổ đề 4.1}: Cho $A$ là ma trận đối xứng xác định dương và $A = M - N$ với $M$ khả nghịch. Nếu ma trận $M + M^T - A$ xác định dương thì $\vert\vert{T}\vert\vert_A<1$ với $T = M^{-1}N$ là ma trận lặp, tức $\rho(T)<1$ - đây chính là điều kiện để phép lặp hội tụ với mọi vecto khởi tạo $x^{(0)}$.
 \textbf{Định lý 4.1 (Kahan) - Điều kiện cần}: Với mọi ma trận $A$ có các phần tử đường chéo khác $0$, bán kính phổ của SOR luôn thỏa mãn:
 $$\rho(T_\omega) \ge \lvert \omega - 1 \rvert$$
-Do vậy SOR chỉ có thể hội tụ khi $0 < \omega < 2$.
+Theo Định lý 2.1, điều kiện cần và đủ để phương pháp lặp hội tụ với mọi vecto khởi tạo $x^{(0)}$ là bán kính phổ của ma trận lặp nhỏ hơn 1 ($\rho(T)<1$). Kết hợp với bất đẳng thức Kahan, để SOR hội tụ thì $\vert \omega - 1 \rvert<1$, tức $0<\omega<2$. Tuy nhiên cần lưu ý rằng đây mới chỉ là điều kiện cần chứ chưa phải điều kiện đủ để kết luận SOR hội tụ với mọi ma trận.
 
 \textbf{Định lý 4.2 (Ostrowski–Reich) - Điều kiện đủ:} Nếu $A$ đối xứng xác định dương, thì SOR hội tụ với mọi $x^{(0)}$ khi và chỉ khi $0 < \omega < 2$.
-
-Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, định lý Ostrowski–Reich chính là kết quả hội tụ của Gauss–Seidel cho ma trận xác định dương (Định lý 3.3). 
-Ngoài ra, cần lưu ý hai trường hợp hội tụ với điều kiện \textit{"đối xứng xác định dương"} và \textit{"chéo trội chặt theo hàng"}: Với ma trận $A$ chéo trội chặt theo hàng và không đối xứng xác định dương, SOR chỉ đảm bảo hội tụ với $0 < \omega \le 1$, việc chọn $\omega > 1$ có thể dẫn đến phân kỳ.
+Áp dụng Bổ đề 4.1 cho ma trận $A$ đối xứng xác định dương (với $U = L^T$ và $D$ xác định dương), ta có $M_{SOR} + M_{SOR}^T - A =  \frac{2-\omega}{\omega}D$ là ma trận xác định dương khi và chỉ khi $0<\omega<2$. Do đó $\vert\vert{T_\omega}\vert\vert_A<1$ hay $\rho(T_\omega)<1$, dẫn tới SOR hội tụ với mọi $x^{(0)}$ .
+Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, SOR trùng với Gauss-Seidel và Định lý Ostrowski–Reich khi đó chính là kết quả đảm bảo khả năng hội tụ của Gauss-Seidel cho ma trận đối xứng xác định dương ở Định lý 3.5.
+Ngoài ra, cần lưu ý hai trường hợp hội tụ với điều kiện \textit{"đối xứng xác định dương"} và \textit{"chéo trội chặt theo hàng"}: Với ma trận $A$ chéo trội chặt theo hàng và không đối xứng xác định dương, SOR chỉ đảm bảo hội tụ với $0 < \omega \le 1$, việc chọn $\omega > 1$ có thể dẫn đến phân kỳ. Sự khác biệt của hai điều kiện này sẽ được thực nghiệm ở TN3(b) và TN4.
 
 \subsection{$\omega$ tối ưu và định lý Young}
 Việc xác định được khoảng của $\omega$ đảm bảo việc phương pháp lặp SOR hội tụ, tuy nhiên khi ứng dụng trong thực tế, ta lại quan tâm tới việc lựa chọn giá trị $\omega$ tốt nhất, hay còn gọi là $\omega$ tối ưu, để đạt tốc độ hội tụ nhanh nhất.
@@ -45,7 +47,7 @@ Việc xác định được khoảng của $\omega$ đảm bảo việc phươn
 Cho ma trận $A$ có cấu trúc thứ tự nhất quán (consistently ordered) và ma trận lặp Jacobi $T_j$ chỉ có giá trị riêng thực với $\rho_J = \rho(T_j) < 1$.
 Khi đó mỗi giá trị riêng $\lambda$ của SOR ($T_\omega$) và mỗi giá trị riêng $\mu$ của Jacobi ($T_j$) liên hệ với nhau thông qua phương trình:
 $$(\lambda + \omega - 1)^2 = \lambda \, \omega^2 \, \mu^2$$
-Giải bài toán cực tiểu hoá $\max \lvert \lambda \rvert$ từ phương trình bậc hai trên ta tìm được giá trị $\omega$ tối ưu sao cho bán kính phổ là nhỏ nhất:
+Giải bài toán cực tiểu hoá $\max \lvert \lambda \rvert$ trên miền các giá trị riêng của $T_\omega$ ta tìm được giá trị $\omega$ tối ưu sao cho bán kính phổ là nhỏ nhất:
 $$\omega_{\text{opt}} = \frac{2}{1 + \sqrt{1 - \rho_J^2}}, \qquad \rho(T_{\omega_{\text{opt}}}) = \omega_{\text{opt}} - 1$$
 Trong thực tế, việc tìm kiếm $\omega_{\text{opt}}$ không phải lúc nào cũng dễ dàng và tiêu tốn ít tài nguyên. Do đó trong trường hợp không xác định được giá trị $\omega_{\text{opt}}$ cụ thể, việc lựa chọn $\omega > \omega_{\text{opt}}$ một chút thường tốt hơn so với việc chọn giá trị nhỏ hơn. Nhận xét này sẽ được thực nghiệm trên dữ liệu thực tế ở TN4.
 
@@ -97,14 +99,14 @@ $$M_{\text{SSOR}} = \frac{1}{\omega(2 - \omega)}\,(D - \omega L)\,D^{-1}\,(D - \
 Việc ứng dụng SSOR sẽ đem lại hiệu quả mạnh khi $A$ đối xứng xác định dương và $0 < \omega < 2$:
 \begin{itemize}
     \item Ma trận tiền điều kiện cho PCG: Đặt $C = D - \omega L$, ta viết được $M_{\text{SSOR}} = \frac{1}{\omega(2-\omega)} C D^{-1} C^T$. Do $\omega(2 - \omega) > 0$, $D^{-1} > 0$ và $C$ khả nghịch, $M_{\text{SSOR}}$ luôn đối xứng xác định dương, do đó phù hợp để làm ma trận tiền điều kiện cho PCG.
-    \item Đảm bảo hội tụ toàn cục: Do $\Vert T_{\text{SSOR}} \Vert_A \le \Vert T_{\text{ngược}} \Vert_A \cdot \Vert T_{\text{xuôi}} \Vert_A < 1$ nên $\rho(T_{\text{SSOR}}) < 1$ dẫn tới SSOR hội tụ với mọi điểm xuất phát $x^{(0)}$.
-    \item Sai số suy giảm đơn điệu: Do $M_{\text{SSOR}}$ đối xứng xác định dương và $M_{\text{SSOR}} - A$ nửa xác định dương, mọi giá trị riêng của $T_{\text{SSOR}}$ đều là số thực thuộc $[0,1)$, giúp cho sai số không dao động đổi dấu và giảm ổn định hơn.
+    \item Đảm bảo hội tụ toàn cục: Áp dụng Bổ đề 4.1 ta có $\Vert T_{\text{ngược}} \Vert_A <1$ và $\Vert T_{\text{xuôi}} \Vert_A<1$, do đó $\Vert T_{\text{SSOR}} \Vert_A \le \Vert T_{\text{ngược}} \Vert_A \cdot \Vert T_{\text{xuôi}} \Vert_A < 1$, hay $\rho(T_{\text{SSOR}}) < 1$ dẫn tới SSOR hội tụ với mọi điểm xuất phát $x^{(0)}$.
+    \item Sai số suy giảm ổn định: Do $M_{\text{SSOR}}$ đối xứng xác định dương và $M_{\text{SSOR}} - A$ nửa xác định dương, mọi giá trị riêng của $T_{\text{SSOR}}$ đều là số thực thuộc $[0,1)$, giúp cho các thành phần sai số không dao động đổi dấu và giảm ổn định hơn.
 
 
 
 \end{itemize}
 
-Trong thực tế, ứng dụng quan trọng nhất của SSOR là làm tiền điều kiện cho phương pháp PCG. Nếu xét độc lập, SSOR với $\omega_{opt}$ thường hội tụ chậm hơn khi so sánh cùng SOR với $\omega_{opt}$ do SSOR cần gấp đôi lượt quét mỗi vòng, đồng thời $\omega_{opt}$ ở hai phương pháp SOR và SSOR là khác nhau. Ưu và nhược điểm của SSOR khi chạy độc lập sẽ được thực nghiệm trong TN4.
+Trong thực tế, ứng dụng quan trọng nhất của SSOR là làm tiền điều kiện cho phương pháp PCG. Nếu chạy độc lập, SSOR với $\omega_{opt}$ thường hội tụ chậm hơn khi so sánh cùng SOR với $\omega_{opt}$ do SSOR cần gấp đôi lượt quét mỗi vòng, đồng thời $\omega_{opt}$ ở hai phương pháp SOR và SSOR là khác nhau. Ưu và nhược điểm của SSOR khi chạy độc lập sẽ được thực nghiệm trong TN4.
 
 \section{So sánh bốn phương pháp lặp}
 \begin{table}[htbp]
@@ -124,7 +126,7 @@ SSOR & $M_{\text{SSOR}}$ & $\omega \in (0, 2)$ & $1$ & $2$ & $A$ xác định d�
 \end{tabular}}
 \end{table}
 Trong bốn phương pháp, chỉ có Jacobi là cần dùng với hai vecto để lưu nghiệm, cho phép cập nhật độc lập từng thành phần, trong khi Gauss-Seidel, SOR và SSOR đều chỉ dùng vecto nghiệm và ghi đè trực tiếp trên đó nên sẽ tiết kiệm chi phí lưu trữ hơn dù phải phụ thuộc vào thứ tự quét từng hàng. 
-SSOR là phương pháp duy nhất cần hai lượt quét cho mỗi vòng lặp dẫn tới chi phí tính toán thực tế không những phải xét đến số vòng lặp mà còn cần xét đến tổng số lượt quét khi đem ra so sánh với 3 phương pháp còn lại.
+Về chi phí tính toán, mỗi lượt quét đều có độ phức tạp $O(nnz)$, nhưng SSOR là phương pháp duy nhất cần hai lượt quét cho mỗi vòng lặp dẫn tới chi phí thực tế không những phải xét đến số vòng lặp mà còn cần xét đến tổng số lượt quét khi đem ra so sánh với 3 phương pháp còn lại.
 Việc song song hoá để rút ngắn thời gian chạy ở Jacobi là dễ nhất do 3 phương pháp còn lại cần đến kỹ thuật tô màu đồ thị để thay đổi thứ tự đánh số ẩn.
-Nhìn chung không có phương pháp nào là toàn diện hay vượt trội hơn hẳn so với các phương pháp khác. SOR để tối ưu tốc độ sẽ phù hợp với các bài toán hội tụ chậm, trong khi SSOR mặc dù có chi phí tính toán đắt hơn khi chạy độc lập nhưng lại là tiền đề phù hợp cho các phương pháp hiện đại hơn.
+Nhìn chung không có phương pháp nào là toàn diện hay vượt trội hơn hẳn so với các phương pháp khác. SOR để tối ưu tốc độ sẽ phù hợp với các bài toán hội tụ chậm, trong khi SSOR mặc dù có chi phí tính toán đắt hơn khi chạy độc lập nhưng lại là tiền đề phù hợp cho các phương pháp hiện đại hơn như PCG.
 
