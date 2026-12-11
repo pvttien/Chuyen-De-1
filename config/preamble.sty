@@ -11,7 +11,7 @@
 \tikzset{dinh/.style={circle,draw,thick,minimum size=6mm,inner sep=0pt,font=\small},
   canh/.style={thick},lapday/.style={thick,red!80!black,dashed}}
 % \luoi{cấp}{ô khác 0 ban đầu: hàng/cột,...}{ô lấp đầy: hàng/cột,...}
-\newcommand{\luoi}[3]{\begin{tikzpicture}[scale=0.38]
+\newcommand{\luoi}[3]{\begin{tikzpicture}[scale=0.38,baseline=(current bounding box.center)]
   \foreach \r/\c in {#2} \fill[blue!55!black] (\c-0.9,-\r+0.1) rectangle ++(0.8,0.8);
   \edef\ld{#3}\ifx\ld\empty\else
   \foreach \r/\c in {#3} \fill[red!75] (\c-0.9,-\r+0.1) rectangle ++(0.8,0.8);\fi
