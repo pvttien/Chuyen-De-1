@@ -3,7 +3,6 @@
 \chapter{Ma trận thưa và biểu diễn trong máy tính}
 % =====================================================================
 
-% [Tiến viết — đoạn mở chương]
 Chương này trả lời câu hỏi nghiên cứu RQ1 về mặt lý thuyết, đó là lưu trữ thưa giảm bộ nhớ và chi phí phép nhân ma trận--vectơ (SpMV) như thế nào. Cụ thể, lưu trữ thưa đưa chi phí từ bậc $O(N^2)$ của biểu diễn đầy đủ xuống bậc $O(\operatorname{nnz} + N)$. Bên cạnh đó, chương cũng tính cụ thể chi phí lưu trữ và tính toán của từng định dạng (COO, CSR, CSC, DIA, ELL) để làm nền tảng cho các phương pháp lặp ở các chương sau.
 
 Cấu trúc chương sẽ đi từ định nghĩa và nguồn gốc của ma trận thưa, rồi đến đồ thị kề và hiện tượng lấp đầy, và cuối cùng là các định dạng lưu trữ cùng phép nhân $Ax$ trên CSR.
@@ -11,14 +10,9 @@ Cấu trúc chương sẽ đi từ định nghĩa và nguồn gốc của ma tr�
 % ---------------------------------------------------------------------
 \section{Định nghĩa}
 \label{sec:dinhnghia}
-% [Tiến viết — 1.1]
 \subsection{Khái niệm ma trận thưa}
 
 Theo Saad [1], một ma trận được gọi là ma trận thưa (\emph{sparse matrix}) khi nó có đủ nhiều phần tử bằng $0$ để việc bỏ qua chúng (không lưu và không tính trên các số $0$) giúp tiết kiệm được bộ nhớ hoặc thời gian. Lợi ích này còn phụ thuộc vào thuật toán, cấu trúc dữ liệu cũng như phần cứng nên khái niệm ``thưa'' không có một ngưỡng phần trăm cố định nào.
-% TODO (Tiến): câu về giáo trình X chưa có nguồn nên tạm ẩn. Khi có tên tài liệu
-% và ngưỡng cụ thể thì bỏ dấu % ở dòng dưới, điền X, x và ví dụ A, rồi thêm X
-% vào danh mục tài liệu tham khảo.
-% Chẳng hạn, giáo trình X coi ma trận có dưới x\% phần tử khác $0$ là thưa; tuy nhiên ví dụ A vẫn được xem là thưa dù không thỏa ngưỡng này.
 
 \subsection{Mật độ và số phần tử khác $0$ mỗi hàng}
 
@@ -51,7 +45,6 @@ Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận 
 % ---------------------------------------------------------------------
 \section{Nguồn gốc và các dạng cấu trúc}
 \label{sec:nguongoc}
-% [Tiến viết — 1.2]
 \subsection{Các bài toán dẫn đến ma trận thưa}
 
 Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số thường chỉ có mối liên hệ trực tiếp với một vài ẩn số khác, nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1]. Các ma trận như vậy đã được tập hợp thành những bộ dữ liệu dùng chung như bộ Harwell--Boeing của Duff và cộng sự [10] và bộ SuiteSparse của Davis và Hu [7], gồm hàng nghìn ma trận từ nhiều lĩnh vực khác nhau. Tiểu luận sử dụng các ma trận đại diện sau.
@@ -103,7 +96,6 @@ Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu trữ.
 
 % ---------------------------------------------------------------------
 \section{Ma trận và đồ thị kề}
-% [Tiến viết — 1.3]
 \subsection{Đồ thị kề của ma trận}
 
 Để phân tích cấu trúc và dự đoán hành vi của ma trận trong quá trình giải hệ, ta gắn với ma trận $A \in \mathbb{R}^{N \times N}$ một \emph{đồ thị kề} $G(A) = (V, E)$ như sau [1, Mục 3.2].
@@ -211,7 +203,6 @@ Số phần tử lấp đầy nhiều hay ít còn phụ thuộc vào thứ tự
 % ---------------------------------------------------------------------
 \section{Các định dạng lưu trữ}
 \label{sec:dinhdang}
-% [Tiến viết — 1.4, câu dẫn]
 \subsection{Các định dạng và chi phí bộ nhớ}
 
 Thay vì lưu toàn bộ $N^2$ phần tử như biểu diễn đầy đủ (\emph{dense}, lưu cả các số $0$), các định dạng lưu trữ thưa nén ma trận lại thành một vài mảng một chiều, trong đó chỉ ghi giá trị và vị trí của các phần tử khác $0$. Khi tính bộ nhớ, tiểu luận quy ước mỗi số thực (\texttt{float64}) chiếm $8$ byte, mỗi chỉ số nguyên (\texttt{int32}) chiếm $4$ byte và $N$ là số hàng của ma trận vuông. Ý nghĩa của từng mảng (\texttt{val}, \texttt{col\_ind}, \texttt{row\_ptr},\dots) được liệt kê ở Danh mục ký hiệu đầu tiểu luận, còn Bảng~\ref{tab:dinhdang} tổng hợp các định dạng thường dùng.
@@ -237,7 +228,6 @@ LIL, DOK & danh sách theo hàng / từ điển $(i,j)\mapsto$ giá trị & thay
 \end{tabularx}
 \end{table}
 
-% [Tiến viết — 1.4, SciPy]
 \subsection{Chuyển đổi giữa các định dạng}
 
 Trong thực hành, thư viện SciPy (\texttt{scipy.sparse}) hỗ trợ sẵn hầu hết các định dạng trên, gồm COO, CSR, CSC, DIA, LIL và DOK, riêng ELL thì không có [8]. Quy trình thông thường khi lập trình là tạo ma trận bằng một định dạng dễ chèn dữ liệu như COO, LIL hoặc DOK, sau đó chuyển sang CSR (hoặc CSC) để tính toán.
@@ -269,7 +259,6 @@ Phép chuyển từ COO sang CSR gồm ba bước (Giả mã~\ref{alg:coo2csr}).
 % ---------------------------------------------------------------------
 \section{Ví dụ minh họa}
 \label{sec:vidu}
-% [Tiến viết — 1.5]
 \subsection{Các mảng của từng định dạng}
 
 Xét lại ma trận $A$ cấp $5$ ở Mục~\ref{sec:dinhnghia} ($N = 5$, $\operatorname{nnz} = 11$),
@@ -346,7 +335,6 @@ ELL & giá trị $5\times3\times8$ + cột $5\times3\times4$ $= 120 + 60$ & 180\
 
 % ---------------------------------------------------------------------
 \section{Phép nhân ma trận--vectơ trên CSR}
-% [Tiến viết — 1.6]
 \subsection{Thuật toán}
 
 Phép nhân ma trận thưa với vectơ (SpMV, $y = Ax$) là phép toán cơ bản nhất của các phương pháp lặp trong tiểu luận. Thuật toán~\ref{alg:spmv} thực hiện phép nhân này trên CSR. Jacobi, Gauss--Seidel hay SOR cũng dùng chính khung vòng lặp này, chỉ khác ở chỗ tách riêng phần tử đường chéo $a_{ii}$ và cập nhật nghiệm đồng thời (Jacobi) hay cập nhật tại chỗ (Gauss--Seidel, SOR).
@@ -391,7 +379,6 @@ Tuy nhiên, ở mỗi bước của vòng lặp trong (dòng 4), máy phải đ�
 
 % ---------------------------------------------------------------------
 \section{Ước lượng cho bài toán lớn}
-% [Tiến viết — 1.7]
 Xét bài toán Poisson 2D trên lưới $1000 \times 1000$, tức là $N = 10^6$ ẩn và $\operatorname{nnz} = 5N - 4n = 4.996.000$. Bảng~\ref{tab:lon} áp dụng lần lượt các công thức ở Bảng~\ref{tab:dinhdang} cho ma trận này. Với DIA và ELL, kết quả phụ thuộc vào cấu trúc nên được tính cho hai trường hợp. Trường hợp thứ nhất là ma trận Poisson như trên, đều đặn với $d = 5$ đường chéo và hàng dài nhất có $k = 5$ phần tử. Trường hợp thứ hai là một ma trận giả định có cùng $N$ và cùng $\operatorname{nnz}$ nhưng các phần tử nằm rải rác, gần như đường chéo nào cũng có phần tử nên $d \approx 2N$ và hàng dài nhất có $k = 1.000$ phần tử.
 
 \begin{table}[htbp]
