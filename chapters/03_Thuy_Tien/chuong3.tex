@@ -352,36 +352,77 @@ Các điều kiện trong Bảng~\ref{tab:ch3original4} được xét đối v�
 
 \subsection{Mô hình bài toán và ma trận hệ số}
 
-Bài toán Poisson hai chiều thường được sử dụng để đánh giá các phương pháp giải hệ phương trình tuyến tính thưa do có cấu trúc ma trận rõ ràng và cho phép phân tích tốc độ hội tụ bằng lý thuyết. Xét bài toán:
+Trong tiểu luận này, nhóm chọn bài toán Poisson hai chiều để khảo sát ảnh hưởng của kích thước hệ phương trình đến tốc độ hội tụ của các phương pháp lặp. Bài toán này có ma trận hệ số thưa, dễ xây dựng ở nhiều kích thước khác nhau và cho phép tính bán kính phổ của các ma trận lặp Jacobi và Gauss--Seidel bằng công thức lý thuyết.
+
+Phương trình Poisson xuất hiện trong nhiều bài toán thực tế, chẳng hạn xác định phân bố nhiệt độ ổn định trên một tấm vật liệu khi biết nguồn nhiệt bên trong và nhiệt độ trên biên. Xét bài toán trên miền hình vuông đơn vị với điều kiện biên bằng 0:
 \[
 -\Delta u=f,\qquad
-\text{trên }\Omega=(0,1)^2,\qquad
-u|_{\partial\Omega}=0.
+\Omega=(0,1)^2,\qquad
+u|_{\partial\Omega}=0,
 \]
+trong đó $u$ là hàm cần tìm, $f$ là hàm nguồn và $\Delta u=\partial^2u/\partial x^2+\partial^2u/\partial y^2$ là toán tử Laplace.
 
-Rời rạc hóa bằng sơ đồ sai phân hữu hạn năm điểm trên lưới đều gồm \(n\times n\) điểm trong, với bước lưới \(h=1/(n+1)\), thu được hệ phương trình tuyến tính gồm \(N=n^2\) ẩn:
+Để đưa bài toán về dạng hệ phương trình tuyến tính, ta chia miền $\Omega$ thành lưới đều gồm $n\times n$ điểm trong với bước lưới $h=1/(n+1)$. Sử dụng phương pháp sai phân hữu hạn năm điểm, ta thu được phương trình tại mỗi điểm lưới $(i,j)$:
 \[
 4u_{i,j}-u_{i-1,j}-u_{i+1,j}
 -u_{i,j-1}-u_{i,j+1}=h^2f_{i,j}.
 \]
 
-Với thứ tự đánh số tự nhiên, ma trận hệ số có dạng:
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+
+% (a) Luoi tinh toan
+\draw[gray!40,step=0.5] (0,0) grid (3,3);
+\draw[thick] (0,0) rectangle (3,3);
+\foreach \i in {0,...,6}
+    \foreach \j in {0,...,6}
+        \fill[gray] (0.5*\i,0.5*\j) circle (1pt);
+\draw[blue!70,thick] (1,1.5)--(2,1.5) (1.5,1)--(1.5,2);
+\foreach \x/\y in {1/1.5,2/1.5,1.5/1,1.5/2}
+    \fill[blue!70] (\x,\y) circle (2.5pt);
+\fill[red!80] (1.5,1.5) circle (3pt);
+\node at (1.5,4.1) {(a) Lưới tính toán};
+\node[below] at (1.5,0) {$u=0$ trên biên};
+
+% (b) So do sai phan
+\begin{scope}[shift={(6.5,1.5)}]
+\draw[gray] (-1.3,0)--(1.3,0) (0,-1.3)--(0,1.3);
+\node[circle,draw=red!70,fill=red!10,minimum size=8mm] at (0,0) {$4$};
+\foreach \x/\y in {-1.3/0,1.3/0,0/-1.3,0/1.3}
+    \node[circle,draw=blue!70,fill=blue!10,minimum size=8mm] at (\x,\y) {$-1$};
+\node[above right] at (0.25,0.25) {$u_{i,j}$};
+\node[left] at (-1.75,0) {$u_{i-1,j}$};
+\node[right] at (1.75,0) {$u_{i+1,j}$};
+\node[above] at (0,1.75) {$u_{i,j+1}$};
+\node[below] at (0,-1.75) {$u_{i,j-1}$};
+\node at (0,2.6) {(b) Sơ đồ sai phân năm điểm};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Lưới và sơ đồ sai phân của bài toán Poisson 2D.}
+\label{fig:poisson-stencil}
+\end{figure}
+
+Như minh họa tại Hình~\ref{fig:poisson-stencil}, mỗi phương trình chỉ liên hệ giá trị tại một điểm lưới với bốn điểm lân cận. Sau khi viết phương trình cho tất cả $N=n^2$ điểm trong và sử dụng điều kiện biên đã biết, ta thu được hệ phương trình tuyến tính $Ax=b$. Với thứ tự đánh số tự nhiên, ma trận hệ số có dạng:
 \[
 A=I\otimes H+H\otimes I,
 \qquad H=\operatorname{tridiag}(-1,2,-1),
 \]
-trong đó \(I\) là ma trận đơn vị cấp \(n\) và \(\otimes\) là tích Kronecker.
+trong đó $I$ là ma trận đơn vị cấp $n$ và $\otimes$ là tích Kronecker.
 
-Ma trận \(A\) đối xứng xác định dương, có tối đa năm phần tử khác không trên mỗi hàng và tổng số phần tử khác không là:
+Ma trận $A$ đối xứng xác định dương, có hệ số 4 trên đường chéo chính và tối đa bốn hệ số $-1$ trên mỗi hàng. Tổng số phần tử khác không là:
 \[
 \operatorname{nnz}(A)=5N-4n.
 \]
 
-Các giá trị riêng của ma trận hệ số được xác định bởi:
+Các giá trị riêng của ma trận $A$ được xác định bởi:
 \[
 \lambda_{jk}(A)=4-2\cos(j\pi h)-2\cos(k\pi h),
 \qquad 1\leq j,k\leq n.
 \]
+
+Từ các giá trị riêng này, ta có thể xác định bán kính phổ của ma trận lặp và phân tích tốc độ hội tụ của Jacobi và Gauss--Seidel khi kích thước lưới tăng.
 
 \subsection{Bán kính phổ của các ma trận lặp}
 
