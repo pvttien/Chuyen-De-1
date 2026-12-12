@@ -45,7 +45,7 @@ A=\begin{pmatrix}
 
 Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận là khác $0$. Với ví dụ trên, $\delta = 44\%$ nghĩa là có $14$ trong $25$ ô bằng $0$, do đó nếu lưu đầy đủ thì $56\%$ bộ nhớ ($112$ trong $200$ byte) chỉ dùng để lưu số $0$.
 
-Đại lượng $\bar{k}$ cho biết trung bình mỗi hàng có bao nhiêu phần tử khác $0$ và cũng chính là số phép nhân mà mỗi hàng phải làm khi tính $Ax$. Với ví dụ trên, $\bar{k} = 2{,}2$ nên phép nhân $Ax$ chỉ tốn $11$ phép nhân thay vì $25$ như khi lưu đầy đủ.
+Đại lượng $\bar{k}$ cho biết trung bình mỗi hàng có bao nhiêu phần tử khác $0$ và cũng chính là số phép nhân mà mỗi hàng phải làm khi tính $Ax$. Ở ma trận $A$, trung bình mỗi hàng có $2{,}2$ phần tử khác $0$ nên phép nhân $Ax$ chỉ tốn $11$ phép nhân thay vì $25$ như khi lưu đầy đủ.
 
 
 % ---------------------------------------------------------------------
@@ -57,9 +57,9 @@ Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận 
 Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số thường chỉ có mối liên hệ trực tiếp với một vài ẩn số khác nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1]. Các ma trận như vậy đã được tập hợp thành những bộ dữ liệu dùng chung như bộ Harwell--Boeing của Duff và cộng sự [10] và bộ SuiteSparse của Davis và Hu [7], gồm hàng nghìn ma trận từ nhiều lĩnh vực khác nhau. Tiểu luận sử dụng các ma trận đại diện sau.
 \begin{itemize}
 \item \textbf{Rời rạc hóa phương trình đạo hàm riêng:} khi giải phương trình Poisson 2D ($-\Delta u = f$) bằng phương pháp sai phân hữu hạn 5 điểm trên lưới đều $n \times n$ điểm trong, ta thu được hệ có $N = n^2$ ẩn. Phương trình tại điểm $(i, j)$ chỉ liên kết ẩn tại chính điểm đó với tối đa $4$ điểm lân cận (trên, dưới, trái, phải), do đó mỗi hàng của ma trận $A$ có nhiều nhất $5$ phần tử khác $0$ (chi tiết xem Mục 3.5).
-\item \textbf{Phân tích lưới điện:} ma trận dẫn nạp (\emph{admittance matrix}) $Y$ của hệ thống truyền tải điện có phần tử ngoài đường chéo $Y_{ij} \neq 0$ chỉ khi nút $i$ và nút $j$ được nối trực tiếp bằng đường dây nên cấu trúc của $Y$ chính là sơ đồ của mạng điện. Ví dụ, ma trận 494\_bus có $494$ nút nhưng chỉ $1.666$ phần tử khác $0$ [10].
-\item \textbf{Cơ học kết cấu (phương pháp phần tử hữu hạn):} ma trận độ cứng (\emph{stiffness matrix}) $K$ được lắp ghép từ các ma trận của từng phần tử, hai bậc tự do $i, j$ chỉ tạo ra phần tử $K_{ij} \neq 0$ khi cùng thuộc một phần tử hữu hạn. Ví dụ, ma trận bcsstk03 có $N = 112$ và $640$ phần tử khác $0$ [10].
-\item \textbf{Mô phỏng vỉa dầu:} các ô của lưới mô phỏng dòng chảy dưới lòng đất trao đổi với các ô kề nhau và lưới không đều làm phân bố phần tử khác $0$ kém quy củ. Ví dụ, ma trận orsirr\_1 có $N = 1.030$ và $6.858$ phần tử khác $0$ [10].
+\item \textbf{Phân tích lưới điện:} ma trận dẫn nạp (\emph{admittance matrix}) $Y$ của hệ thống truyền tải điện có phần tử ngoài đường chéo $Y_{ij} \neq 0$ chỉ khi nút $i$ và nút $j$ được nối trực tiếp bằng đường dây nên cấu trúc của $Y$ chính là sơ đồ của mạng điện. Ma trận 494\_bus trong bộ Harwell--Boeing mô tả một lưới điện $494$ nút nhưng chỉ có $1.666$ phần tử khác $0$ [10].
+\item \textbf{Cơ học kết cấu (phương pháp phần tử hữu hạn):} ma trận độ cứng (\emph{stiffness matrix}) $K$ được lắp ghép từ các ma trận của từng phần tử, trong đó hai bậc tự do $i, j$ chỉ tạo ra phần tử $K_{ij} \neq 0$ khi cùng thuộc một phần tử hữu hạn. Chẳng hạn bcsstk03 cấp $112$ chỉ có $640$ phần tử khác $0$ [10], tức trung bình chưa đến $6$ phần tử mỗi hàng.
+\item \textbf{Mô phỏng vỉa dầu:} các ô của lưới mô phỏng dòng chảy dưới lòng đất trao đổi với các ô kề nhau và lưới không đều làm phân bố phần tử khác $0$ kém quy củ. Ma trận orsirr\_1 thuộc loại này có cấp $1.030$ và $6.858$ phần tử khác $0$ [10].
 \end{itemize}
 
 Vì mỗi hàng chỉ có vài phần tử khác $0$ nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới với ma trận của bài toán Poisson trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
@@ -342,7 +342,7 @@ ELL & giá trị $5\times3\times8$ + cột $5\times3\times4$ $= 120 + 60$ & 180\
 \end{tabular}
 \end{table}
 
-Với ma trận không đều này, CSR và CSC là hai định dạng nhỏ nhất ($156$ byte). DIA thậm chí còn lớn hơn cả lưu trữ đầy đủ ($264$ so với $200$ byte). Lý do là chỉ một phần tử $a_{04}$ nằm xa đường chéo cũng buộc DIA phải lưu thêm cả một đường chéo dài $5$ ô, tính ra có tới $19$ trong $30$ ô được lưu là ô đệm. ELL cũng phải đệm $4$ ô vì hàng 1 và hàng 3 ngắn hơn các hàng khác. Ở quy mô nhỏ như thế này, lưu trữ thưa chưa có lợi nhiều, CSR mới nhỏ hơn lưu trữ đầy đủ có $44$ byte.
+Ở ma trận không đều này, CSR và CSC là hai định dạng nhỏ nhất ($156$ byte). DIA thậm chí còn lớn hơn cả lưu trữ đầy đủ ($264$ so với $200$ byte). Lý do là chỉ một phần tử $a_{04}$ nằm xa đường chéo cũng buộc DIA phải lưu thêm cả một đường chéo dài $5$ ô, tính ra có tới $19$ trong $30$ ô được lưu là ô đệm. ELL cũng phải đệm $4$ ô vì hàng 1 và hàng 3 ngắn hơn các hàng khác. Ở quy mô nhỏ như thế này, lưu trữ thưa chưa có lợi nhiều, CSR mới nhỏ hơn lưu trữ đầy đủ có $44$ byte.
 
 % ---------------------------------------------------------------------
 \section{Phép nhân ma trận--vectơ trên CSR}
