@@ -4,28 +4,28 @@
 
 
 \section{Phương pháp SOR}
-Phương pháp SOR được xây dựng dựa trên cốt lõi của Gauss–Seidel, tuy nhiên thay vì cập nhật nghiệm bằng giá trị $\tilde{x}_{i}$ tính được từ Gauss–Seidel, SOR sử dụng một tham số nới lỏng $\omega$ để lấy tổ hợp có trọng số giữa giá trị nghiệm cũ và giá trị $\tilde{x}_{i}$. 
+Phương pháp SOR được xây dựng dựa trên cốt lõi của Gauss--Seidel, tuy nhiên thay vì cập nhật nghiệm bằng giá trị $\tilde{x}_{i}$ tính được từ Gauss--Seidel, SOR sử dụng một tham số nới lỏng $\omega$ để lấy tổ hợp có trọng số giữa giá trị nghiệm cũ và giá trị $\tilde{x}_{i}$. 
 \begin{equation}
     \label{eq:sor_update}
     x_i^{(k+1)} = (1 - \omega)\,x_i^{(k)} + \omega\,\tilde{x}_i
 \end{equation}
 Tuỳ theo giá trị của $\omega$ ta lại có một kiểu SOR khác nhau:
 \begin{itemize}
-    \item Với $\omega = 1$: $x_i^{(k+1)} = \tilde{x}_i$ - Đây chính là giá trị tính được từ Gauss–Seidel
+    \item Với $\omega = 1$: $x_i^{(k+1)} = \tilde{x}_i$ - Đây chính là giá trị tính được từ Gauss--Seidel
 
-\item Với $0 < \omega < 1$ (Nới lỏng dưới): Nghiệm mới nằm ở giữa $x_i^{(k)}$ và $\tilde{x}_i$ , được sử dụng một bước hãm lại bước nhảy giá trị nghiệm mới để đảm bảo tính ổn định cho các trường hợp khó hội tụ như Gauss–Seidel đi zíc zắc hay nhảy vọt quá nghiệm thực.
-\item Với $\omega > 1$ (Nới lỏng trên): Nghiệm mới vượt quá $\tilde{x}_i$ cùng hướng, thường được sử dụng trong trường hợp Gauss–Seidel hội tụ quá chậm để đẩy nhanh tốc độ, giảm bớt số vòng lặp.
+\item Với $0 < \omega < 1$ (Nới lỏng dưới): Nghiệm mới nằm ở giữa $x_i^{(k)}$ và $\tilde{x}_i$ , được sử dụng một bước hãm lại bước nhảy giá trị nghiệm mới để đảm bảo tính ổn định cho các trường hợp khó hội tụ như Gauss--Seidel đi zíc zắc hay nhảy vọt quá nghiệm thực.
+\item Với $\omega > 1$ (Nới lỏng trên): Nghiệm mới vượt quá $\tilde{x}_i$ cùng hướng, thường được sử dụng trong trường hợp Gauss--Seidel hội tụ quá chậm để đẩy nhanh tốc độ, giảm bớt số vòng lặp.
 \end{itemize}
 
-Ý tưởng của phương pháp SOR còn được thể hiện góc nhìn qua phần dư. Ở phương trình thứ $i$, trước khi cập nhật $x_i$, ta gọi $r_i$ là độ lệch giữa vế trái hiện tại và vế phải $b_i$. Ở phương pháp Gauss–Seidel, ta sẽ chọn nghiệm mới sao cho phần dư đó bị triệt tiêu, tức là $x_i \leftarrow x_i + \frac{r_i}{a_{ii}}$. Trong khi đó với SOR, việc ép phần dư đó về 0 chưa chắc đã khiến toàn bộ vecto phần dư giảm nhanh nhất, do vậy ta thực hiện nhân lượng hiệu chỉnh đó với $\omega$, tức $x_i \leftarrow x_i + \omega \frac{r_i}{a_{ii}}$ để rút ngắn quãng đường tới nghiệm thực.
+Ý tưởng của phương pháp SOR còn được thể hiện góc nhìn qua phần dư. Ở phương trình thứ $i$, trước khi cập nhật $x_i$, ta gọi $r_i$ là độ lệch giữa vế trái hiện tại và vế phải $b_i$. Ở phương pháp Gauss--Seidel, ta sẽ chọn nghiệm mới sao cho phần dư đó bị triệt tiêu, tức là $x_i \leftarrow x_i + \frac{r_i}{a_{ii}}$. Trong khi đó với SOR, việc ép phần dư đó về 0 chưa chắc đã khiến toàn bộ vecto phần dư giảm nhanh nhất, do vậy ta thực hiện nhân lượng hiệu chỉnh đó với $\omega$, tức $x_i \leftarrow x_i + \omega \frac{r_i}{a_{ii}}$ để rút ngắn quãng đường tới nghiệm thực.
 
 Ta xét dạng ma trận và chi phí cài đặt ứng với phương pháp SOR. Với phép tách $A = M - N$ và quy ước $A = D - L - U$ (trong đó $D$ là ma trận đường chéo của $A$, $-L$ và $-U$ lần lượt là phần tam giác dưới chặt và tam giác trên chặt của $A$), ta có:
 $$M = \frac{1}{\omega}D - L, \qquad N = \frac{1 - \omega}{\omega}D + U$$
 do đó, ma trận lặp là:
 $$T_\omega = (D - \omega L)^{-1}\big[(1 - \omega)D + \omega U\big]$$
-Về cơ bản, cài đặt cho SOR gần giống khi làm việc với Gauss–Seidel, ta sẽ chỉ sử dụng một vecto nghiệm $x$  và thực hiện ghi đè trong quá trình quét từng hàng. Điểm khác biệt là ở cuối mỗi hàng $i$, với $s = b_i - \sum_{j \ne i} a_{ij} x_j$, giá trị mới được tính bằng công thức:
+Về cơ bản, cài đặt cho SOR gần giống khi làm việc với Gauss--Seidel, ta sẽ chỉ sử dụng một vecto nghiệm $x$  và thực hiện ghi đè trong quá trình quét từng hàng. Điểm khác biệt là ở cuối mỗi hàng $i$, với $s = b_i - \sum_{j \ne i} a_{ij} x_j$, giá trị mới được tính bằng công thức:
 $$x_i = (1 - \omega) x_i + \omega \frac{s}{a_{ii}}$$
-Do đó chi phí bộ nhớ và tính toán mỗi vòng lặp của SOR vẫn giống như Gauss–Seidel, giá trị lớn nhất mà SOR mang lại là khi chọn được một $\omega$ tốt ta có thể giảm mạnh được số vòng lặp.
+Do đó chi phí bộ nhớ và tính toán mỗi vòng lặp của SOR vẫn giống như Gauss--Seidel, giá trị lớn nhất mà SOR mang lại là khi chọn được một $\omega$ tốt ta có thể giảm mạnh được số vòng lặp.
 
 \subsection{Điều kiện hội tụ theo $\omega$}
 Giá trị lớn nhất của việc đưa thêm tham số $\omega$ vào phương pháp SOR là giúp tăng tốc độ hội tụ, tuy nhiên nó cũng tiềm ẩn nguy cơ khiến thuật toán mất ổn định và bùng nổ phân kỳ nếu không được kiểm soát. Do vậy trước khi tìm $\omega$ tối ưu, ta cần xác định được khoảng giá trị mà ở đó thuật toán chạy ổn định và đảm bảo hội tụ.
