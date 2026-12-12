@@ -57,12 +57,12 @@ Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận 
 Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số thường chỉ có mối liên hệ trực tiếp với một vài ẩn số khác nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1]. Các ma trận như vậy đã được tập hợp thành những bộ dữ liệu dùng chung như bộ Harwell--Boeing của Duff và cộng sự [10] và bộ SuiteSparse của Davis và Hu [7], gồm hàng nghìn ma trận từ nhiều lĩnh vực khác nhau. Tiểu luận sử dụng các ma trận đại diện sau.
 \begin{itemize}
 \item \textbf{Rời rạc hóa phương trình đạo hàm riêng:} khi giải phương trình Poisson 2D ($-\Delta u = f$) bằng phương pháp sai phân hữu hạn 5 điểm trên lưới đều $n \times n$ điểm trong, ta thu được hệ có $N = n^2$ ẩn. Phương trình tại điểm $(i, j)$ chỉ liên kết ẩn tại chính điểm đó với tối đa $4$ điểm lân cận (trên, dưới, trái, phải), do đó mỗi hàng của ma trận $A$ có nhiều nhất $5$ phần tử khác $0$ (chi tiết xem Mục 3.5).
-\item \textbf{Phân tích lưới điện:} ma trận dẫn nạp (\emph{admittance matrix}) $Y$ của hệ thống truyền tải điện có phần tử ngoài đường chéo $Y_{ij} \neq 0$ chỉ khi nút $i$ và nút $j$ được nối trực tiếp bằng đường dây nên cấu trúc của $Y$ chính là sơ đồ của mạng điện. Ma trận 494\_bus trong bộ Harwell--Boeing mô tả một lưới điện $494$ nút nhưng chỉ có $1.666$ phần tử khác $0$ [10].
+\item \textbf{Phân tích lưới điện:} ma trận dẫn nạp (\emph{admittance matrix}) $Y$ của hệ thống truyền tải điện có phần tử ngoài đường chéo $Y_{ij} \neq 0$ chỉ khi nút $i$ và nút $j$ được nối trực tiếp bằng đường dây, từ đó cấu trúc của $Y$ chính là sơ đồ của mạng điện. Ma trận 494\_bus trong bộ Harwell--Boeing mô tả một lưới điện $494$ nút nhưng chỉ có $1.666$ phần tử khác $0$ [10].
 \item \textbf{Cơ học kết cấu (phương pháp phần tử hữu hạn):} ma trận độ cứng (\emph{stiffness matrix}) $K$ được lắp ghép từ các ma trận của từng phần tử, trong đó hai bậc tự do $i, j$ chỉ tạo ra phần tử $K_{ij} \neq 0$ khi cùng thuộc một phần tử hữu hạn. Chẳng hạn bcsstk03 cấp $112$ chỉ có $640$ phần tử khác $0$ [10], tức trung bình chưa đến $6$ phần tử mỗi hàng.
 \item \textbf{Mô phỏng vỉa dầu:} các ô của lưới mô phỏng dòng chảy dưới lòng đất trao đổi với các ô kề nhau và lưới không đều làm phân bố phần tử khác $0$ kém quy củ. Ma trận orsirr\_1 thuộc loại này có cấp $1.030$ và $6.858$ phần tử khác $0$ [10].
 \end{itemize}
 
-Vì mỗi hàng chỉ có vài phần tử khác $0$ nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới với ma trận của bài toán Poisson trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
+Bởi mỗi hàng chỉ có vài phần tử khác $0$ nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới với ma trận của bài toán Poisson trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
 
 \begin{table}[htbp]
 \centering\small
@@ -89,7 +89,7 @@ Tùy theo đặc thù bài toán và cách đánh số ẩn, phân bố các ph�
 \item \textbf{Khối ba đường chéo} (\emph{block-tridiagonal}): ma trận Poisson 2D thuộc dạng này với $5$ đường chéo ở các vị trí $0, \pm 1, \pm n$.
 \item \textbf{Không cấu trúc} (\emph{unstructured}): các phần tử khác $0$ rải rác trên hàng trăm đường chéo, chẳng hạn 494\_bus và orsirr\_1.
 \end{enumerate}
-Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu trữ. Ta có thể thấy điều này ở biểu đồ spy trong Hình~\ref{fig:spy} dưới đây, mỗi chấm là một phần tử khác $0$ tại vị trí $(i, j)$ của ma trận. Với P16, các chấm xếp thành đúng $5$ đường song song với đường chéo chính nên lưu theo đường chéo chỉ cần $5$ đường. Còn ở 494\_bus và orsirr\_1, các chấm rải khắp ma trận và nằm trên $465$ và $407$ đường chéo khác nhau nên cách lưu này phải dành chỗ cho hàng trăm đường chéo gần như trống.
+Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu trữ. Ta có thể thấy điều này ở biểu đồ spy trong Hình~\ref{fig:spy} dưới đây, mỗi chấm là một phần tử khác $0$ tại vị trí $(i, j)$ của ma trận. Với P16, các chấm xếp thành đúng $5$ đường song song với đường chéo chính nên lưu theo đường chéo chỉ cần $5$ đường. Còn ở 494\_bus và orsirr\_1, các chấm rải khắp ma trận và nằm trên $465$ và $407$ đường chéo khác nhau, bởi vậy cách lưu này phải dành chỗ cho hàng trăm đường chéo gần như trống.
 
 \begin{figure}[H]
 \centering
@@ -139,7 +139,7 @@ $A=\begin{pmatrix} 4&-1&-1&0\\ -1&4&0&-1\\ -1&0&4&-1\\ 0&-1&-1&4 \end{pmatrix}$
 \[
   a_{ij} \leftarrow a_{ij} - \frac{a_{ik}\,a_{kj}}{a_{kk}}.
 \]
-Nếu ban đầu $a_{ij} = 0$ nhưng cả $a_{ik} \neq 0$ và $a_{kj} \neq 0$ thì sau bước khử này $a_{ij}$ trở thành khác $0$. Trên đồ thị $G(A)$, việc khử đỉnh $k$ tương đương với việc nối mọi cặp láng giềng của $k$ với nhau rồi loại bỏ đỉnh $k$. Những vị trí vốn bằng $0$ nhưng trở thành khác $0$ được gọi là \emph{phần tử lấp đầy}, chúng làm tăng bộ nhớ cần để lưu các nhân tử $L$ và $U$.
+Nếu ban đầu $a_{ij} = 0$ nhưng cả $a_{ik} \neq 0$ và $a_{kj} \neq 0$ thì sau bước khử này $a_{ij}$ trở thành khác $0$. Trên đồ thị $G(A)$, việc khử đỉnh $k$ tương đương với việc nối mọi cặp láng giềng của $k$ với nhau rồi loại bỏ đỉnh $k$. Những vị trí vốn bằng $0$ nhưng trở thành khác $0$ được gọi là \emph{phần tử lấp đầy}, chúng không chỉ làm tăng bộ nhớ cần để lưu các nhân tử $L$ và $U$ mà còn làm tăng số phép tính ở các bước khử sau.
 
 Lấy ma trận ở Hình~\ref{fig:dothi} làm ví dụ, đỉnh $0$ có hai láng giềng là đỉnh $1$ và đỉnh $2$. Khi khử ẩn $0$, ta thấy cùng một hiện tượng ở hai phía (Hình~\ref{fig:khu1}).
 \begin{itemize}
@@ -206,7 +206,7 @@ Số phần tử lấp đầy nhiều hay ít còn phụ thuộc vào thứ tự
 \label{fig:muiten}
 \end{figure}
 
-Ở ma trận lớn, số phần tử lấp đầy tăng rất nhanh. Với ma trận Poisson P64 ($N = 4.096$) đánh số tự nhiên, tổng số phần tử khác $0$ của $L$ và $U$ gấp $25{,}9$ lần $\operatorname{nnz}(A)$ và ngay cả khi sắp xếp lại bằng thuật toán COLAMD thì tỉ lệ này vẫn còn $10{,}9$ lần (nhóm đo bằng hàm \texttt{splu} của SciPy). Đây cũng là một trong những lý do tiểu luận chọn các phương pháp lặp ở Chương 2--4. Các phương pháp này chỉ dùng $A$ để nhân với vectơ chứ không biến đổi $A$ nên không sinh ra phần tử lấp đầy và bộ nhớ luôn giữ ở mức $O(\operatorname{nnz} + N)$.
+Ở ma trận lớn, số phần tử lấp đầy tăng rất nhanh. Với ma trận Poisson P64 ($N = 4.096$) đánh số tự nhiên, tổng số phần tử khác $0$ của $L$ và $U$ gấp $25{,}9$ lần $\operatorname{nnz}(A)$ và ngay cả khi sắp xếp lại bằng thuật toán COLAMD thì tỉ lệ này vẫn còn $10{,}9$ lần (nhóm đo bằng hàm \texttt{splu} của SciPy). Đây cũng là một trong những lý do tiểu luận chọn các phương pháp lặp ở Chương 2--4. Các phương pháp này chỉ dùng $A$ để nhân với vectơ chứ không hề biến đổi $A$, do đó không sinh ra phần tử lấp đầy và bộ nhớ luôn giữ ở mức $O(\operatorname{nnz} + N)$.
 
 % ---------------------------------------------------------------------
 \section{Các định dạng lưu trữ}
@@ -387,7 +387,7 @@ y = (16,\ 10,\ 31,\ 28,\ 48)^T.
 \]
 Chẳng hạn với hàng $2$, ta có \texttt{row\_ptr[2]} $= 4$ và \texttt{row\_ptr[3]} $= 7$ nên vòng lặp trong duyệt $p = 4, 5, 6$. Tại ba vị trí này ta đọc được các giá trị $1, 6, 3$ nằm ở các cột $0, 2, 3$, từ đó $y_2 = 1\cdot1 + 6\cdot3 + 3\cdot4 = 31$. Tổng cộng thuật toán làm $11$ phép nhân và $11$ phép cộng ($22 = 2\operatorname{nnz}$ phép tính), trong khi phép nhân trên ma trận đầy đủ cần $2N^2 = 50$ phép tính.
 
-Tuy nhiên, ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tổng cộng khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu nên thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp theo chỉ số cột nên khó tận dụng được bộ nhớ đệm. Đó cũng là lý do mà trong TN1 (Mục~\ref{sec:tn1}) với ma trận rất nhỏ thì phép nhân trên ma trận đầy đủ lại nhanh hơn và hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian.
+Tuy nhiên, ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tổng cộng khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu, bởi vậy thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp theo chỉ số cột nên khó tận dụng được bộ nhớ đệm. Đó cũng là lý do mà trong TN1 (Mục~\ref{sec:tn1}) với ma trận rất nhỏ thì phép nhân trên ma trận đầy đủ lại nhanh hơn và hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian.
 
 % ---------------------------------------------------------------------
 \section{Ước lượng cho bài toán lớn}
