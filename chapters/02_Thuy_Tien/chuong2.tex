@@ -153,7 +153,7 @@ Sai số tại vòng lặp thứ \(k\) được xác định bởi \(e^{(k)}=x^*
 \[
 e^{(k)}=Te^{(k-1)}=T^ke^{(0)}.
 \]
-Như vậy, sự thay đổi của sai số phụ thuộc vào ma trận lặp \(T\) và sai số ban đầu \(e^{(0)}\).
+Như vậy, sai số ở vòng thứ \(k\) phụ thuộc vào ma trận lặp \(T\) và sai số ban đầu \(e^{(0)}\).
 
 Bán kính phổ của ma trận \(T\) là giá trị tuyệt đối lớn nhất trong các giá trị riêng của \(T\), tức \(\rho(T)=\max_{\lambda\in\sigma(T)}|\lambda|\), trong đó \(\sigma(T)\) là tập hợp các giá trị riêng của \(T\). Theo [11, Định lý 7.17], ta có:
 \[
@@ -163,31 +163,45 @@ Bán kính phổ của ma trận \(T\) là giá trị tuyệt đối lớn nhấ
 
 \emph{Chứng minh.} Nếu \(\rho(T)<1\), ma trận \(I-T\) khả nghịch nên phương trình điểm bất động có nghiệm duy nhất. Từ \(e^{(k)}=T^ke^{(0)}\) và tính chất \(T^k\to0\), suy ra \(e^{(k)}\to0\) với mọi sai số ban đầu. Ngược lại, nếu phương pháp hội tụ tới nghiệm đúng với mọi nghiệm khởi tạo thì \(T^ke^{(0)}\to0\) với mọi \(e^{(0)}\), tương đương với \(\rho(T)<1\). \hfill \(\square\)
 
-Trong thực tế, việc xác định bán kính phổ của ma trận kích thước lớn có thể tốn nhiều chi phí tính toán. Với chuẩn ma trận cảm sinh \(\|T\|=\max_{z\neq0}\|Tz\|/\|z\|\), ta có \(\rho(T)\leq\|T\|\). Do đó, \(\|T\|<1\) là điều kiện đủ, nhưng không phải điều kiện cần, để phương pháp hội tụ.
+Trong thực tế, việc xác định bán kính phổ của ma trận kích thước lớn có thể tốn nhiều chi phí tính toán. Thay vào đó, có thể sử dụng chuẩn ma trận cảm sinh (induced matrix norm), được xác định từ chuẩn véc-tơ (vector norm) tương ứng:
+\[
+\|T\|=\max_{z\neq0}\frac{\|Tz\|}{\|z\|}.
+\]
+
+Chuẩn này phản ánh mức độ khuếch đại lớn nhất của ma trận \(T\) khi tác động lên một véc-tơ. Do \(\|Tz\|\leq\|T\|\|z\|\), nếu \(\|T\|<1\) thì sai số giảm sau mỗi vòng lặp. Mặt khác, ta có \(\rho(T)\leq\|T\|\). Vì vậy, \(\|T\|<1\) là điều kiện đủ, nhưng không phải điều kiện cần, để phương pháp hội tụ.
 
 \subsection{Tốc độ hội tụ}
 
-Ngoài việc xác định khả năng hội tụ, bán kính phổ còn phản ánh tốc độ suy giảm sai số về mặt tiệm cận. Theo công thức Gelfand, \(\lim_{k\to\infty}\|T^k\|^{1/k}=\rho(T)\). Nếu sai số suy giảm xấp xỉ theo cấp số nhân với công bội \(\rho(T)\), số vòng lặp cần thiết để giảm sai số xuống còn \(\varepsilon\) lần giá trị ban đầu được ước lượng bởi:
+Điều kiện \(\rho(T)<1\) bảo đảm phương pháp lặp hội tụ nhưng chưa cho biết cần bao nhiêu vòng lặp để đạt độ chính xác mong muốn. Theo công thức Gelfand, \(\lim_{k\to\infty}\|T^k\|^{1/k}=\rho(T)\). Về mặt tiệm cận, bán kính phổ càng nhỏ thì sai số giảm càng nhanh.
+
+Giả sử sai số suy giảm gần đúng theo cấp số nhân:
 \[
-k\approx\frac{\ln\varepsilon}{\ln\rho(T)},\qquad 0<\varepsilon<1,\quad 0<\rho(T)<1.
+\|e^{(k)}\|\approx\rho(T)^k\|e^{(0)}\|.
 \]
-Số vòng lặp thực tế còn phụ thuộc vào đặc điểm của ma trận lặp và sai số ban đầu.
+
+Để giảm sai số xuống còn \(\varepsilon\) lần giá trị ban đầu, cần có \(\rho(T)^k\leq\varepsilon\). Lấy logarithm hai vế, số vòng lặp được ước lượng bởi:
+\[
+\boxed{
+k\approx\frac{\ln\varepsilon}{\ln\rho(T)},
+\qquad 0<\varepsilon<1,\quad 0<\rho(T)<1.
+}
+\]
 
 \begin{table}[htbp]
 \centering\small
-\caption{Số vòng lặp ước lượng để giảm sai số 
-xuống còn \(10^{-6}\) lần giá trị ban đầu.}
+\caption{Số vòng lặp ước lượng để giảm sai số xuống còn \(10^{-6}\) lần giá trị ban đầu}
 \begin{tabularx}{\linewidth}{@{}L r r r r r@{}}
 \toprule
 \(\rho(T)\) & 0,5 & 0,9 & 0,99 & 0,999 & 0,9999 \\
 \midrule
-Số vòng lặp
-& 20 & 132 & 1.375 & 13.809 & 138.149 \\
+Số vòng lặp & 20 & 132 & 1.375 & 13.809 & 138.149 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Khi bán kính phổ tăng từ 0,99 lên 0,999, số vòng lặp ước lượng tăng khoảng 10 lần. Do đó, hai phương pháp cùng thỏa mãn điều kiện hội tụ vẫn có thể khác biệt đáng kể về hiệu quả tính toán. Đại lượng \(R(T)=-\ln\rho(T)\), với \(0<\rho(T)<1\), được gọi là tốc độ hội tụ tiệm cận; \(R(T)\) càng lớn thì tốc độ hội tụ tiệm cận càng cao.
+Khi bán kính phổ tăng từ 0,99 lên 0,999, số vòng lặp ước lượng tăng khoảng 10 lần. Như vậy, một phương pháp có thể hội tụ nhưng vẫn cần rất nhiều vòng lặp nếu bán kính phổ gần 1. Đại lượng \(R(T)=-\ln\rho(T)\), với \(0<\rho(T)<1\), được gọi là tốc độ hội tụ tiệm cận; \(R(T)\) càng lớn thì sai số giảm càng nhanh về mặt tiệm cận.
+
+Cần lưu ý rằng số vòng lặp trên chỉ là ước lượng lý thuyết. Số vòng lặp thực tế còn phụ thuộc vào ma trận lặp, sai số ban đầu và tiêu chuẩn dừng.
 
 \subsection{Cận sai số}
 
@@ -218,7 +232,7 @@ Kết quả này cho phép ước lượng số vòng lặp cần thiết dựa 
 
 Điều kiện hội tụ của các phương pháp lặp đơn thường được xác định thông qua những tính chất của ma trận hệ số. Các tính chất được sử dụng trong tiểu luận bao gồm:
 
-\textbf{Ma trận chéo trội chặt.} Ma trận \(A\) được gọi là chéo trội chặt theo hàng nếu:
+\textbf{Ma trận chéo trội chặt.} Ma trận \(A\) được gọi là chéo trội chặt theo hàng nếu phần tử trên đường chéo chính của mỗi hàng phải có độ lớn vượt quá tổng độ lớn của tất cả phần tử còn lại trong hàng đó:
 \[
 |a_{ii}|>
 \sum_{j\neq i}|a_{ij}|,\qquad \forall i.
@@ -236,61 +250,70 @@ Tính đối xứng xác định dương là cơ sở để phân tích sự h�
 
 \subsection{Quan hệ giữa phần dư và sai số}
 
-Từ định nghĩa phần dư và sai số, kết hợp với \(Ax^*=b\), ta có:
+Sai số \(e^{(k)}=x^*-x^{(k)}\) phản ánh mức độ sai lệch giữa nghiệm xấp xỉ và nghiệm đúng, trong khi phần dư \(r^{(k)}=b-Ax^{(k)}\) phản ánh mức độ nghiệm xấp xỉ chưa thỏa mãn hệ phương trình. Do \(Ax^*=b\), ta có:
 \[
-r^{(k)}=A(x^*-x^{(k)})=Ae^{(k)}\Longrightarrow e^{(k)}=A^{-1}r^{(k)}.
+r^{(k)}=A(x^*-x^{(k)})=Ae^{(k)}
+\Longrightarrow e^{(k)}=A^{-1}r^{(k)}.
 \]
+
 Với chuẩn véc-tơ và chuẩn ma trận cảm sinh tương ứng, ta có:
 \[
-\|e^{(k)}\|\leq\|A^{-1}\|\|r^{(k)}\|,\qquad \|b\|\leq\|A\|\|x^*\|.
+\|e^{(k)}\|\leq\|A^{-1}\|\|r^{(k)}\|,
+\qquad
+\|b\|\leq\|A\|\|x^*\|.
 \]
+
 Kết hợp hai bất đẳng thức trên, với \(b\neq0\), thu được:
 \[
-\boxed{\frac{\|e^{(k)}\|}{\|x^*\|}\leq K(A)\frac{\|r^{(k)}\|}{\|b\|},}
+\boxed{
+\frac{\|e^{(k)}\|}{\|x^*\|}
+\leq K(A)\frac{\|r^{(k)}\|}{\|b\|},
+}
 \]
-trong đó \(K(A)=\|A\|\|A^{-1}\|\) là số điều kiện của ma trận \(A\) [11, Định lý 7.27]. Bất đẳng thức cho thấy phần dư tương đối nhỏ không nhất thiết bảo đảm sai số tương đối nhỏ nếu ma trận có số điều kiện lớn.
+trong đó \(K(A)=\|A\|\|A^{-1}\|\) là số điều kiện của ma trận \(A\) [11, Định lý 7.27]. Khi số điều kiện lớn, phần dư tương đối nhỏ chưa chắc bảo đảm sai số tương đối nhỏ.
 
 Chẳng hạn, xét hệ phương trình:
 \[
 \begin{cases}
-x_1+2x_2=3,\\
-1{,}0001x_1+2x_2=3{,}0001.
+x_1=1,\\
+10^{-6}x_2=10^{-6}.
 \end{cases}
 \]
-Hệ có nghiệm đúng \(x^*=(1,1)^T\). Với nghiệm xấp xỉ \(\tilde{x}=(3,0)^T\), phần dư tương ứng là:
+
+Hệ có nghiệm đúng \(x^*=(1,1)^T\). Với nghiệm xấp xỉ \(\tilde{x}=(1,0)^T\), phần dư và sai số lần lượt là:
 \[
-r=(0,-0{,}0002)^T.
+r=(0,10^{-6})^T,\qquad e=(0,1)^T.
 \]
-Mặc dù phần dư rất nhỏ, sai số vẫn có giá trị:
-\[
-\|x^*-\tilde{x}\|_\infty=2.
-\]
-Ví dụ này minh họa sự khác biệt giữa phần dư và sai số đối với hệ phương trình có số điều kiện lớn [11, Mục 7.5].
+
+Mặc dù phần dư rất nhỏ, thành phần thứ hai của nghiệm xấp xỉ vẫn sai lệch đáng kể so với nghiệm đúng. Nguyên nhân là ma trận hệ số có số điều kiện lớn, \(K_2(A)=10^6\).
+
+Trong thực tế, nghiệm đúng thường chưa biết nên không thể tính trực tiếp sai số. Ngược lại, phần dư có thể tính được từ \(A\), \(b\) và nghiệm xấp xỉ hiện tại. Vì vậy, phần dư thường được sử dụng để đánh giá nghiệm và xác định thời điểm dừng thuật toán.
+
 
 \subsection{Tiêu chuẩn dừng}
 
-Hai tiêu chuẩn dừng thường được sử dụng dựa trên hiệu giữa hai nghiệm xấp xỉ liên tiếp và phần dư của hệ phương trình, với ngưỡng cho phép \(\mathrm{tol}>0\).
+Tiêu chuẩn dừng xác định thời điểm kết thúc quá trình lặp. Gọi \(\mathrm{tol}>0\) là ngưỡng sai lệch cho phép (tolerance) được lựa chọn trước khi thực hiện thuật toán. Hai tiêu chuẩn dừng thường được sử dụng gồm:
 
-Tiêu chuẩn thứ nhất dựa trên mức độ thay đổi của nghiệm xấp xỉ:
+\textbf{Tiêu chuẩn dựa trên sự thay đổi của nghiệm:}
 \[
 \frac{\|x^{(k)}-x^{(k-1)}\|_\infty}
 {\|x^{(k)}\|_\infty}
-\leq \mathrm{tol},
+\leq\mathrm{tol},
+\qquad \|x^{(k)}\|_\infty\neq0.
 \]
-với \(\|x^{(k)}\|_\infty\neq 0\).
 
-Tiêu chuẩn này có chi phí tính toán thấp nhưng hiệu giữa hai vòng lặp nhỏ không nhất thiết đồng nghĩa với sai số nhỏ, đặc biệt khi phương pháp hội tụ chậm.
+Tiêu chuẩn này dễ tính nhưng hai nghiệm liên tiếp gần nhau không có nghĩa là chúng đã gần nghiệm đúng, đặc biệt khi phương pháp hội tụ chậm.
 
-Tiêu chuẩn thứ hai dựa trên phần dư tương đối của hệ phương trình:
+\textbf{Tiêu chuẩn dựa trên phần dư tương đối:}
 \[
 \boxed{
 \frac{\|r^{(k)}\|_2}{\|b\|_2}
-\leq \mathrm{tol}.
+\leq\mathrm{tol}.
 }
 \]
-Tiêu chuẩn này đánh giá trực tiếp mức độ thỏa mãn hệ phương trình ban đầu của nghiệm xấp xỉ. Do không phụ thuộc vào công thức cập nhật của từng phương pháp, phần dư tương đối phù hợp để so sánh các phương pháp lặp trên cùng một bài toán.
-Trường hợp \(b=0\), tiêu chuẩn phần dư tuyệt đối được sử dụng thay cho phần dư tương đối.
 
-Ngoài tiêu chuẩn về độ chính xác, cần xác định số vòng lặp tối đa để tránh quá trình tính toán kéo dài khi phương pháp hội tụ quá chậm hoặc phân kỳ. Việc đạt đến số vòng lặp tối đa không đồng nghĩa với việc nghiệm xấp xỉ đã đạt độ chính xác yêu cầu.
+Tiêu chuẩn này đánh giá mức độ thỏa mãn hệ phương trình của nghiệm xấp xỉ so với độ lớn của véc-tơ vế phải, do đó phù hợp để so sánh các phương pháp lặp trên cùng một bài toán. Khi \(b=0\), sử dụng phần dư tuyệt đối \(\|r^{(k)}\|_2\leq\mathrm{tol}\).
 
-Trên cơ sở lý thuyết đã trình bày, Chương 3 và Chương 4 phân tích cụ thể cách xây dựng thuật toán, điều kiện hội tụ và đặc điểm của bốn phương pháp lặp đơn khi áp dụng cho hệ phương trình tuyến tính thưa.
+Ngoài ra, cần quy định số vòng lặp tối đa \(k_{\max}\) để giới hạn chi phí tính toán. Nếu đạt giới hạn này mà chưa thỏa mãn tiêu chuẩn dừng, thuật toán được ghi nhận là chưa đạt yêu cầu, không nhất thiết là phân kỳ.
+
+Trên cơ sở lý thuyết này, Chương 3 và Chương 4 trình bày cụ thể nguyên lý, thuật toán và đặc điểm hội tụ của bốn phương pháp lặp đơn.
