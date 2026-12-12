@@ -6,7 +6,7 @@
 \setcounter{table}{0}
 \renewcommand{\thetable}{PL.\arabic{table}}
 % =====================================================================
-Tệp \texttt{tieuluan\_code.zip} chứa toàn bộ mã nguồn, dữ liệu và kết quả thực nghiệm của nhóm, cấu trúc thư mục như ở Bảng~\ref{tab:thumuc}.
+Tệp \texttt{tieuluan\_code.zip} chứa toàn bộ mã nguồn, dữ liệu và kết quả thực nghiệm của nhóm, với cấu trúc thư mục như ở Bảng~\ref{tab:thumuc}.
 
 \begin{table}[htbp]
 \centering\small
@@ -35,4 +35,4 @@ Tệp / thư mục & Nội dung & Người viết \\
 \end{tabularx}
 \end{table}
 
-Để chạy lại, cần Python từ $3.10$ trở lên và các thư viện \texttt{numpy}, \texttt{scipy}, \texttt{numba}, \texttt{matplotlib}. Vào thư mục \texttt{experiments/} và chạy lần lượt $7$ script theo thứ tự trong Bảng~\ref{tab:thumuc}, riêng \texttt{merge\_results.py} chạy sau cùng. Seed được cố định nên số vòng lặp và trạng thái hội tụ luôn giống nhau ở mọi lần chạy, chỉ có thời gian là khác nhau theo máy.
+Để chạy lại, chúng ta cần Python từ $3.10$ trở lên cùng các thư viện \texttt{numpy}, \texttt{scipy}, \texttt{numba} và \texttt{matplotlib}. Sau đó vào thư mục \texttt{experiments/} và chạy lần lượt $7$ script theo thứ tự trong Bảng~\ref{tab:thumuc}, riêng \texttt{merge\_results.py} chạy sau cùng. Bởi vì seed của bộ sinh số ngẫu nhiên đã được cố định nên số vòng lặp và trạng thái hội tụ luôn giống nhau ở mọi lần chạy, chỉ có thời gian là thay đổi theo từng máy.
