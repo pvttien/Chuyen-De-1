@@ -4,7 +4,9 @@
 % =====================================================================
 
 % [Tiến viết — đoạn mở chương]
-Chương này trả lời câu hỏi nghiên cứu RQ1 về mặt lý thuyết, đó là lưu trữ thưa giảm bộ nhớ và chi phí phép nhân ma trận--vectơ (SpMV) như thế nào, cụ thể là đưa chi phí từ bậc $O(N^2)$ của biểu diễn đầy đủ xuống bậc $O(\operatorname{nnz} + N)$. Bên cạnh đó, chương cũng tính cụ thể chi phí lưu trữ và tính toán của từng định dạng (COO, CSR, CSC, DIA, ELL), làm nền tảng cho các phương pháp lặp ở các chương sau. Chương bắt đầu từ định nghĩa và nguồn gốc của ma trận thưa, sau đó dùng đồ thị kề để giải thích hiện tượng lấp đầy, rồi trình bày các định dạng lưu trữ và phép nhân $Ax$ trên CSR.
+Chương này trả lời câu hỏi nghiên cứu RQ1 về mặt lý thuyết, đó là lưu trữ thưa giảm bộ nhớ và chi phí phép nhân ma trận--vectơ (SpMV) như thế nào. Cụ thể, lưu trữ thưa đưa chi phí từ bậc $O(N^2)$ của biểu diễn đầy đủ xuống bậc $O(\operatorname{nnz} + N)$. Bên cạnh đó, chương cũng tính cụ thể chi phí lưu trữ và tính toán của từng định dạng (COO, CSR, CSC, DIA, ELL) để làm nền tảng cho các phương pháp lặp ở các chương sau.
+
+Cấu trúc chương sẽ đi từ định nghĩa và nguồn gốc của ma trận thưa, rồi đến đồ thị kề và hiện tượng lấp đầy, và cuối cùng là các định dạng lưu trữ cùng phép nhân $Ax$ trên CSR.
 
 % ---------------------------------------------------------------------
 \section{Định nghĩa}
