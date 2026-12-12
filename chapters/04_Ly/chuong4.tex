@@ -36,7 +36,7 @@ Theo Định lý 2.1, điều kiện cần và đủ để phương pháp lặp 
 
 \textbf{Định lý 4.2 (Ostrowski–Reich) - Điều kiện đủ:} Nếu $A$ đối xứng xác định dương, thì SOR hội tụ với mọi $x^{(0)}$ khi và chỉ khi $0 < \omega < 2$.
 Áp dụng Bổ đề 4.1 cho ma trận $A$ đối xứng xác định dương (với $U = L^T$ và $D$ xác định dương), ta có $M_{SOR} + M_{SOR}^T - A =  \frac{2-\omega}{\omega}D$ là ma trận xác định dương khi và chỉ khi $0<\omega<2$. Do đó $\vert\vert{T_\omega}\vert\vert_A<1$ hay $\rho(T_\omega)<1$, dẫn tới SOR hội tụ với mọi $x^{(0)}$ .
-Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, SOR trùng với Gauss--Seidel và Định lý Ostrowski–Reich khi đó chính là kết quả đảm bảo khả năng hội tụ của Gauss--Seidel cho ma trận đối xứng xác định dương ở Định lý 3.5.
+Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, SOR trùng với Gauss--Seidel và Định lý 4.2 khi đó chính là kết quả đảm bảo khả năng hội tụ của Gauss--Seidel cho ma trận đối xứng xác định dương ở Định lý 3.5.
 Ngoài ra, cần lưu ý hai trường hợp hội tụ với điều kiện \textit{"đối xứng xác định dương"} và \textit{"chéo trội chặt theo hàng"}: Với ma trận $A$ chéo trội chặt theo hàng và không đối xứng xác định dương, SOR chỉ đảm bảo hội tụ với $0 < \omega \le 1$, việc chọn $\omega > 1$ có thể dẫn đến phân kỳ. Sự khác biệt của hai điều kiện này sẽ được thực nghiệm ở TN3(b) và TN4.
 
 \subsection{$\omega$ tối ưu và định lý Young}
