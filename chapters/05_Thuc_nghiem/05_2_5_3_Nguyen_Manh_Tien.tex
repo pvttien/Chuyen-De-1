@@ -17,12 +17,12 @@ Ma trận này đối xứng, xác định dương và có thứ tự nhất qu�
 \]
 với ba hạt giống $11, 22, 33$ và ba giá trị $\alpha \in \{1{,}05;\ 1{,}5;\ 3\}$. Khi đổi $\alpha$, nhóm giữ nguyên phần ngoài đường chéo, nên ba ma trận cùng hạt giống chỉ khác nhau ở độ trội của đường chéo. Các ma trận này có $\operatorname{nnz} = 1.280$ và không đối xứng. Từ công thức trên suy ra $\|T_J\|_\infty = 1/\alpha < 1$, do đó Jacobi và Gauss--Seidel chắc chắn hội tụ, còn SOR và SSOR với $\omega > 1$ thì không được bảo đảm.
 
-\textbf{C --- Kiểm chứng nhỏ}, gồm hai ma trận cấp $3$. C01 dùng để tính tay, còn C02 là phản ví dụ, ma trận xác định dương nhưng Jacobi lại phân kỳ. Hai ma trận này chỉ dùng để minh họa định lý ở TN2.
+\textbf{C --- Kiểm chứng nhỏ}, gồm hai ma trận cấp $3$. Hệ 1 dùng để tính tay, còn Hệ 2 là phản ví dụ, ma trận xác định dương nhưng Jacobi lại phân kỳ. Hai ma trận này chỉ dùng để minh họa định lý ở TN2.
 \[
-  C01=\begin{pmatrix}4&-1&0\\-1&4&-1\\0&-1&4\end{pmatrix},\ b=(3,2,3)^{T},
+  A_1=\begin{pmatrix}4&-1&0\\-1&4&-1\\0&-1&4\end{pmatrix},\ b=(3,2,3)^{T},
 \]
 \[
-  C02=\begin{pmatrix}1&0{,}8&0{,}8\\0{,}8&1&0{,}8\\0{,}8&0{,}8&1\end{pmatrix},\ b=(2{,}6;\,2{,}6;\,2{,}6)^{T}.
+  A_2=\begin{pmatrix}1&0{,}8&0{,}8\\0{,}8&1&0{,}8\\0{,}8&0{,}8&1\end{pmatrix},\ b=(2{,}6;\,2{,}6;\,2{,}6)^{T}.
 \]
 
 \textbf{D --- SuiteSparse} (3 ma trận thuộc nhóm Harwell--Boeing). Nhóm tải các tệp \texttt{.mtx} từ SuiteSparse Matrix Collection [7], [10] và đọc bằng \texttt{scipy.io.mmread}. Hai ma trận 494\_bus và bcsstk03 là ma trận đối xứng nên tệp chỉ lưu nửa dưới ($1.080$ và $376$ phần tử), hàm đọc tự đối xứng hóa thành $1.666$ và $640$ phần tử. Nhóm đã đối chiếu $N$, nnz và số điều kiện với trang thông tin của từng ma trận và thấy khớp.
@@ -41,8 +41,8 @@ P16 & Poisson & 256 & 1.216 & Có & Có & 60/256 & như trên \\
 P32 & Poisson & 1.024 & 4.992 & Có & Có & 124/1.024 & như trên \\
 P64 (chỉ TN1) & Poisson & 4.096 & 20.224 & Có & Có & 252/4.096 & — \\
 R\_s\{11, 22, 33\} \_a\{1,05; 1,5; 3\} & Random & 256 & 1.280 & Không & — & 256/256 & $\|T_J\|_\infty = 1/\alpha$ \\
-C01 & Kiểm chứng & 3 & 7 & Có & Có & 3/3 & Tính tay \\
-C02 & Kiểm chứng & 3 & 9 & Có & Có & 0/3 & $2D-A$ không xác định dương \\
+Hệ 1 & Kiểm chứng & 3 & 7 & Có & Có & 3/3 & Tính tay \\
+Hệ 2 & Kiểm chứng & 3 & 9 & Có & Có & 0/3 & $2D-A$ không xác định dương \\
 494\_bus & SuiteSparse & 494 & 1.666 & Có & Có & 147/494 & Mạng điện; $\kappa\approx 2{,}42\cdot 10^6$; $2D-A$ xác định dương \\
 bcsstk03 & SuiteSparse & 112 & 640 & Có & Có & 56/112 & Kết cấu; $\kappa\approx 6{,}79\cdot 10^6$; đường chéo từ $1{,}1\cdot 10^5$ đến $1{,}7\cdot 10^{11}$; $2D-A$ không xác định dương \\
 orsirr\_1 & SuiteSparse & 1.030 & 6.858 & Không & Không & 1.030/1.030 & Vỉa dầu, lưới $21\times21\times5$ không đều; $\kappa\approx 7{,}71\cdot 10^4$ \\
@@ -62,7 +62,7 @@ Bảng~\ref{tab:dulieu-tn} cho biết mỗi thực nghiệm dùng những ma tr�
 \label{tab:dulieu-tn}
 \begin{tabular}{@{}l l l c c c@{}}
 \toprule
-TN & Poisson & Random & C01/C02 & SuiteSparse & Số lượt solver \\
+TN & Poisson & Random & Hệ 1--2 & SuiteSparse & Số lượt solver \\
 \midrule
 TN1 & P08--P64 (4) & R\_s11\_a1,5 (1) & — & 3 & 0 (không chạy) \\
 TN2 & — & — & 2 & — & 8 \\

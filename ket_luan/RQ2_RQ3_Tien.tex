@@ -17,7 +17,7 @@
 \item
   Điều kiện đủ kiểm tra trực tiếp trên \(A\): chéo trội chặt đủ cho Jacobi và Gauss--Seidel; xác định dương đủ cho Gauss--Seidel nhưng không đủ cho Jacobi, và Jacobi khi đó hội tụ khi và chỉ khi 2D − \(A\) cũng xác định dương (Bảng~\ref{tab:ch3original4}).
 \item
-  TN2 xác nhận điều này: trên C02 (xác định dương), phần dư Jacobi tăng đúng 1,6 lần mỗi vòng còn Gauss--Seidel đạt tol sau 36 vòng.
+  TN2 xác nhận điều này: trên Hệ 2 (xác định dương), phần dư Jacobi tăng đúng 1,6 lần mỗi vòng còn Gauss--Seidel đạt tol sau 36 vòng.
 \item
   Ngoài các lớp trên không có thứ hạng chung giữa Jacobi và Gauss--Seidel; ví dụ trong bài tập của {[}1{]} cho cả hai chiều (Bảng~\ref{tab:ch3original3}).
 \end{itemize}
@@ -64,13 +64,13 @@ Tiên biên tập hai phần này cho cả nhóm. Việc cần làm khi ghép b�
 \item
   \textbf{Phát biểu và chứng minh điều kiện cần và đủ để phương pháp lặp hội tụ.} --- ρ(\(T\)) \textless{} 1 (Định lý 2.1): chiều đủ dùng chuỗi Neumann, chiều cần chọn \(x^{(0)}\) = \(x\) − \(z\).
 \item
-  \textbf{ρ(\(T\)) \textless{} 1 và ‖\(T\)‖ \textless{} 1 khác nhau thế nào?} --- ‖\(T\)‖ \textless{} 1 là điều kiện đủ; ví dụ C02 có ‖\(T_{g}\)\(\|_\infty\) = 1,6 nhưng ρ(\(T_{g}\)) ≈ 0,72 nên vẫn hội tụ.
+  \textbf{ρ(\(T\)) \textless{} 1 và ‖\(T\)‖ \textless{} 1 khác nhau thế nào?} --- ‖\(T\)‖ \textless{} 1 là điều kiện đủ; ví dụ Hệ 2 có ‖\(T_{g}\)\(\|_\infty\) = 1,6 nhưng ρ(\(T_{g}\)) ≈ 0,72 nên vẫn hội tụ.
 \item
   \textbf{Chứng minh Jacobi hội tụ khi \(A\) chéo trội chặt.} --- ‖\(T_{j}\)\(\|_\infty\) = \(\max_{i}\) \(\sum_{j≠i}\)\textbar{}\(a_{ij}\)\textbar/\textbar{}\(a_{ii}\)\textbar{} \textless{} 1 (Định lý 3.3).
 \item
-  \textbf{\(A\) xác định dương thì Jacobi có hội tụ không?} --- Không nhất thiết; cần thêm 2D − \(A\) xác định dương (Định lý 3.6). Phản ví dụ C02: ρ(\(T_{j}\)) = 1,6. Gauss--Seidel thì luôn hội tụ (Định lý 3.5).
+  \textbf{\(A\) xác định dương thì Jacobi có hội tụ không?} --- Không nhất thiết; cần thêm 2D − \(A\) xác định dương (Định lý 3.6). Phản ví dụ Hệ 2: ρ(\(T_{j}\)) = 1,6. Gauss--Seidel thì luôn hội tụ (Định lý 3.5).
 \item
-  \textbf{Vì sao phần dư Jacobi trên C02 tăng đúng 1,6 lần mỗi vòng?} --- Sai số ban đầu −(1, 1, 1) là véc-tơ riêng của \(T_{j}\) ứng trị riêng −1,6.
+  \textbf{Vì sao phần dư Jacobi trên Hệ 2 tăng đúng 1,6 lần mỗi vòng?} --- Sai số ban đầu −(1, 1, 1) là véc-tơ riêng của \(T_{j}\) ứng trị riêng −1,6.
 \item
   \textbf{Gauss--Seidel có luôn nhanh gấp đôi Jacobi không?} --- Chỉ khi ma trận có thứ tự nhất quán (ví dụ Poisson, ba đường chéo xác định dương), và "gấp đôi" là về số vòng tiệm cận; thời gian chỉ giảm 20--50\% trong thực nghiệm. Trên ma trận ngẫu nhiên, ρ(\(T_{g}\)) khác ρ(\(T_{j}\))\(^{2}\).
 \item

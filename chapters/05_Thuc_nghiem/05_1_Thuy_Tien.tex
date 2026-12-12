@@ -1,106 +1,88 @@
 % !TeX root = ../../main.tex
-% =====================================================================
-% PHẦN 2 — Tiên. Chuyển từ "Phan cua Tien (phan 2) - ban chi tiet.docx", giữ nguyên nội dung.
-% =====================================================================
-% ## 5.1. Thiết lập thực nghiệm chung
 \section{Thiết lập thực nghiệm chung}
-\phutrach{Tiên}
+\label{sec:tn-thietlap}
+\subsection{Thiết kế thực nghiệm}
 
-Các thí nghiệm TN2--TN4 sử dụng cùng điều kiện triển khai để khảo sát ảnh hưởng của ma trận, phương pháp và ω đến kết quả.
+\label{sec:tn-thietke}
 
-% ### 5.1.1. Môi trường
-\subsection{Môi trường}
+Trên cơ sở các kết quả lý thuyết tại Chương 2--4, chương này trình bày bốn thực nghiệm tương ứng với các câu hỏi nghiên cứu đã đặt ra tại Chương 1. Nội dung và mục tiêu của từng thực nghiệm được trình bày trong Bảng~\ref{tab:tn-thietke}.
 
-Nhóm sử dụng Python 3.13, NumPy 2.5, SciPy 1.18, Numba 0.68, Matplotlib 3.11, trên máy ảo Linux 2 lõi. Nhóm sử dụng SciPy để đọc, lưu CSR và đối chứng (\texttt{spsolve}, \texttt{splu}, \texttt{eigvals}); bốn solver do nhóm tự viết trên mảng CSR và biên dịch bằng Numba, nhằm bảo đảm điều kiện triển khai tương đương giữa bốn phương pháp. Vòng lặp Python thuần chậm hơn hàng trăm lần và sẽ làm sai lệch so sánh thời gian giữa Jacobi (dễ vectơ hóa) và Gauss--Seidel (bắt buộc vòng lặp).
-
-% ### 5.1.2. Quy trình cho mỗi mẫu
-\subsection{Quy trình cho mỗi mẫu}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Nhóm sinh hoặc đọc \(A\), chuẩn hóa: float64, CSR, cộng phần tử trùng, loại số 0 lưu tường minh, sắp xếp chỉ số cột.
-\item
-  Nhóm kiểm tra các điều kiện sau: \(A\) vuông, mọi phần tử hữu hạn, mọi \(a_{ii}\) ≠ 0. Không sửa đường chéo của ma trận thực tế.
-\item
-  Nhóm chọn trước nghiệm đúng \(x\) = (1, \ldots, 1) và tính \(b\) = Ax. Solver chỉ nhận \(A\), \(b\) và \(x^{(0)}\) = 0; \(x\) chỉ dùng để tính sai số sau mỗi vòng.
-\item
-  Nhóm chạy chương trình giải và lưu số vòng, số lượt quét, phần dư, sai số, trạng thái và lịch sử từng vòng.
-\item
-  Nhóm tính ρ(\(T\)) bằng trị riêng của ma trận lặp dạng đặc (khả thi vì \(N\) ≤ 1.030) để đối chiếu với tốc độ hội tụ thực nghiệm. ρ chỉ dùng phân tích, không dùng trong chương trình giải.
-\end{enumerate}
-
-Với Poisson, \(b\) = \(A\)·1 chỉ khác 0 ở các hàng sát biên (60/256 hàng với P16, giá trị 1 hoặc 2) vì mỗi hàng trong có tổng 4 − 1 − 1 − 1 − 1 = 0. Đặc điểm của vế phải không ảnh hưởng đến tính đúng đắn của phép giải nhưng có thể giải thích một phần nguyên nhân số vòng lặp thực nghiệm khác dự đoán (TN3a).
-
-% ### 5.1.3. Giao diện solver chung
-\subsection{Giao diện chương trình giải chung}
-
-\begin{Verbatim}[fontsize=\small,breaklines=true]
-def solve(A, b, method, omega=1.0, tol=1e-6, maxiter=10000, x0=None,
-          x_true=None, blowup=1e8):
-    # method: 'jacobi' | 'gs' | 'sor' | 'ssor'
-    # Trả về: x, status, iterations, sweeps, residual, error, hist_res, hist_err
-    ...
-    for k in range(1, maxiter + 1):
-        if method == 'jacobi':
-            jacobi_sweep(indptr, indices, data, diag, b, x, xnew); x, xnew = xnew, x
-        elif method in ('gs', 'sor'):
-            sor_sweep(indptr, indices, data, diag, b, x, omega, True)
-        else:  # ssor: quét xuôi rồi quét ngược
-            sor_sweep(indptr, indices, data, diag, b, x, omega, True)
-            sor_sweep(indptr, indices, data, diag, b, x, omega, False)
-        res = norm(b - A @ x) / norm(b)          # đo sau mỗi vòng hoàn chỉnh
-        if not finite(res):  status = 'loi_so';      break
-        if res <= tol:       status = 'dat_tol';     break
-        if res > blowup:     status = 'vuot_nguong'; break
-\end{Verbatim}
-
-Tiên phụ trách nhánh Jacobi, Gauss--Seidel và vòng điều khiển; nhánh SOR/SSOR do Ly viết và Tiên kiểm tra chéo.
-
-% ### 5.1.4. Tham số và chỉ tiêu
-\subsection{Tham số và chỉ tiêu}
-
-Các thí nghiệm sử dụng các tham số chung sau: tol = 10\(^{-6}\) (phần dư tương đối, chuẩn 2), maxiter = 10.000 vòng, ngưỡng vượt 10\(^{8}\). Lý do chọn phần dư thay cho tiêu chí hiệu hai bước của {[}1{]} đã nêu ở Mục 2.5.
-
-% Bảng 5.1 (đánh số tự động)
 \begin{table}[htbp]
 \centering\small
-\setlength{\tabcolsep}{3.5pt}
-\caption{Chỉ tiêu đo.}
-\begin{tabularx}{\linewidth}{@{}L L@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\caption{Thiết kế thực nghiệm theo câu hỏi nghiên cứu}
+\label{tab:tn-thietke}
+\begin{tabularx}{\linewidth}{@{}c L L@{}}
 \toprule
-Chỉ tiêu & Định nghĩa và cách đo \\
+\textbf{Câu hỏi} & \textbf{Nội dung thực nghiệm} & \textbf{Mục tiêu đánh giá} \\
 \midrule
-Phần dư tương đối & ‖\(b\) − Ax‖\(_{2}\) / ‖\(b\)‖\(_{2}\); dùng để dừng \\
-Sai số tương đối & ‖\(x^{(k)}\) − \(x\)‖\(_{2}\) / ‖\(x\)‖\(_{2}\); chỉ dùng để đánh giá \\
-Số vòng, số lượt quét & Jacobi, GS, SOR: 1 lượt/vòng; SSOR: 2 lượt/vòng. So công việc theo số lượt quét \\
-Thời gian & \texttt{perf\_counter}, trung vị của 3 lần chạy; biên dịch JIT trước bằng một lần chạy khởi động; không tính thời gian dựng dữ liệu; có tính SpMV kiểm tra phần dư mỗi vòng \\
-ρ(\(T\)) & Trị riêng lớn nhất về mô-đun của ma trận lặp (SSOR: cho một vòng, tức hai lượt) \\
-Tốc độ thực đo & (\(r_{k}\) / \(r_{k−m}\))\(^{1/m}\) trên 30\% vòng cuối của lịch sử phần dư \\
-Trạng thái & Đạt tol; Hết maxiter; Vượt ngưỡng; Lỗi số (NaN/Inf); Đầu vào không hợp lệ \\
+RQ1 & TN1: So sánh các định dạng lưu trữ ma trận thưa & Hiệu quả sử dụng bộ nhớ và thực hiện phép nhân ma trận--véc-tơ \\
+\addlinespace
+RQ2 & TN2: Kiểm chứng trên hai hệ phương trình có tính chất khác nhau & Tính đúng đắn của thuật toán và sự phù hợp với các điều kiện hội tụ \\
+\addlinespace
+RQ3 & TN3: Khảo sát bài toán Poisson hai chiều, ma trận ngẫu nhiên chéo trội và ma trận thực tế & Ảnh hưởng của kích thước và tính chất ma trận đến hiệu quả của các phương pháp lặp \\
+\addlinespace
+RQ4 & TN4: Khảo sát SOR và SSOR với các giá trị $\omega$ khác nhau & Ảnh hưởng của tham số nới lỏng đến khả năng và tốc độ hội tụ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Quy tắc kết luận.} "Hết maxiter" không đồng nghĩa phân kỳ: phương pháp có thể hội tụ nhưng chậm. Nhóm chỉ kết luận phân kỳ khi có cả bằng chứng số (phần dư tăng theo cấp số nhân) và căn cứ lý thuyết (ρ(\(T\)) ≥ 1, hoặc vi phạm điều kiện cần và đủ như Định lý 3.6).
+\subsection{Dữ liệu và điều kiện thực nghiệm}
+\label{sec:tn-moitruong}
+\label{sec:tn-quytrinh}
 
-% ### 5.1.5. Kiểm tra tính đúng trước khi đo
-\subsection{Kiểm tra tính đúng trước khi đo}
+Các thực nghiệm được thực hiện bằng Python với các thư viện NumPy, SciPy và Matplotlib. Trong TN2--TN4, ma trận hệ số được lưu trữ thống nhất ở định dạng CSR với độ chính xác kép (\texttt{float64}).
 
-\begin{itemize}
-\tightlist
-\item
-  Đối chiếu hai vòng đầu của cả bốn phương pháp với tính toán bằng phân số chính xác (TN2).
-\item
-  Chạy lại ví dụ 4 × 4 của giáo trình và so với Bảng 7.1, 7.2 của {[}1{]} (Mục 3.2.1).
-\item
-  Đối chiếu nghiệm với \nolinkurl{scipy.sparse.linalg.spsolve}.
-\item
-  Kiểm tra tốc độ hội tụ thực nghiệm bằng ρ(\(T\)) lý thuyết trên Poisson, nơi ρ có công thức đóng (TN3a).
-\end{itemize}
+Để đánh giá được độ chính xác của nghiệm thu được, nghiệm đúng được chọn trước và vế phải được xác định tương ứng:
+\[
+x^*=(1,\ldots,1)^T,\qquad b=Ax^*.
+\]
+Các phương pháp đều sử dụng nghiệm khởi tạo $x^{(0)}=0$. Nghiệm đúng $x^*$ chỉ được sử dụng để tính sai số, không tham gia vào quá trình cập nhật nghiệm.
 
-% ### 5.1.6. Tái lập và giới hạn
-\subsection{Tái lập và giới hạn}
+\label{sec:tn-solver}
+Bốn phương pháp được thực hiện trong cùng điều kiện tính toán và sử dụng chung tiêu chuẩn dừng. Jacobi, Gauss--Seidel và SOR thực hiện một lượt quét trong mỗi vòng lặp, trong khi SSOR thực hiện hai lượt quét theo thứ tự xuôi và ngược.
 
-Nhóm cố định hạt giống ngẫu nhiên (11, 22, 33). Nhóm ghi toàn bộ kết quả vào \nolinkurl{results/metrics.csv} (mỗi lượt chạy một dòng) và \nolinkurl{results/history.csv} (từng vòng). Số vòng và trạng thái là tất định; thời gian thay đổi theo máy và chỉ có ý nghĩa so sánh tương đối trên cùng máy. Các thí nghiệm chỉ sử dụng thứ tự đánh số tự nhiên. thời gian bao gồm chi phí tính phần dư (xấp xỉ một lượt quét mỗi vòng), nên chênh lệch thời gian giữa các phương pháp nhỏ hơn chênh lệch số vòng.
+\subsection{Tiêu chuẩn và chỉ tiêu đánh giá}
+\label{sec:tn-chitieu-muc}
+
+Tiêu chuẩn dừng được xác định theo phần dư tương đối trong chuẩn 2, với ngưỡng cho phép $\mathrm{tol}=10^{-6}$ và số vòng lặp tối đa $k_{\max}=10.000$. Quá trình lặp được dừng sớm nếu phần dư tương đối vượt quá $10^8$ hoặc xuất hiện giá trị không hữu hạn. Các trường hợp sử dụng thiết lập khác được trình bày tại từng thực nghiệm.
+
+Khả năng hội tụ, độ chính xác của nghiệm và hiệu quả tính toán được đánh giá thông qua các chỉ tiêu tại Bảng~\ref{tab:tn-chitieu}.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\caption{Các chỉ tiêu đánh giá thực nghiệm}
+\label{tab:tn-chitieu}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth} L@{}}
+\toprule
+\textbf{Chỉ tiêu} & \textbf{Ý nghĩa và cách xác định} \\
+\midrule
+Phần dư tương đối & $\displaystyle R_k=\frac{\|b-Ax^{(k)}\|_2}{\|b\|_2}$; đánh giá mức độ thỏa mãn hệ phương trình và xác định thời điểm dừng. \\
+\addlinespace
+Sai số tương đối & $\displaystyle E_k=\frac{\|x^{(k)}-x^*\|_2}{\|x^*\|_2}$; đánh giá độ chính xác của nghiệm xấp xỉ. \\
+\addlinespace
+Bán kính phổ $\rho(T)$ & Đánh giá khả năng hội tụ và tốc độ hội tụ tiệm cận của phương pháp lặp. \\
+\addlinespace
+Tốc độ giảm phần dư & $\displaystyle \left(\frac{R_k}{R_{k-m}}\right)^{1/m}$; đánh giá mức giảm phần dư trung bình trong khoảng 30\% số vòng lặp cuối. \\
+\addlinespace
+Số vòng lặp và số lượt quét & Đánh giá số bước cập nhật và khối lượng tính toán cần thiết để đạt tiêu chuẩn dừng. \\
+\addlinespace
+Thời gian tính toán & Thời gian thực hiện phương pháp lặp, bao gồm cả việc kiểm tra phần dư, không bao gồm thời gian chuẩn bị dữ liệu. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong các bảng kết quả, phương pháp được ghi nhận là \emph{Hội tụ} khi phần dư tương đối không vượt quá ngưỡng cho phép; \emph{Chưa đạt yêu cầu} khi chưa thỏa mãn tiêu chuẩn dừng trong giới hạn số vòng lặp; và \emph{Phân kỳ} khi có căn cứ lý thuyết và kết quả thực nghiệm cho thấy dãy nghiệm phân kỳ. Tuy nhiên, cần phân biệt việc đạt tiêu chuẩn dừng trong thực nghiệm với sự hội tụ về mặt lý thuyết. Một phương pháp có bán kính phổ nhỏ hơn 1 vẫn có thể chưa đạt tiêu chuẩn dừng trong giới hạn số vòng lặp cho trước.
+
+\subsection{Kiểm chứng và khả năng tái lập}
+\label{sec:tn-kiemtra}
+\label{sec:tn-tailap}
+
+Tính đúng đắn của thuật toán được kiểm tra thông qua việc đối chiếu với kết quả tính bằng số hữu tỉ chính xác tại TN2, ví dụ trong giáo trình [11, Mục 7.3] và nghiệm thu được từ phương pháp giải trực tiếp. Kết quả thực nghiệm trên bài toán Poisson được đối chiếu với các công thức lý thuyết tại Mục 3.5.2.
+
+Đối với các ma trận sinh ngẫu nhiên, giá trị khởi tạo bộ sinh số ngẫu nhiên được cố định tại 11, 22 và 33. Mã nguồn, dữ liệu và hướng dẫn tái lập thực nghiệm được trình bày tại Phụ lục.
+
+Các phương pháp sử dụng cùng thứ tự đánh số các ẩn. Do thời gian tính toán phụ thuộc vào môi trường triển khai và cách cài đặt, kết quả đo thời gian chỉ có ý nghĩa so sánh tương đối trong cùng điều kiện thực nghiệm.
