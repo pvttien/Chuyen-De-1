@@ -219,7 +219,7 @@ Thay vì lưu toàn bộ $N^2$ phần tử như biểu diễn đầy đủ (\emp
 \midrule
 Đầy đủ  & toàn bộ $N\times N$ giá trị & $8N^2$ & Truy cập trực tiếp mọi phần tử & Không khả thi khi $N$ lớn \\ \addlinespace[4pt]
 COO     & \texttt{row}, \texttt{col}, \texttt{val} & $16\,\operatorname{nnz}$ & Dễ xây dựng, đọc tệp Matrix Market & Nhân $Ax$, truy cập theo hàng kém \\ \addlinespace[4pt]
-CSR     & \texttt{val}, \texttt{col\_ind}, \texttt{row\_ptr} & $12\,\operatorname{nnz}+4(N+1)$ & Nhân $Ax$ nhanh, duyệt hàng — hợp Jacobi, GS, SOR & Chèn phần tử mới tốn kém \\ \addlinespace[4pt]
+CSR     & \texttt{val}, \texttt{col\_ind}, \texttt{row\_ptr} & $12\,\operatorname{nnz}+4(N+1)$ & Nhân $Ax$ nhanh, duyệt hàng, hợp Jacobi, GS, SOR & Chèn phần tử mới tốn kém \\ \addlinespace[4pt]
 CSC     & \texttt{val}, \texttt{row\_ind}, \texttt{col\_ptr} & $12\,\operatorname{nnz}+4(N+1)$ & Duyệt cột, nhân $A^{T}x$, phân rã LU & Duyệt hàng kém \\ \addlinespace[4pt]
 DIA     & \texttt{data} ($d$ đường chéo, mỗi đường dài $N$), \texttt{offsets} & $8Nd + 4d$ & Rất gọn cho ma trận băng hẹp & Lãng phí khi đường chéo rải rác \\ \addlinespace[4pt]
 ELL     & ma trận $N\times k$, $k$ = số khác 0 tối đa mỗi hàng & $12Nk$ & Đều đặn, hợp vector hóa, GPU & Lãng phí khi số khác 0 các hàng chênh lệch \\ \addlinespace[4pt]
@@ -324,7 +324,7 @@ Bảng~\ref{tab:vidu55} tính bộ nhớ của từng mảng theo quy ước $8$
 Đầy đủ & $25 \times 8$ & 200\\
 COO & \texttt{row} $11\times4$ + \texttt{col} $11\times4$ + \texttt{val} $11\times8$ $= 44 + 44 + 88$ & 176\\
 CSR & \texttt{val} $11\times8$ + \texttt{col\_ind} $11\times4$ + \texttt{row\_ptr} $6\times4$ $= 88 + 44 + 24$ & \textbf{156}\\
-CSC & \texttt{val} $88$ + \texttt{row\_ind} $44$ + \texttt{col\_ptr} $6\times4 = 24$ & \textbf{156}\\
+CSC & \texttt{val} $11\times8$ + \texttt{row\_ind} $11\times4$ + \texttt{col\_ptr} $6\times4$ $= 88 + 44 + 24$ & \textbf{156}\\
 DIA & dữ liệu $6\times5\times8$ + độ lệch $6\times4$ $= 240 + 24$ & 264\\
 ELL & giá trị $5\times3\times8$ + cột $5\times3\times4$ $= 120 + 60$ & 180\\
 \bottomrule

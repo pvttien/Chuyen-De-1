@@ -1,7 +1,7 @@
 % !TeX root = ../../main.tex
 \section{Bộ dữ liệu}
 
-Bộ dữ liệu thực nghiệm gồm bốn nhóm ma trận (Bảng~\ref{tab:dulieu}). Nhóm Poisson là bài toán mẫu, có công thức đóng cho bán kính phổ nên dễ đối chiếu với lý thuyết. Tuy nhiên nếu chỉ dùng Poisson thì kết luận sẽ bị bó hẹp trong một loại ma trận rất đều đặn, cho nên nhóm bổ sung thêm ma trận ngẫu nhiên, hai ma trận nhỏ để kiểm chứng định lý, và ba ma trận thực tế lấy từ bộ SuiteSparse.
+Bộ dữ liệu thực nghiệm gồm bốn nhóm ma trận (Bảng~\ref{tab:dulieu}). Nhóm Poisson là bài toán mẫu, có công thức đóng cho bán kính phổ nên dễ đối chiếu với lý thuyết. Tuy nhiên nếu chỉ dùng Poisson thì kết luận sẽ bị bó hẹp trong một loại ma trận rất đều đặn, cho nên nhóm bổ sung thêm ma trận ngẫu nhiên, hai ma trận nhỏ để kiểm chứng định lý và ba ma trận thực tế lấy từ bộ SuiteSparse.
 
 \textbf{A -- Poisson 2D} (P08, P16, P32, riêng P64 chỉ dùng cho TN1). Đây là ma trận của phương trình Poisson trên lưới đều $n \times n$ điểm trong, biên Dirichlet, sai phân 5 điểm,
 \[
@@ -115,7 +115,7 @@ CSR cũng nhỏ hơn COO, nhưng có điều kiện. So sánh hai công thức $
 
 Khác với CSR, kích thước của DIA phụ thuộc nhiều vào cấu trúc ma trận. Với Poisson, các phần tử khác $0$ nằm đúng trên $5$ đường chéo nên DIA là định dạng gọn nhất, P64 chỉ cần $164$ KB. bcsstk03 là ma trận băng có $11$ đường chéo, DIA ở đây xấp xỉ CSR. Nhưng với ba ma trận không đều, số đường chéo lên tới $403$ (Random), $407$ (orsirr\_1) và $465$ (494\_bus), DIA phình to gấp hàng chục lần CSR, riêng ma trận Random cần $827$ KB, còn lớn hơn cả lưu trữ đầy đủ ($524$ KB). Hình~\ref{fig:spy} cho thấy các phần tử của 494\_bus và orsirr\_1 nằm rải rác trên hàng trăm đường chéo.
 
-Về thời gian, với ma trận nhỏ thì SpMV thưa chưa chắc đã nhanh hơn. Ở P08 và bcsstk03, phép nhân trên ma trận đầy đủ lại nhanh hơn CSR ($1{,}8$ so với $5{,}3$ $\mu$s ở P08). Mỗi lần gọi phép nhân thưa, SciPy đều tốn một chi phí cố định khoảng vài micro giây, mà với ma trận nhỏ thì chi phí này còn lớn hơn cả thời gian tính thật. Từ $N = 256$ trở đi CSR nhanh hơn, ở P32 nhanh hơn khoảng $50$ lần. Bản CSR tự viết bằng Numba nhanh ngang SciPy ở ma trận nhỏ nhưng chậm hơn khoảng $2$ lần ở P64, như vậy không chỉ thuật toán mà cách cài đặt cũng ảnh hưởng đến thời gian. Các số thời gian này chỉ so sánh được với nhau trên cùng một máy.
+Về thời gian, với ma trận nhỏ thì SpMV thưa chưa chắc đã nhanh hơn. Ở P08 và bcsstk03, phép nhân trên ma trận đầy đủ lại nhanh hơn CSR ($1{,}8$ so với $5{,}3$ $\mu$s ở P08). Mỗi lần gọi phép nhân thưa, SciPy đều tốn một chi phí cố định khoảng vài micro giây, mà với ma trận nhỏ thì chi phí này còn lớn hơn cả thời gian tính thật. Từ $N = 256$ trở đi CSR nhanh hơn, ở P32 nhanh hơn khoảng $50$ lần. Bản CSR tự viết bằng Numba ở ma trận nhỏ nhanh ngang, có khi còn nhanh hơn SciPy, nhưng ở P64 lại chậm hơn khoảng $2$ lần, như vậy không chỉ thuật toán mà cách cài đặt cũng ảnh hưởng đến thời gian. Các số thời gian này chỉ so sánh được với nhau trên cùng một máy.
 
 \subsection{Các biến thể bổ sung}
 
