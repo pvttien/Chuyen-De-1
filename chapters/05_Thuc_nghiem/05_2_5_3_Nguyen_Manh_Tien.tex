@@ -1,6 +1,5 @@
 % !TeX root = ../../main.tex
 \section{Bộ dữ liệu}
-\phutrach{Tiến}
 
 Bộ dữ liệu thực nghiệm gồm bốn nhóm ma trận (Bảng~\ref{tab:dulieu}). Nhóm Poisson là bài toán mẫu, có công thức đóng cho bán kính phổ nên dễ đối chiếu với lý thuyết. Tuy nhiên nếu chỉ dùng Poisson thì kết luận sẽ bị bó hẹp trong một loại ma trận rất đều đặn, vì vậy nhóm bổ sung thêm ma trận ngẫu nhiên, hai ma trận nhỏ để kiểm chứng định lý, và ba ma trận thực tế lấy từ bộ SuiteSparse.
 
@@ -74,7 +73,7 @@ TN4 & P16 & R\_s11\_a1,05 (tùy chọn) & — & — & 42 \\
 
 % ---------------------------------------------------------------------
 \section{TN1 --- Lưu trữ thưa và SpMV (RQ1)}
-\phutrach{Tiến}
+\label{sec:tn1}
 
 \textbf{Kết quả chính.} CSR nhỏ hơn lưu trữ đầy đủ từ $9$ lần (P08) đến $518$ lần (P64), và tỉ lệ này tăng gần như tuyến tính theo $N$. DIA là định dạng gọn nhất với Poisson nhưng lại tệ nhất với các ma trận không đều, có trường hợp còn lớn hơn cả lưu trữ đầy đủ. Thời gian một phép nhân $Ax$ trên CSR tỉ lệ với nnz, trong khi phép nhân trên ma trận đầy đủ tăng theo $N^2$.
 
@@ -122,7 +121,7 @@ Với 6 ma trận có $N\le 1.024$, kết quả SpMV của CSR trùng phép nhâ
 
 \subsection{Các biến thể bổ sung}
 
-Ngoài $8$ ma trận ở trên, nhóm thử thêm năm biến thể nhỏ, mỗi biến thể thay đổi một yếu tố để xem kết luận của Chương 1 có còn đúng không. Các biến thể này chỉ dùng SciPy, đo trên máy Windows của Tiến bằng script \texttt{tn1\_bienthe.py}, nên thời gian chỉ so sánh được trong cùng một biến thể chứ không so được với Bảng~\ref{tab:tn1}.
+Ngoài $8$ ma trận ở trên, nhóm thử thêm năm biến thể nhỏ, mỗi biến thể thay đổi một yếu tố để xem kết luận của Chương 1 có còn đúng không. Các biến thể này chỉ dùng SciPy, đo trên một máy Windows bằng script \texttt{tn1\_bienthe.py}, nên thời gian chỉ so sánh được trong cùng một biến thể chứ không so được với Bảng~\ref{tab:tn1}.
 
 \textbf{BT1 --- Thêm ELL.} SciPy không có ELL nên nhóm tính theo công thức $12Nk$, với $k$ là số phần tử của hàng dài nhất. Với Poisson và Random, mọi hàng dài gần bằng nhau ($k = 5$) nên ELL xấp xỉ CSR, chênh nhau không quá $6\%$. Với 494\_bus, hàng dài nhất có $10$ phần tử trong khi trung bình chỉ $3{,}4$, ELL phải đệm $3.274$ ô trống và cần $59.280$ byte, gấp $2{,}7$ lần CSR. Với orsirr\_1 ($k = 13$, trung bình $6{,}7$), ELL gấp $1{,}9$ lần CSR.
 

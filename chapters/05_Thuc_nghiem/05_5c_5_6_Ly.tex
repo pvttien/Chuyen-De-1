@@ -1,7 +1,6 @@
 % !TeX root = ../../main.tex
 
 \subsection{Phần (c) - Áp dụng với các ma trận thực tế trong bộ SuiteSparse}
-\phutrach{Ly}
 Bên cạnh các bài toán lưới Poisson đều thường gặp trong các ví dụ, nhóm đã thực hiện đánh giá hiệu năng của bốn phương pháp lặp trên ba ma trận thực tế lấy từ bộ SuiteSparse bao gồm: \texttt{494\_bus} (mạng lưới điện), bcsstk03 (cơ học kết cấu) và \texttt{orsirr\_1} (mô phỏng vỉa dầu). Các ma trận này đều có nguồn gốc, tính chất và số điều kiện khác nhau, phù hợp để thể hiện sự khác biệt về cách thức vận hành của các phương pháp. Trong thực nghiệm này, SOR và SSOR được cố định với $\omega = 1{,}2$, $x^{(0)} = 0$, ngưỡng dừng $\text{tol} = 10^{-6}$ và số vòng lặp tối đa $\text{maxiter} = 10.000$ vòng.
 
 \begin{table}[htbp]
