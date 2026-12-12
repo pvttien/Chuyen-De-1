@@ -1,5 +1,5 @@
 % !TeX root = ../../main.tex% !TeX root = ../../main.tex
-\section{TN2 -- Kiểm chứng thuật toán và điều kiện hội tụ (RQ2)}
+\section{TN2 --- Kiểm chứng thuật toán và điều kiện hội tụ (RQ2)}
 \label{sec:tn2}
 
 \subsection{Mục tiêu và thiết lập}
@@ -104,13 +104,13 @@ Nhìn chung, kết quả TN2 phù hợp với các điều kiện hội tụ đ�
 
 
 % !TeX root = ../../main.tex
-\section{TN3 -- Hiệu quả theo kích thước và tính chất ma trận (RQ3)}
+\section{TN3 --- Hiệu quả theo kích thước và tính chất ma trận (RQ3)}
 
 Thực nghiệm thứ 3 tiến hành đánh giá ảnh hưởng của kích thước và tính chất ma trận hệ số đến hiệu quả của các phương pháp lặp Jacobi, Gauss--Seidel, SOR và SSOR. Thực nghiệm được thiết kế theo ba hướng: (a) thay đổi kích thước lưới trên bài toán Poisson hai chiều; (b) thay đổi mức chéo trội của ma trận ngẫu nhiên trong khi giữ nguyên kích thước; và (c) khảo sát các ma trận thực tế thuộc bộ SuiteSparse. Theo thiết kế, 15 hệ phương trình tương ứng với 60 lượt chạy của bốn phương pháp. Phần (a) và phần (b) do Tiên thực hiện, phần (c) do Ly thực hiện.
 
 Trên bài toán Poisson, SOR sử dụng tham số nới lỏng tối ưu lý thuyết \(\omega_{\mathrm{opt}}\) của từng lưới, còn SSOR sử dụng \(\omega=1{,}2\). Trên các ma trận ngẫu nhiên, cả SOR và SSOR đều sử dụng \(\omega=1{,}2\). Do đó, kết quả phản ánh hiệu quả của các cấu hình được lựa chọn, không phải hiệu quả tối ưu của từng phương pháp.
 
-\subsection{Phần (a) -- Bài toán Poisson hai chiều theo kích thước lưới}
+\subsection{Phần (a) --- Bài toán Poisson hai chiều theo kích thước lưới}
 \label{sec:tn3a}
 
 \textbf{Thiết kế thực nghiệm.} Xét ba ma trận Poisson hai chiều P08, P16 và P32, tương ứng với kích thước lưới \(n=8,16,32\) và số ẩn \(N=64,256,1024\). Khi tăng kích thước lưới, dạng cấu trúc của bài toán được giữ nguyên, trong khi bán kính phổ của các ma trận lặp tiến gần 1.
@@ -171,7 +171,7 @@ SSOR cần ít vòng lặp hơn Gauss--Seidel nhưng thực hiện hai lượt q
 \label{fig:tn3a-p16}
 \end{figure}
 
-\subsection{Phần (b) -- Ma trận ngẫu nhiên theo mức chéo trội}
+\subsection{Phần (b) --- Ma trận ngẫu nhiên theo mức chéo trội}
 \label{sec:tn3b}
 
 \textbf{Thiết kế thực nghiệm.} Khác với phần (a), thực nghiệm này giữ nguyên kích thước ma trận \(N=256\) và thay đổi mức chéo trội nhằm đánh giá ảnh hưởng của tính chất ma trận đến hiệu quả hội tụ.

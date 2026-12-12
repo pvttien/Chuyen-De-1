@@ -36,7 +36,7 @@ Theo Định lý 2.1, điều kiện cần và đủ để phương pháp lặp 
 
 \textbf{Định lý 4.2 (Ostrowski–Reich) - Điều kiện đủ:} Nếu $A$ đối xứng xác định dương, thì SOR hội tụ với mọi $x^{(0)}$ khi và chỉ khi $0 < \omega < 2$.
 Áp dụng Bổ đề 4.1 cho ma trận $A$ đối xứng xác định dương (với $U = L^T$ và $D$ xác định dương), ta có $M_{SOR} + M_{SOR}^T - A =  \frac{2-\omega}{\omega}D$ là ma trận xác định dương khi và chỉ khi $0<\omega<2$. Do đó $\vert\vert{T_\omega}\vert\vert_A<1$ hay $\rho(T_\omega)<1$, dẫn tới SOR hội tụ với mọi $x^{(0)}$ .
-Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, SOR trùng với Gauss-Seidel và Định lý Ostrowski–Reich khi đó chính là kết quả đảm bảo khả năng hội tụ của Gauss-Seidel cho ma trận đối xứng xác định dương ở Định lý 3.5.
+Từ hai định lý trên, ta thấy được khoảng $0 < \omega < 2$ vừa là điều kiện cần cho mọi ma trận có đường chéo khác 0, vừa là điều kiện đủ khi ma trận $A$ đối xứng xác định dương. Với trường hợp đặc biệt $\omega = 1$, SOR trùng với Gauss--Seidel và Định lý Ostrowski–Reich khi đó chính là kết quả đảm bảo khả năng hội tụ của Gauss--Seidel cho ma trận đối xứng xác định dương ở Định lý 3.5.
 Ngoài ra, cần lưu ý hai trường hợp hội tụ với điều kiện \textit{"đối xứng xác định dương"} và \textit{"chéo trội chặt theo hàng"}: Với ma trận $A$ chéo trội chặt theo hàng và không đối xứng xác định dương, SOR chỉ đảm bảo hội tụ với $0 < \omega \le 1$, việc chọn $\omega > 1$ có thể dẫn đến phân kỳ. Sự khác biệt của hai điều kiện này sẽ được thực nghiệm ở TN3(b) và TN4.
 
 \subsection{$\omega$ tối ưu và định lý Young}
@@ -59,17 +59,17 @@ $$\omega_{\text{opt}} = \frac{2}{1 + \sin(\pi h)}, \qquad \rho_{\text{opt}} = \o
 \label{tab:sor_complexity}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccc}
-\hline
+\toprule
 \textbf{Phương pháp} & \textbf{Xấp xỉ $\rho$ (khi $h$ nhỏ)} & \textbf{Khoảng cách $1 - \rho$} & \textbf{Số vòng lặp} & \textbf{Tổng chi phí} \\
-\hline
+\midrule
 Jacobi & $1 - \frac{\pi^2 h^2}{2}$ & $O(h^2)$ & $O(N)$ & $O(N^2)$ \\
-Gauss-Seidel& $1 - \pi^2 h^2$ & $O(h^2)$ & $O(N)$ (bằng $\frac{1}{2}$ Jacobi) & $O(N^2)$ \\
+Gauss--Seidel& $1 - \pi^2 h^2$ & $O(h^2)$ & $O(N)$ (bằng $\frac{1}{2}$ Jacobi) & $O(N^2)$ \\
 SOR ($\omega_{\text{opt}}$) & $1 - 2\pi h$ & $O(h)$ & $O(\sqrt{N})$ & $O(N^{3/2})$ \\
-\hline
+\bottomrule
 \end{tabular}}
 \end{table}
-Từ bảng so sánh ta thấy với phương pháp SOR, việc chọn được $\omega_{\text{opt}}$ đem lại hiệu quả rất lớn đặc biệt là với những bài toán lớn. Với Jacobi và Gauss-Seidel, khi lưới mịn dần ($h$ nhỏ), khoảng cách $1 - \rho$ thu hẹp theo bậc hai $O(h^2)$, trong đó số vòng lặp của Gauss-Seidel giảm bằng một nửa so với Jacobi, tuy nhiên vẫn ở mức $O(N)$. Ngược lại với SOR, khoảng cách $1 - \rho$ được thu hẹp theo bậc nhất $O(h)$, khi đó số vòng lặp chỉ còn $O(\sqrt{N})$ và tổng chi phí tính toán giảm còn $O(N^{3/2})$ thay vì $O(N^2)$ như hai phương pháp trên.
-Do đó khi làm việc với các bài toán lớn, nếu độ mịn lưới tăng lên gấp đôi (N tăng 4 lần), số vòng lặp của Jacobi và Gauss-Seidel cũng tăng xấp xỉ 4 lần trong khi SOR chỉ tăng khoảng 2 lần.
+Từ bảng so sánh ta thấy với phương pháp SOR, việc chọn được $\omega_{\text{opt}}$ đem lại hiệu quả rất lớn đặc biệt là với những bài toán lớn. Với Jacobi và Gauss--Seidel, khi lưới mịn dần ($h$ nhỏ), khoảng cách $1 - \rho$ thu hẹp theo bậc hai $O(h^2)$, trong đó số vòng lặp của Gauss--Seidel giảm bằng một nửa so với Jacobi, tuy nhiên vẫn ở mức $O(N)$. Ngược lại với SOR, khoảng cách $1 - \rho$ được thu hẹp theo bậc nhất $O(h)$, khi đó số vòng lặp chỉ còn $O(\sqrt{N})$ và tổng chi phí tính toán giảm còn $O(N^{3/2})$ thay vì $O(N^2)$ như hai phương pháp trên.
+Do đó khi làm việc với các bài toán lớn, nếu độ mịn lưới tăng lên gấp đôi (N tăng 4 lần), số vòng lặp của Jacobi và Gauss--Seidel cũng tăng xấp xỉ 4 lần trong khi SOR chỉ tăng khoảng 2 lần.
 
 Trong thực tế việc tìm được $\omega_{\text{opt}}$ theo định lý Young không hề dễ dàng khi phải giải các hệ phương trình lớn. Đối với bài toán mẫu Poisson 2D ta có công thức $\rho_J = \cos(\pi h)$ để tính ngay, tuy nhiên những hệ lớn hay những ma trận bất kỳ không có quy tắc khác sẽ rất tốn kém về chi phí lưu trữ và tính toán để tìm được $\omega_{\text{opt}}$, thậm chí còn tốn kém hơn cả khi giải thẳng để tìm nghiệm $x$ của hệ phương trình. Do đó ta thường sẽ sử dụng giá trị xấp xỉ qua ước lượng $\rho_J$ sử dụng phương pháp luỹ thừa, dự đoán giá trị hợp lý dựa trên kinh nghiệm đối với những bài toán rời rạc hóa trên lưới  (như Poisson hay bài toán miền đều) có cấu trúc lưới quen thuộc, hay điều chỉnh $\omega$  trong quá trình lặp.
 
@@ -114,17 +114,17 @@ Trong thực tế, ứng dụng quan trọng nhất của SSOR là làm tiền �
 \label{tab:four_stationary_methods}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llccccc l}
-\hline
+\toprule
 \textbf{Phương pháp} & \textbf{Ma trận} \textbf{$M$}& \textbf{Tham số} & \textbf{Vectơ nghiệm} & \textbf{Lượt quét mỗi vòng} & \textbf{Điều kiện hội tụ đủ} & \textbf{Song song hoá}& \textbf{$\rho$ trên Poisson 2D} \\
-\hline
+\midrule
 Jacobi & $D$ & không & $2$ & $1$ & Chéo trội chặt; với $A$ xác định dương: $2D - A$ xác định dương & Dễ & $\cos \pi h \approx 1 - \pi^2 h^2/2$ \\
-Gauss-Seidel& $D - L$ & không & $1$ & $1$ & Chéo trội chặt; $A$ xác định dương & Cần tô màu đồ thị& $\cos^2 \pi h \approx 1 - \pi^2 h^2$ \\
+Gauss--Seidel& $D - L$ & không & $1$ & $1$ & Chéo trội chặt; $A$ xác định dương & Cần tô màu đồ thị& $\cos^2 \pi h \approx 1 - \pi^2 h^2$ \\
 SOR & $D/\omega - L$ & $\omega \in (0, 2)$ & $1$ & $1$ & $A$ xác định dương và $0 < \omega < 2$ & Cần tô màu đồ thị& $\approx 1 - 2\pi h$ với $\omega_{\text{opt}}$ \\
 SSOR & $M_{\text{SSOR}}$ & $\omega \in (0, 2)$ & $1$ & $2$ & $A$ xác định dương và $0 < \omega < 2$ & Cần tô màu đồ thị & Không có công thức đơn giản; đo ở TN4 \\
-\hline
+\bottomrule
 \end{tabular}}
 \end{table}
-Trong bốn phương pháp, chỉ có Jacobi là cần dùng với hai vecto để lưu nghiệm, cho phép cập nhật độc lập từng thành phần, trong khi Gauss-Seidel, SOR và SSOR đều chỉ dùng vecto nghiệm và ghi đè trực tiếp trên đó nên sẽ tiết kiệm chi phí lưu trữ hơn dù phải phụ thuộc vào thứ tự quét từng hàng. 
+Trong bốn phương pháp, chỉ có Jacobi là cần dùng với hai vecto để lưu nghiệm, cho phép cập nhật độc lập từng thành phần, trong khi Gauss--Seidel, SOR và SSOR đều chỉ dùng vecto nghiệm và ghi đè trực tiếp trên đó nên sẽ tiết kiệm chi phí lưu trữ hơn dù phải phụ thuộc vào thứ tự quét từng hàng. 
 Về chi phí tính toán, mỗi lượt quét đều có độ phức tạp $O(nnz)$, nhưng SSOR là phương pháp duy nhất cần hai lượt quét cho mỗi vòng lặp dẫn tới chi phí thực tế không những phải xét đến số vòng lặp mà còn cần xét đến tổng số lượt quét khi đem ra so sánh với 3 phương pháp còn lại.
 Việc song song hoá để rút ngắn thời gian chạy ở Jacobi là dễ nhất do 3 phương pháp còn lại cần đến kỹ thuật tô màu đồ thị để thay đổi thứ tự đánh số ẩn.
 Nhìn chung không có phương pháp nào là toàn diện hay vượt trội hơn hẳn so với các phương pháp khác. SOR để tối ưu tốc độ sẽ phù hợp với các bài toán hội tụ chậm, trong khi SSOR mặc dù có chi phí tính toán đắt hơn khi chạy độc lập nhưng lại là tiền đề phù hợp cho các phương pháp hiện đại hơn như PCG.

@@ -1,0 +1,10 @@
+% !TeX root = ../main.tex
+\section*{Kết luận chung}
+
+Từ câu trả lời cho bốn câu hỏi nghiên cứu, tiểu luận rút ra ba kết luận chính.
+\begin{itemize}
+\item \textbf{Lưu trữ:} với ma trận thưa, chỉ cần lưu và tính trên các phần tử khác $0$. Định dạng CSR đưa bộ nhớ và chi phí mỗi phép nhân $Ax$ từ bậc $O(N^2)$ xuống $O(\operatorname{nnz}+N)$, nhỏ hơn lưu trữ đầy đủ tới $518$ lần ở P64. Phương pháp lặp chỉ dùng phép nhân này nên không sinh phần tử lấp đầy như khử Gauss.
+\item \textbf{Hội tụ:} Jacobi, Gauss--Seidel, SOR và SSOR cùng xuất phát từ một cách tách $A = M - N$ và hội tụ khi và chỉ khi $\rho(T) < 1$. Chéo trội chặt hay xác định dương là các điều kiện đủ dễ kiểm tra, nhưng Hệ 2 cho thấy xác định dương vẫn chưa đủ để Jacobi hội tụ.
+\item \textbf{Hiệu quả:} tốc độ hội tụ do $\rho(T)$ quyết định, nên phụ thuộc cả kích thước, cấu trúc và mức chéo trội của ma trận. Trên Poisson, số vòng của Jacobi và Gauss--Seidel tăng theo $N$, còn SOR với $\omega$ tối ưu chỉ tăng theo $\sqrt{N}$ và giảm số lượt quét $7{,}7$ lần so với Gauss--Seidel ở P16. Tuy nhiên với ma trận không đối xứng, chọn $\omega > 1$ có thể làm SOR phân kỳ, nên $\omega$ phải chọn theo từng bài toán.
+\end{itemize}
+Như vậy, các phương pháp lặp đơn tuy chậm hơn các phương pháp hiện đại, nhưng khi kết hợp với lưu trữ CSR thì đủ để giải các hệ thưa cỡ vừa trên máy tính cá nhân, và là bước nền để tiếp cận các phương pháp Krylov và đa lưới nêu ở phần Hướng phát triển.

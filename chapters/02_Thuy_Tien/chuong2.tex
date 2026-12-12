@@ -132,14 +132,14 @@ trong đó \(D\) là ma trận đường chéo, còn \(-L\) và \(-U\) lần lư
 \label{tab:matrix_splitting}
 \renewcommand{\arraystretch}{2.2}
 \begin{tabular}{lcc}
-\hline
+\toprule
 \textbf{Phương pháp} & \textbf{Ma trận tách \(M\)} & \textbf{Ma trận \(Q\)}\\
-\hline
+\midrule
 Jacobi & \(D\) & \(L+U\)\\
 Gauss--Seidel & \(D-L\) & \(U\)\\
 SOR & \(\dfrac{1}{\omega}D-L\) & \(\dfrac{1-\omega}{\omega}D+U\)\\
 SSOR & \(\dfrac{(D-\omega L)D^{-1}(D-\omega U)}{\omega(2-\omega)}\) & \(M-A\)\\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
