@@ -1,0 +1,44 @@
+% !TeX root = ../../main.tex
+% =====================================================================
+% MỞ ĐẦU — phụ trách: cả nhóm (Tiên biên tập).
+% =====================================================================
+\chapter*{Mở đầu}
+\phantomsection
+\addcontentsline{toc}{chapter}{Mở đầu}
+% Tiêu đề mục nhỏ đứng riêng một dòng, đoạn văn bên dưới thụt đầu dòng
+\newcommand{\muc}[1]{\par\medskip\noindent\textbf{#1}\par}
+
+\muc{Lý do chọn đề tài}
+Nhiều bài toán khoa học và công nghệ hiện nay, từ rời rạc hóa phương trình đạo hàm riêng, phân tích mạng điện, mô phỏng vỉa dầu cho đến xếp hạng trang web (PageRank) hay mạng nơ-ron đồ thị trong trí tuệ nhân tạo, đều dẫn tới hệ phương trình tuyến tính $Ax = b$ hoặc phép nhân $Ax$ với ma trận có từ hàng nghìn đến hàng triệu hàng. Ma trận $A$ trong các bài toán này thường có phần lớn phần tử bằng $0$, vì mỗi ẩn chỉ liên kết với một vài ẩn lân cận, cũng như mỗi trang web chỉ trỏ tới một vài trang khác. Khi số ẩn lớn, nếu vẫn lưu đầy đủ mọi phần tử thì việc lưu trữ và giải hệ trên máy tính cá nhân sẽ là một vấn đề. Chẳng hạn, với bài toán Poisson 2D trên lưới $1000\times1000$ ($N = 10^6$ ẩn), lưu trữ đầy đủ cần khoảng $8$ TB, trong khi một máy tính cá nhân thường chỉ có $8$--$16$ GB bộ nhớ RAM. Nếu chỉ lưu các phần tử khác $0$ theo định dạng CSR thì cùng ma trận này chỉ cần khoảng $64$ MB RAM. Tuy nhiên lưu thưa thôi chưa đủ, vì khi giải bằng khử Gauss, các phần tử bằng $0$ lần lượt bị lấp đầy, ví dụ với ma trận Poisson cấp $4.096$ thì số phần tử khác $0$ tăng gấp $25{,}9$ lần. Phương pháp lặp chỉ cần phép nhân $Ax$ nên giữ nguyên được cấu trúc thưa của ma trận.
+
+Jacobi, Gauss--Seidel, SOR và SSOR là nhóm phương pháp lặp đơn (lặp dừng) cơ bản nhất. Trên các bài toán rất lớn hiện nay, chúng ít khi được dùng một mình như bộ giải cuối cùng, nhưng thường đóng vai trò bộ làm trơn (\emph{smoother}) trong phương pháp đa lưới (\emph{multigrid}) hoặc tiền điều kiện (\emph{preconditioner}) cho các phương pháp Krylov. Hiểu khi nào và vì sao chúng hội tụ là nền tảng để đọc các phương pháp giải hệ tuyến tính hiện đại hơn.
+
+\muc{Mục tiêu}
+Trong tiểu luận này, nhóm sẽ trình bày cách lưu trữ ma trận thưa và cách thực hiện phép nhân ma trận--vectơ trên các định dạng đó. Sau đó, nhóm xây dựng bốn phương pháp lặp đơn từ cùng một cách tách ma trận, rồi phân tích điều kiện để từng phương pháp hội tụ. Cuối cùng, các kết quả lý thuyết được kiểm chứng lại bằng thực nghiệm do nhóm tự cài đặt.
+
+\muc{Câu hỏi nghiên cứu}
+\begin{description}
+\item[RQ1:] Lưu trữ thưa giảm bộ nhớ và chi phí phép nhân ma trận--vectơ (SpMV) như thế nào?
+\item[RQ2:] Bốn phương pháp hoạt động ra sao và hội tụ trong điều kiện nào?
+\item[RQ3:] Kích thước, cấu trúc và mức độ chéo trội ảnh hưởng thế nào đến hiệu quả?
+\item[RQ4:] Tham số nới lỏng $\omega$ ảnh hưởng thế nào đến SOR và SSOR?
+\end{description}
+
+\muc{Đối tượng và phạm vi}
+Đối tượng là hệ tuyến tính thưa vuông, khả nghịch, có phần tử đường chéo khác $0$.
+
+Phạm vi dừng ở bốn phương pháp lặp đơn, còn các phương pháp Krylov (CG, GMRES) và đa lưới chỉ nêu ở hướng phát triển. Bài toán Poisson 2D được dùng làm ví dụ mẫu để đối chiếu lý thuyết, không phải trường hợp duy nhất.
+
+\muc{Phương pháp thực hiện}
+Nhóm tổng hợp lý thuyết từ các tài liệu chuẩn [1]--[5], chọn chứng minh một số định lý hội tụ chính, và tự cài đặt bốn phương pháp trên định dạng CSR bằng Python (NumPy, SciPy, Numba). Phần thực nghiệm gồm bốn thực nghiệm trên $18$ ma trận, trong đó $17$ hệ được đem giải (họ Poisson, ma trận ngẫu nhiên có kiểm soát mức chéo trội, hai hệ nhỏ để kiểm chứng và làm phản ví dụ, và $3$ ma trận từ SuiteSparse), còn ma trận Poisson cấp $4.096$ chỉ dùng để đo bộ nhớ và thời gian nhân $Ax$ ở thực nghiệm đầu tiên. Nhóm dùng nhiều loại ma trận vì tốc độ hội tụ của phép lặp không chỉ phụ thuộc vào kích thước $N$, mà còn chịu chi phối bởi cấu trúc thưa, mức độ chéo trội, bán kính phổ và tính xác định dương của ma trận.
+
+\muc{Bố cục}
+Ngoài phần Mở đầu, tiểu luận gồm năm chương:
+\begin{itemize}
+\item \textbf{Chương 1} trình bày ma trận thưa và cách lưu trữ.
+\item \textbf{Chương 2} giải thích động cơ dùng phương pháp lặp và khung tách ma trận chung.
+\item \textbf{Chương 3} phân tích Jacobi và Gauss--Seidel.
+\item \textbf{Chương 4} mở rộng sang SOR và SSOR.
+\item \textbf{Chương 5} trình bày bốn thực nghiệm và thảo luận.
+\end{itemize}
+Cuối bài là Kết luận và Phụ lục ghi cách chạy lại mã nguồn.

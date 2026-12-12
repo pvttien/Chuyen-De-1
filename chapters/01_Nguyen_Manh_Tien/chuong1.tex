@@ -1,72 +1,24 @@
 % !TeX root = ../../main.tex
-\chapter*{Danh mục ký hiệu và chữ viết tắt}
-% =====================================================================
-% Ghi chú cho nhóm: phần ký hiệu của Tiên, Ly (rho, omega, T_J, ...) bổ sung
-% vào bảng này khi ghép bài. Chỉ số trong các mảng đánh từ 0 (quy ước Python).
-
-\noindent\textbf{Chữ viết tắt}\par\smallskip
-\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X@{}}
-\toprule
-COO & \emph{Coordinate}, lưu mỗi phần tử khác $0$ bằng bộ ba (hàng, cột, giá trị)\\
-CSR & \emph{Compressed Sparse Row}, nén theo hàng\\
-CSC & \emph{Compressed Sparse Column}, nén theo cột\\
-DIA & \emph{Diagonal}, lưu theo đường chéo\\
-ELL & \emph{ELLPACK}, mọi hàng được đệm cho dài bằng nhau\\
-LIL, DOK & \emph{List of Lists}, \emph{Dictionary of Keys}, hai định dạng dùng khi xây dựng ma trận\\
-SpMV & \emph{Sparse Matrix--Vector multiplication}, phép nhân ma trận thưa với vectơ $y = Ax$\\
-P08, \dots, P64 & ma trận Poisson 2D trên lưới $8\times8$, \dots, $64\times64$\\
-TN1 & Thực nghiệm 1 (Mục 5.3)\\
-\bottomrule
-\end{tabularx}
-
-\bigskip
-\noindent\textbf{Ký hiệu}\par\smallskip
-\noindent Cột ``Ví dụ'' tính cho ma trận $A$ cấp $5$ ở Mục~\ref{sec:dinhnghia}. Chỉ số hàng, cột và vị trí trong mảng đều đếm từ $0$.
-
-\medskip
-\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} X >{\raggedright\arraybackslash}p{3.6cm}@{}}
-\toprule
-Ký hiệu & Ý nghĩa & Ví dụ\\
-\midrule
-$N$ & số hàng (cũng là số cột) của ma trận & $N = 5$\\
-$\operatorname{nnz}$ & số phần tử khác $0$ & $\operatorname{nnz} = 11$\\
-$\delta(A)$ & mật độ, tỉ lệ phần tử khác $0$, bằng $\operatorname{nnz}/N^2$ & $11/25 = 44\%$\\
-$\bar{k}$ & trung bình mỗi hàng có bao nhiêu phần tử khác $0$, bằng $\operatorname{nnz}/N$ & $11/5 = 2{,}2$\\
-$k$ & số phần tử khác $0$ của hàng dài nhất & $k = 3$\\
-$d$ & số đường chéo có chứa phần tử khác $0$ & $d = 6$\\
-$n$ & số điểm trên mỗi cạnh của lưới Poisson, $N = n^2$ & lưới $8\times8$ thì $n = 8$\\
-\bottomrule
-\end{tabularx}
-
-\medskip
-\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} X@{}}
-\toprule
-Mảng & Ý nghĩa (giá trị cụ thể cho ma trận $A$ xem ở Mục~\ref{sec:vidu})\\
-\midrule
-\texttt{row}, \texttt{col}, \texttt{val} & (COO) hàng, cột và giá trị của từng phần tử khác $0$\\
-\texttt{col\_ind} & (CSR) cột của từng giá trị trong \texttt{val}\\
-\texttt{row\_ptr} & (CSR) hàng $i$ bắt đầu ở vị trí nào trong \texttt{val}, gồm $N+1$ số và số cuối bằng $\operatorname{nnz}$\\
-\texttt{row\_ind}, \texttt{col\_ptr} & (CSC) giống \texttt{col\_ind}, \texttt{row\_ptr} nhưng đổi vai trò hàng và cột\\
-\texttt{offsets}, \texttt{data} & (DIA) độ lệch $j - i$ của các đường chéo được lưu, và nội dung của từng đường chéo\\
-\bottomrule
-\end{tabularx}
-
 % =====================================================================
 \chapter{Ma trận thưa và biểu diễn trong máy tính}
 % =====================================================================
 
 % [Tiến viết — đoạn mở chương]
-Chương này giải quyết câu hỏi nghiên cứu RQ1 về mặt lý thuyết, đó là làm thế nào để lưu trữ và tính toán hiệu quả với các hệ phương trình tuyến tính cỡ lớn mà ma trận hệ số có phần lớn phần tử bằng $0$. Trọng tâm của chương là chỉ ra cách giảm chi phí bộ nhớ và chi phí phép nhân ma trận--vectơ ($Ax$) từ bậc $O(N^2)$ của biểu diễn đầy đủ xuống bậc $O(\mathrm{nnz} + N)$. Bên cạnh đó, chương cũng tính cụ thể chi phí lưu trữ và tính toán của từng định dạng (COO, CSR, CSC, DIA, ELL), làm nền tảng cho các phương pháp lặp ở các chương sau.
+Chương này trả lời câu hỏi nghiên cứu RQ1 về mặt lý thuyết, đó là lưu trữ thưa giảm bộ nhớ và chi phí phép nhân ma trận--vectơ (SpMV) như thế nào. Trọng tâm của chương là chỉ ra cách giảm chi phí bộ nhớ và chi phí phép nhân $Ax$ từ bậc $O(N^2)$ của biểu diễn đầy đủ xuống bậc $O(\mathrm{nnz} + N)$. Bên cạnh đó, chương cũng tính cụ thể chi phí lưu trữ và tính toán của từng định dạng (COO, CSR, CSC, DIA, ELL), làm nền tảng cho các phương pháp lặp ở các chương sau.
 
 % ---------------------------------------------------------------------
 \section{Định nghĩa}
 \label{sec:dinhnghia}
 % [Tiến viết — 1.1]
-Một ma trận được gọi là ma trận thưa (\emph{sparse matrix}) khi nó có đủ nhiều phần tử bằng $0$ để việc bỏ qua chúng, tức là không lưu và không tính trên các số $0$, giúp tiết kiệm được bộ nhớ hoặc thời gian [1, Ch.~3]. Lợi ích này còn phụ thuộc vào thuật toán, cấu trúc dữ liệu cũng như phần cứng, vì vậy khái niệm ``thưa'' không có một ngưỡng phần trăm cố định nào.
+\subsection{Khái niệm ma trận thưa}
+
+Theo Saad [1], một ma trận được gọi là ma trận thưa (\emph{sparse matrix}) khi nó có đủ nhiều phần tử bằng $0$ để việc bỏ qua chúng, tức là không lưu và không tính trên các số $0$, giúp tiết kiệm được bộ nhớ hoặc thời gian. Lợi ích này còn phụ thuộc vào thuật toán, cấu trúc dữ liệu cũng như phần cứng, vì vậy khái niệm ``thưa'' không có một ngưỡng phần trăm cố định nào.
 % TODO (Tiến): câu về giáo trình X chưa có nguồn nên tạm ẩn. Khi có tên tài liệu
 % và ngưỡng cụ thể thì bỏ dấu % ở dòng dưới, điền X, x và ví dụ A, rồi thêm X
 % vào danh mục tài liệu tham khảo.
 % Chẳng hạn, giáo trình X coi ma trận có dưới x\% phần tử khác $0$ là thưa; tuy nhiên ví dụ A vẫn được xem là thưa dù không thỏa ngưỡng này.
+
+\subsection{Mật độ và số phần tử khác $0$ mỗi hàng}
 
 Để đo mức độ thưa của ma trận $A \in \mathbb{R}^{m \times n}$ có $\operatorname{nnz}(A)$ phần tử khác $0$, tiểu luận sử dụng hai đại lượng
 \[
@@ -88,9 +40,12 @@ A=\begin{pmatrix}
 \qquad
 \bar{k} = \frac{11}{5} = 2{,}2.
 \]
-Mật độ $\delta$ cho chúng ta biết có bao nhiêu phần trăm số ô của ma trận là khác $0$. Với ví dụ trên, $\delta = 44\%$, có nghĩa là nếu lưu đầy đủ thì hơn một nửa bộ nhớ sẽ dùng để lưu số $0$. Trong khi đó, $\bar{k}$ cho biết trung bình mỗi hàng có bao nhiêu phần tử cần xử lý, nên gắn trực tiếp với chi phí tính toán. Khi nhân $Ax$ hay khi thực hiện một vòng lặp Jacobi, mỗi hàng phải làm việc với khoảng $\bar{k}$ phần tử chứ không phải cả $N$ phần tử.
 
-Với các bài toán thực tế, mỗi ẩn liên hệ với một vài ẩn ở gần nó, nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Bảng~\ref{tab:matdo} cho thấy rõ điều này với ma trận của bài toán Poisson, đây là bài toán mẫu của tiểu luận (giới thiệu ở Mục 1.2), trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
+Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận là khác $0$. Với ví dụ trên, $\delta = 44\%$, tức là $14$ trong $25$ ô bằng $0$, nên nếu lưu đầy đủ thì $56\%$ bộ nhớ ($112$ trong $200$ byte) sẽ dùng để lưu số $0$.
+
+Đại lượng $\bar{k}$ cho biết trung bình mỗi hàng có bao nhiêu phần tử khác $0$, cũng là số phép nhân mà mỗi hàng phải làm khi tính $Ax$. Với ví dụ trên, $\bar{k} = 2{,}2$, nên phép nhân $Ax$ chỉ tốn $11$ phép nhân thay vì $25$ phép nhân như khi lưu đầy đủ. Một vòng lặp Jacobi cũng vậy, mỗi hàng chỉ làm việc với khoảng $\bar{k}$ phần tử chứ không phải cả $N$ phần tử.
+
+Với các bài toán thực tế, mỗi ẩn thường chỉ liên hệ với một vài ẩn ở gần nó, nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới, với ma trận của bài toán Poisson, đây là bài toán mẫu của tiểu luận (giới thiệu ở Mục~\ref{sec:nguongoc}), trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
 
 \begin{table}[htbp]
 \centering\small
@@ -110,7 +65,10 @@ P64 & $64\times64$ & $4.096$ & $20.224$ & $0{,}12\%$ & $4{,}94$\\
 
 % ---------------------------------------------------------------------
 \section{Nguồn gốc và các dạng cấu trúc}
+\label{sec:nguongoc}
 % [Tiến viết — 1.2]
+\subsection{Các bài toán dẫn đến ma trận thưa}
+
 Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số chỉ có mối liên hệ trực tiếp với một vài ẩn số khác, nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1, Ch.~2--3]. Bộ sưu tập ma trận Harwell--Boeing và SuiteSparse tập hợp hàng nghìn ma trận như vậy từ nhiều lĩnh vực khác nhau [7, 10]. Tiểu luận sử dụng các ma trận đại diện sau.
 \begin{itemize}
 \item \textbf{Rời rạc hóa phương trình đạo hàm riêng.} Khi giải phương trình Poisson 2D ($-\Delta u = f$) bằng phương pháp sai phân hữu hạn 5 điểm trên lưới đều $n \times n$ điểm trong, ta thu được hệ có $N = n^2$ ẩn. Phương trình tại điểm $(i, j)$ chỉ liên kết ẩn tại chính điểm đó với tối đa $4$ điểm lân cận (trên, dưới, trái, phải), do đó mỗi hàng của ma trận $A$ có nhiều nhất $5$ phần tử khác $0$ [1, Ch.~2] (chi tiết xem Mục 3.5).
@@ -119,7 +77,9 @@ Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và k
 \item \textbf{Mô phỏng vỉa dầu.} Các ô của lưới mô phỏng dòng chảy dưới lòng đất trao đổi với các ô kề nhau, và lưới không đều làm phân bố phần tử khác $0$ kém quy củ. Ví dụ, ma trận orsirr\_1 có $N = 1.030$ và $6.858$ phần tử khác $0$ [10].
 \end{itemize}
 
-Tùy theo đặc thù bài toán và cách đánh số ẩn, phân bố các phần tử khác $0$ (quan sát qua biểu đồ spy ở Hình~\ref{fig:spy}) thường rơi vào bốn dạng cấu trúc chính [1, Ch.~3], [3].
+\subsection{Các dạng cấu trúc}
+
+Tùy theo đặc thù bài toán và cách đánh số ẩn, phân bố các phần tử khác $0$ (quan sát qua biểu đồ spy ở Hình~\ref{fig:spy}) thường rơi vào bốn dạng cấu trúc chính [1, Chương 3], [3].
 \begin{enumerate}
 \item \textbf{Ba đường chéo} (\emph{tridiagonal}), như ma trận Poisson 1D $H = \operatorname{tridiag}(-1, 2, -1)$.
 \item \textbf{Băng} (\emph{banded}), mọi phần tử khác $0$ nằm gần đường chéo chính, như bcsstk03.
@@ -141,6 +101,8 @@ Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu, ví d
 % ---------------------------------------------------------------------
 \section{Ma trận và đồ thị kề}
 % [Tiến viết — 1.3]
+\subsection{Đồ thị kề của ma trận}
+
 Để phân tích cấu trúc và dự đoán hành vi của ma trận trong quá trình giải hệ, ta gắn với ma trận $A \in \mathbb{R}^{N \times N}$ một \emph{đồ thị kề} $G(A) = (V, E)$, trong đó tập đỉnh $V = \{1, 2, \dots, N\}$ tương ứng với các ẩn số, và có cạnh nối $i$ với $j$ ($i \neq j$) khi và chỉ khi $a_{ij} \neq 0$ [1, Mục 3.2]. Nếu $A$ có cấu trúc đối xứng ($a_{ij} \neq 0 \Leftrightarrow a_{ji} \neq 0$) thì $G(A)$ là đồ thị vô hướng. Hình~\ref{fig:dothi} minh họa với ma trận Poisson trên lưới $2\times2$, có thể thấy đồ thị kề trùng với chính hình dạng của lưới. (Trong mục này các đỉnh, hàng và cột được đánh số từ $1$ cho dễ theo dõi, còn từ Mục 1.4 trở đi, chỉ số trong các mảng lưu trữ đánh từ $0$ theo quy ước của Python.)
 
 \begin{figure}[ht]
@@ -161,6 +123,8 @@ $A=\begin{pmatrix} 4&-1&-1&0\\ -1&4&0&-1\\ -1&0&4&-1\\ 0&-1&-1&4 \end{pmatrix}$
 \caption{Ma trận Poisson trên lưới $2\times2$ (trái), vị trí các phần tử khác $0$ (giữa) và đồ thị kề $G(A)$ (phải). Hàng 1 có phần tử khác $0$ ở cột 2 và 3 nên đỉnh 1 nối với đỉnh 2 và 3.}
 \label{fig:dothi}
 \end{figure}
+
+\subsection{Hiện tượng lấp đầy}
 
 Đồ thị kề giúp hình dung \emph{hiện tượng lấp đầy} (\emph{fill-in}) xảy ra khi giải hệ bằng các phương pháp trực tiếp như khử Gauss hay phân rã $LU$. Khi khử ẩn $k$, các phần tử còn lại được cập nhật theo quy tắc
 \[
@@ -192,6 +156,8 @@ Với ma trận ở Hình~\ref{fig:dothi}, đỉnh 1 có hai láng giềng là 2
 \caption{Khử ẩn 1 của ma trận ở Hình~\ref{fig:dothi}. Hai láng giềng của đỉnh 1 (tô đỏ nhạt) bị nối với nhau bằng cạnh mới (nét đứt đỏ); trên ma trận, hai ô $(2,3)$ và $(3,2)$ trở thành phần tử lấp đầy (ô đỏ, giá trị $-0{,}25$).}
 \label{fig:khu1}
 \end{figure}
+
+\subsection{Ảnh hưởng của thứ tự đánh số}
 
 Số phần tử lấp đầy nhiều hay ít còn phụ thuộc vào thứ tự đánh số các ẩn [1, Mục 3.3]. Ví dụ rõ nhất là ma trận ``mũi tên'' cấp $4$, ma trận này có đồ thị kề hình sao, một đỉnh trung tâm nối với cả ba đỉnh còn lại (Hình~\ref{fig:muiten}).
 \begin{itemize}
@@ -232,6 +198,8 @@ Số phần tử lấp đầy nhiều hay ít còn phụ thuộc vào thứ tự
 % ---------------------------------------------------------------------
 \section{Các định dạng lưu trữ}
 % [Tiến viết — 1.4, câu dẫn]
+\subsection{Các định dạng và chi phí bộ nhớ}
+
 Thay vì lưu toàn bộ $N^2$ phần tử như biểu diễn đầy đủ (\emph{dense}, lưu cả các số $0$), các định dạng lưu trữ thưa nén ma trận lại thành một vài mảng một chiều, trong đó chỉ ghi giá trị và vị trí của các phần tử khác $0$. Khi tính bộ nhớ, tiểu luận quy ước mỗi số thực (\texttt{float64}) chiếm $8$ byte, mỗi chỉ số nguyên (\texttt{int32}) chiếm $4$ byte, và $N$ là số hàng của ma trận vuông. Ý nghĩa của từng mảng (\texttt{val}, \texttt{col\_ind}, \texttt{row\_ptr},\dots) được liệt kê ở Danh mục ký hiệu đầu tiểu luận, còn Bảng~\ref{tab:dinhdang} tổng hợp các định dạng thường dùng.
 
 \begin{table}[htbp]
@@ -255,6 +223,8 @@ LIL, DOK & danh sách theo hàng / từ điển $(i,j)\mapsto$ giá trị & thay
 \end{table}
 
 % [Tiến viết — 1.4, SciPy]
+\subsection{Chuyển đổi giữa các định dạng}
+
 Trong thực hành, thư viện SciPy (\texttt{scipy.sparse}) hỗ trợ sẵn hầu hết các định dạng trên, gồm COO, CSR, CSC, DIA, LIL và DOK, riêng ELL thì không có [8]. Quy trình thông thường khi lập trình là tạo ma trận bằng một định dạng dễ chèn dữ liệu như COO, LIL hoặc DOK, sau đó chuyển sang CSR (hoặc CSC) để tính toán.
 
 Phép chuyển từ COO sang CSR gồm ba bước (Giả mã~\ref{alg:coo2csr}). Đầu tiên, đếm xem mỗi hàng có bao nhiêu phần tử. Sau đó cộng dồn các số đếm này để biết hàng $i$ bắt đầu ở vị trí nào. Cuối cùng, rải từng phần tử vào đúng chỗ của hàng mình. Ba vòng lặp có độ dài lần lượt là $\operatorname{nnz}$, $N$ và $\operatorname{nnz}$, nên tổng chi phí là $O(\operatorname{nnz} + N)$, tức là tỉ lệ thuận với kích thước dữ liệu, không cần đến một phép sắp xếp so sánh tốn $O(\operatorname{nnz}\log\operatorname{nnz})$ [8].
@@ -283,6 +253,8 @@ Phép chuyển từ COO sang CSR gồm ba bước (Giả mã~\ref{alg:coo2csr}).
 \section{Ví dụ minh họa}
 \label{sec:vidu}
 % [Tiến viết — 1.5]
+\subsection{Các mảng của từng định dạng}
+
 Xét lại ma trận $A$ cấp $5$ ở Mục~\ref{sec:dinhnghia} ($N = 5$, $\operatorname{nnz} = 11$). Ma trận này có hai đặc điểm giúp so sánh các định dạng ở Bảng~\ref{tab:dinhdang}, đó là các hàng dài ngắn khác nhau (hàng 1 và 3 chỉ có một phần tử khác $0$, các hàng còn lại có ba) và phần tử $a_{04} = 2$ nằm xa đường chéo chính. Biểu diễn của $A$ dưới các định dạng thưa như sau.
 
 \begin{itemize}
@@ -321,6 +293,8 @@ Có $6 \times 5 = 30$ ô được lưu nhưng chỉ $11$ ô chứa phần tử k
 
 Để đọc CSR, chúng ta dựa vào mảng \texttt{row\_ptr} dài $N + 1$, các phần tử khác $0$ của hàng $i$ nằm ở các vị trí từ \texttt{row\_ptr[i]} đến \texttt{row\_ptr[i+1]}$\,-\,1$ trong \texttt{val} và \texttt{col\_ind}. Mảng \texttt{row\_ptr} này cũng chính là kết quả của Giả mã~\ref{alg:coo2csr} khi đầu vào là ba mảng COO ở trên, bước đếm cho số phần tử của từng hàng là $3, 1, 3, 1, 3$, còn bước cộng dồn bắt đầu từ $0$ cho $0, 3, 4, 7, 8, 11$. Do CSR thay mảng \texttt{row} (độ dài $\operatorname{nnz}$) của COO bằng \texttt{row\_ptr} (độ dài $N + 1$), CSR tiết kiệm được đúng $\operatorname{nnz} - (N + 1)$ số nguyên, trong ví dụ này là $11 - 6 = 5$ chỉ số, tương đương $20$ byte. Như vậy CSR nhỏ hơn COO bất cứ khi nào $\operatorname{nnz} > N + 1$, và điều kiện này đúng với mọi ma trận trong tiểu luận.
 
+\subsection{So sánh bộ nhớ}
+
 Bảng~\ref{tab:vidu55} tính bộ nhớ của từng mảng theo quy ước $8$/$4$ byte (các định dạng có trong SciPy đã được đối chiếu với \texttt{.nbytes}, còn ELL tính theo công thức).
 
 \begin{table}[htbp]
@@ -346,6 +320,8 @@ Với ma trận không đều này, CSR và CSC là hai định dạng nhỏ nh�
 % ---------------------------------------------------------------------
 \section{Phép nhân ma trận--vectơ trên CSR}
 % [Tiến viết — 1.6]
+\subsection{Thuật toán}
+
 Phép nhân ma trận thưa với vectơ (SpMV, $y = Ax$) là phép toán cơ bản nhất của các phương pháp lặp trong tiểu luận, vì mỗi vòng lặp Jacobi, Gauss--Seidel hay SOR, cũng như mỗi lần tính phần dư $r = b - Ax$, đều là một biến thể của nó. Thuật toán~\ref{alg:spmv} thực hiện phép nhân này trên CSR. Các phương pháp ở Chương 3--4 cũng dùng chính khung vòng lặp này, chỉ khác ở chỗ tách riêng phần tử đường chéo $a_{ii}$ và cập nhật nghiệm đồng thời (Jacobi) hay cập nhật tại chỗ (Gauss--Seidel, SOR).
 
 \begin{algorithm}[htbp]
@@ -362,8 +338,10 @@ Phép nhân ma trận thưa với vectơ (SpMV, $y = Ax$) là phép toán cơ b�
 \end{algorithmic}
 \end{algorithm}
 
+\subsection{Số phép tính và thời gian chạy}
+
 \begin{quote}
-\textbf{Mệnh đề 1.1.} Thuật toán~\ref{alg:spmv} thực hiện đúng $\operatorname{nnz}$ phép nhân và $\operatorname{nnz}$ phép cộng, tức $2\operatorname{nnz}$ phép tính dấu phẩy động, và có độ phức tạp $O(\operatorname{nnz} + N)$, thay vì $O(N^2)$ của phép nhân trên ma trận đầy đủ.
+\textbf{Mệnh đề 1.1.} Thuật toán~\ref{alg:spmv} thực hiện đúng $\operatorname{nnz}$ phép nhân và $\operatorname{nnz}$ phép cộng (kể cả phép cộng đầu tiên vào $s = 0$), tức $2\operatorname{nnz}$ phép tính dấu phẩy động, và có độ phức tạp $O(\operatorname{nnz} + N)$, thay vì $O(N^2)$ của phép nhân trên ma trận đầy đủ.
 
 \smallskip
 \textit{Chứng minh.} Với hàng $i$, vòng lặp trong chạy $\texttt{row\_ptr}[i+1] - \texttt{row\_ptr}[i]$ lần. Cộng theo mọi hàng, tổng có dạng ``rút gọn liên tiếp''
@@ -380,16 +358,16 @@ y = (16,\ 10,\ 31,\ 28,\ 48)^T.
 \]
 Chẳng hạn với hàng $2$, ta có \texttt{row\_ptr[2]} $= 4$ và \texttt{row\_ptr[3]} $= 7$, nên vòng lặp trong duyệt $p = 4, 5, 6$. Tại ba vị trí này ta đọc được các giá trị $1, 6, 3$ nằm ở các cột $0, 2, 3$, từ đó $y_2 = 1\cdot1 + 6\cdot3 + 3\cdot4 = 31$. Tổng cộng thuật toán làm $11$ phép nhân và $11$ phép cộng ($22 = 2\operatorname{nnz}$ phép tính), trong khi phép nhân trên ma trận đầy đủ cần $2N^2 = 50$ phép tính.
 
-Tuy nhiên, thời gian chạy thực tế còn phụ thuộc vào lượng dữ liệu phải đọc. Ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tức là khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu, nên thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp, nhảy theo chỉ số cột, nên khó tận dụng được bộ nhớ đệm. Điều này giải thích vì sao trong TN1 (Mục 5.3), với ma trận rất nhỏ thì phép nhân trên ma trận đầy đủ lại nhanh hơn, và hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian.
+Tuy nhiên, thời gian chạy thực tế còn phụ thuộc vào lượng dữ liệu phải đọc. Ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tức là khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu, nên thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp, nhảy theo chỉ số cột, nên khó tận dụng được bộ nhớ đệm. Đó cũng là lý do trong TN1 (Mục 5.3), với ma trận rất nhỏ thì phép nhân trên ma trận đầy đủ lại nhanh hơn, và hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian.
 
 % ---------------------------------------------------------------------
 \section{Ước lượng cho bài toán lớn}
 % [Tiến viết — 1.7]
-Để thấy rõ mức tiết kiệm trong thực tế, chúng ta xét bài toán Poisson 2D trên lưới $1000 \times 1000$, tức là $N = 10^6$ ẩn và $\operatorname{nnz} = 5N - 4n = 4.996.000$. Bảng~\ref{tab:lon} áp dụng lần lượt các công thức ở Bảng~\ref{tab:dinhdang} cho ma trận này. Với DIA và ELL, kết quả phụ thuộc vào cấu trúc nên được tính cho hai trường hợp. Trường hợp thứ nhất là ma trận Poisson như trên, đều đặn với $d = 5$ đường chéo và hàng dài nhất có $k = 5$ phần tử. Trường hợp thứ hai là một ma trận giả định có cùng $N$ và cùng $\operatorname{nnz}$ nhưng các phần tử nằm rải rác, gần như đường chéo nào cũng có phần tử nên $d \approx 2N$, và hàng dài nhất có $k = 1.000$ phần tử.
+Xét bài toán Poisson 2D trên lưới $1000 \times 1000$, tức là $N = 10^6$ ẩn và $\operatorname{nnz} = 5N - 4n = 4.996.000$. Bảng~\ref{tab:lon} áp dụng lần lượt các công thức ở Bảng~\ref{tab:dinhdang} cho ma trận này. Với DIA và ELL, kết quả phụ thuộc vào cấu trúc nên được tính cho hai trường hợp. Trường hợp thứ nhất là ma trận Poisson như trên, đều đặn với $d = 5$ đường chéo và hàng dài nhất có $k = 5$ phần tử. Trường hợp thứ hai là một ma trận giả định có cùng $N$ và cùng $\operatorname{nnz}$ nhưng các phần tử nằm rải rác, gần như đường chéo nào cũng có phần tử nên $d \approx 2N$, và hàng dài nhất có $k = 1.000$ phần tử.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Bộ nhớ và số phép tính của một phép nhân $Ax$ cho ma trận cấp $N = 10^6$ với $\operatorname{nnz} = 4.996.000$ (Poisson 2D trên lưới $1000\times1000$).}
+\caption{Bộ nhớ và số phép tính của một phép nhân $Ax$ cho ma trận cấp $N = 10^6$ với $\operatorname{nnz} = 4.996.000$ (Poisson 2D trên lưới $1000\times1000$). Đơn vị thập phân, $1$ MB $= 10^6$ byte, $1$ TB $= 10^{12}$ byte.}
 \label{tab:lon}
 \begin{tabular}{@{}l l r r@{}}
 \toprule
@@ -409,6 +387,6 @@ ELL, không đều ($k = 1.000$) & $12Nk$ & 12 GB & $2\cdot10^{9}$\\
 \end{tabular}
 \end{table}
 
-Có thể thấy chỉ riêng lưu trữ đầy đủ đã cần khoảng $8$ TB, vượt xa khả năng của các máy tính thông thường, trong khi với ma trận Poisson thì mọi định dạng thưa đều cần vài chục MB, tức là nhỏ hơn khoảng $100.000$ lần trở lên. Số phép tính cũng giảm theo cùng tỉ lệ, từ $2\cdot10^{12}$ xuống khoảng $10^{7}$ cho mỗi lần nhân $Ax$.
+Chỉ riêng lưu trữ đầy đủ đã cần khoảng $8$ TB, vượt xa khả năng của các máy tính thông thường, trong khi với ma trận Poisson thì mọi định dạng thưa đều cần vài chục MB, tức là nhỏ hơn khoảng $100.000$ lần trở lên. Số phép tính cũng giảm theo cùng tỉ lệ, từ $2\cdot10^{12}$ xuống khoảng $10^{7}$ cho mỗi lần nhân $Ax$.
 
 Nhận xét, ở ma trận Poisson thì DIA và ELL là hai định dạng gọn nhất. Tuy nhiên tiểu luận vẫn chọn CSR làm định dạng chính, đó là vì hai lý do. Lý do đầu tiên, Jacobi, Gauss--Seidel và SOR đều tính nghiệm theo từng hàng, mà CSR lại xếp các phần tử của cùng một hàng nằm liền nhau trong bộ nhớ, nên thuật toán đọc lần lượt từ đầu đến cuối. Lý do thứ hai, CSR luôn giữ ở mức khoảng $64$ MB dù ma trận đều hay không đều. DIA và ELL thì khác, khi các phần tử nằm rải rác (dòng ``không đều'' của Bảng~\ref{tab:lon}), ELL phình lên $12$ GB, DIA thậm chí lớn hơn cả lưu trữ đầy đủ. Ma trận $5\times5$ ở Mục 1.5 cũng cho kết quả tương tự ở quy mô nhỏ. Vì vậy các bộ giải trong thực nghiệm ở Chương 5 đều làm việc trên CSR, kể cả với những ma trận không đều như 494\_bus hay orsirr\_1.

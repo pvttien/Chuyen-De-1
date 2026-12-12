@@ -2,20 +2,61 @@
 \documentclass[12pt,a4paper]{report}
 \usepackage{config/preamble}
 \begin{document}
+%======================== TRANG BÌA ========================
 \begin{titlepage}
+% Khung viền đôi và hoa văn góc (theo mẫu bìa nhóm đã dùng)
+\begin{tikzpicture}[remember picture, overlay]
+    \coordinate (A) at ([xshift=1.5cm, yshift=-1.5cm]current page.north west);
+    \coordinate (B) at ([xshift=-1.5cm, yshift=1.5cm]current page.south east);
+    \draw[line width=1.6pt] (A) rectangle (B);
+    \draw[line width=0.6pt] ([xshift=3.5pt, yshift=-3.5pt]A) rectangle ([xshift=-3.5pt, yshift=3.5pt]B);
+    \node[anchor=north west] at ([xshift=6pt, yshift=-6pt]A) {\pgfornament[width=2.6cm]{61}};
+    \node[anchor=north east] at ([xshift=-6pt, yshift=-6pt]A -| B) {\pgfornament[width=2.6cm, symmetry=v]{61}};
+    \node[anchor=south west] at ([xshift=6pt, yshift=6pt]A |- B) {\pgfornament[width=2.6cm, symmetry=h]{61}};
+    \node[anchor=south east] at ([xshift=-6pt, yshift=6pt]B) {\pgfornament[width=2.6cm, symmetry=c]{61}};
+\end{tikzpicture}
 \centering
-\vspace*{4cm}
-{\Large\bfseries TIỂU LUẬN\par}
-\vspace{1cm}
-{\LARGE\bfseries Phương pháp lặp đơn giải hệ phương trình tuyến tính thưa\par}
-\vspace{2cm}
-{\large Nguyễn Mạnh Tiến\\[6pt] Tiên\\[6pt] Ly\par}
+\onehalfspacing
+\vspace*{1.0cm}
+
+{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
+\vspace{0.15cm}
+{\large\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\par}
+\vspace{0.15cm}
+{\large\bfseries KHOA TOÁN -- CƠ -- TIN HỌC\par}
+
+\vspace{0.8cm}
+\includegraphics[width=4.6cm]{hinh/logo_hus.png}
+\vspace{0.8cm}
+
+{\LARGE\bfseries TIỂU LUẬN\par}
+\vspace{0.3cm}
+{\large\bfseries CHUYÊN ĐỀ 1\par}
+
+\vspace{0.9cm}
+{\large ĐỀ TÀI\par}
+\vspace{0.3cm}
+{\Large\bfseries PHƯƠNG PHÁP LẶP ĐƠN GIẢI HỆ\\[0.2cm]
+PHƯƠNG TRÌNH TUYẾN TÍNH THƯA\par}
+
+\vspace{1.3cm}
+\begin{tabular}{@{}ll@{}}
+\textbf{Giảng viên hướng dẫn:} & Nguyễn Trung Hiếu \\[0.3cm]
+\textbf{Học viên thực hiện:} & Nguyễn Mạnh Tiến -- 25007932 \\
+ & Phạm Vũ Thủy Tiên -- 25007933 \\
+ & Nguyễn Hương Ly -- 25007943 \\
+\end{tabular}
+
 \vfill
+{\large\itshape Hà Nội, tháng 12 năm 2026\par}
+\vspace*{1.3cm}
 \end{titlepage}
 \pagenumbering{roman}
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
+\include{chapters/01_Nguyen_Manh_Tien/ky_hieu}
+\include{chapters/00_Introduction/intro}
 \include{chapters/01_Nguyen_Manh_Tien/chuong1}
 \include{chapters/02_Thuy_Tien/chuong2}
 \include{chapters/03_Thuy_Tien/chuong3}

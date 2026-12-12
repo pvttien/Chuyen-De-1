@@ -1,0 +1,52 @@
+% !TeX root = ../../main.tex
+\chapter*{Danh mục ký hiệu và chữ viết tắt}
+% =====================================================================
+% Ghi chú cho nhóm: phần ký hiệu của Tiên, Ly (rho, omega, T_J, ...) bổ sung
+% vào bảng này khi ghép bài. Chỉ số trong các mảng đánh từ 0 (quy ước Python).
+
+\noindent\textbf{Chữ viết tắt}\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X@{}}
+\toprule
+COO & \emph{Coordinate}, lưu mỗi phần tử khác $0$ bằng bộ ba (hàng, cột, giá trị)\\
+CSR & \emph{Compressed Sparse Row}, nén theo hàng\\
+CSC & \emph{Compressed Sparse Column}, nén theo cột\\
+DIA & \emph{Diagonal}, lưu theo đường chéo\\
+ELL & \emph{ELLPACK}, mọi hàng được đệm cho dài bằng nhau\\
+LIL, DOK & \emph{List of Lists}, \emph{Dictionary of Keys}, hai định dạng dùng khi xây dựng ma trận\\
+SpMV & \emph{Sparse Matrix--Vector multiplication}, phép nhân ma trận thưa với vectơ $y = Ax$\\
+P08, \dots, P64 & ma trận Poisson 2D trên lưới $8\times8$, \dots, $64\times64$\\
+TN1 & Thực nghiệm 1 (Mục 5.3)\\
+\bottomrule
+\end{tabularx}
+
+\bigskip
+\noindent\textbf{Ký hiệu}\par\smallskip
+\noindent Cột ``Ví dụ'' tính cho ma trận $A$ cấp $5$ ở Mục~\ref{sec:dinhnghia}. Chỉ số hàng, cột và vị trí trong mảng đều đếm từ $0$.
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} X >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Ký hiệu & Ý nghĩa & Ví dụ\\
+\midrule
+$N$ & số hàng (cũng là số cột) của ma trận & $N = 5$\\
+$\operatorname{nnz}$ & số phần tử khác $0$ & $\operatorname{nnz} = 11$\\
+$\delta(A)$ & mật độ, tỉ lệ phần tử khác $0$, bằng $\operatorname{nnz}/N^2$ & $11/25 = 44\%$\\
+$\bar{k}$ & trung bình mỗi hàng có bao nhiêu phần tử khác $0$, bằng $\operatorname{nnz}/N$ & $11/5 = 2{,}2$\\
+$k$ & số phần tử khác $0$ của hàng dài nhất & $k = 3$\\
+$d$ & số đường chéo có chứa phần tử khác $0$ & $d = 6$\\
+$n$ & số điểm trên mỗi cạnh của lưới Poisson, $N = n^2$ & lưới $8\times8$ thì $n = 8$\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} X@{}}
+\toprule
+Mảng & Ý nghĩa (giá trị cụ thể cho ma trận $A$ xem ở Mục~\ref{sec:vidu})\\
+\midrule
+\texttt{row}, \texttt{col}, \texttt{val} & (COO) hàng, cột và giá trị của từng phần tử khác $0$\\
+\texttt{col\_ind} & (CSR) cột của từng giá trị trong \texttt{val}\\
+\texttt{row\_ptr} & (CSR) hàng $i$ bắt đầu ở vị trí nào trong \texttt{val}, gồm $N+1$ số và số cuối bằng $\operatorname{nnz}$\\
+\texttt{row\_ind}, \texttt{col\_ptr} & (CSC) giống \texttt{col\_ind}, \texttt{row\_ptr} nhưng đổi vai trò hàng và cột\\
+\texttt{offsets}, \texttt{data} & (DIA) độ lệch $j - i$ của các đường chéo được lưu, và nội dung của từng đường chéo\\
+\bottomrule
+\end{tabularx}
