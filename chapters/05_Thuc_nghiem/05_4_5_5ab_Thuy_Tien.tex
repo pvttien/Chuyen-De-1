@@ -1,39 +1,40 @@
-% !TeX root = ../../main.tex% !TeX root = ../../main.tex
+% !TeX root = ../../main.tex
+
 \section{TN2 -- Kiểm chứng thuật toán và điều kiện hội tụ (RQ2)}
 \label{sec:tn2}
 
 \subsection{Mục tiêu và thiết lập}
 \label{sec:tn2-thietlap}
 
-Thực nghiệm nhằm kiểm tra tính đúng đắn của chương trình giải và đối chiếu kết quả tính toán với các điều kiện hội tụ tại Chương 3 và Chương 4. Hai hệ phương trình được lựa chọn để minh họa hai trường hợp: cả bốn phương pháp đều hội tụ và Jacobi phân kỳ mặc dù ma trận hệ số đối xứng xác định dương.
+Thực nghiệm này nhằm kiểm tra kết quả cài đặt bốn phương pháp lặp và đối chiếu kết quả thực nghiệm với các điều kiện hội tụ đã trình bày tại Chương 3 và Chương 4. Nhóm lựa chọn hai hệ phương trình có cùng kích thước nhưng khác nhau về tính chất của ma trận hệ số để khảo sát hai trường hợp: cả bốn phương pháp đều hội tụ và Jacobi phân kỳ mặc dù ma trận hệ số đối xứng xác định dương.
 
 \textbf{Hệ 1:}
 \[
 A=\begin{pmatrix}4&-1&0\\-1&4&-1\\0&-1&4\end{pmatrix},
 \qquad b=(3,2,3)^T.
 \]
-Ma trận hệ số có ba đường chéo, chéo trội chặt và đối xứng xác định dương.
+Ma trận hệ số có dạng ba đường chéo, chéo trội chặt và đối xứng xác định dương.
 
 \textbf{Hệ 2:}
 \[
 A=\begin{pmatrix}1&0{,}8&0{,}8\\0{,}8&1&0{,}8\\0{,}8&0{,}8&1\end{pmatrix},
 \qquad b=(2{,}6;\,2{,}6;\,2{,}6)^T.
 \]
-Ma trận hệ số đối xứng xác định dương nhưng không chéo trội và \(2D-A\) không xác định dương.
+Ma trận hệ số đối xứng xác định dương nhưng không chéo trội, đồng thời ma trận \(2D-A\) không xác định dương.
 
-Cả hai hệ có nghiệm đúng \(x^*=(1,1,1)^T\), nghiệm khởi tạo \(x^{(0)}=(0,0,0)^T\) và ngưỡng dừng \(\mathrm{tol}=10^{-6}\). SOR và SSOR sử dụng \(\omega=1{,}2\). Hệ 2 được khảo sát trong tối đa 50 vòng lặp, không áp dụng điều kiện dừng theo ngưỡng vượt.
+Cả hai hệ đều có nghiệm đúng \(x^*=(1,1,1)^T\). Các phương pháp sử dụng cùng nghiệm khởi tạo \(x^{(0)}=(0,0,0)^T\) và ngưỡng dừng \(\mathrm{tol}=10^{-6}\). Tham số thư giãn của SOR và SSOR được chọn bằng \(\omega=1{,}2\). Riêng đối với Hệ 2, số vòng lặp tối đa được giới hạn ở 50 và không áp dụng cơ chế dừng sớm khi phần dư vượt ngưỡng, nhằm quan sát diễn biến của quá trình lặp trong trường hợp phân kỳ.
 
 \subsection{Kết quả kiểm chứng}
 \label{sec:tn2-haivong}
 
-\textbf{a) Kiểm tra tính đúng đắn của chương trình giải.}
-Hai vòng lặp đầu của bốn phương pháp trên Hệ 1 được tính bằng số hữu tỉ chính xác thông qua mô-đun \texttt{fractions} của Python và đối chiếu với kết quả của chương trình giải.
+\textbf{a) Kiểm tra kết quả cài đặt thuật toán.}
+Để kiểm tra việc cài đặt các công thức lặp, nhóm sử dụng mô-đun \texttt{fractions} của Python để tính chính xác nghiệm xấp xỉ dưới dạng phân số tại hai vòng lặp đầu tiên của bốn phương pháp trên Hệ 1. Kết quả thu được được dùng làm giá trị tham chiếu để đối chiếu với kết quả của chương trình.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.2}
-\caption{Kết quả hai vòng lặp đầu trên Hệ 1}
+\caption{Kết quả hai vòng lặp đầu tiên trên Hệ 1}
 \label{tab:tn2-haivong}
 \begin{tabularx}{\linewidth}{@{}L c R R R@{}}
 \toprule
@@ -51,36 +52,38 @@ SSOR & 1 & 1,012392 & 0,974640 & 0,928800 \\
 \end{tabularx}
 \end{table}
 
-Kết quả đối chiếu trước khi làm tròn cho thấy sai lệch không vượt quá \(10^{-14}\), qua đó xác nhận tính đúng đắn của chương trình giải trên hệ kiểm chứng.
+Kết quả đối chiếu trước khi làm tròn cho thấy sai lệch không vượt quá \(10^{-14}\). Như vậy, kết quả tính toán của chương trình phù hợp với công thức lặp của cả bốn phương pháp trong hai vòng lặp được kiểm tra.
 
 \par\medskip
 \noindent\textbf{b) Kiểm chứng điều kiện hội tụ.}
 \label{sec:tn2-banhkinhpho}
 
-Bán kính phổ $\rho(T)$, chuẩn ma trận lặp $\|T\|_\infty$ và kết quả thực nghiệm được tổng hợp trong Bảng~\ref{tab:tn2-ketqua}, trong đó mỗi vòng lặp của SSOR tương ứng với hai lượt quét (xuôi và ngược), còn các phương pháp khác chỉ thực hiện một lượt quét.
+Nhóm tính bán kính phổ $\rho(T)$ và chuẩn vô cùng $\|T\|_\infty$ của ma trận lặp, sau đó đối chiếu với kết quả thực nghiệm trên hai hệ phương trình. Khi so sánh số vòng lặp, cần lưu ý rằng mỗi vòng lặp của SSOR gồm hai lượt quét (xuôi và ngược), trong khi các phương pháp còn lại chỉ thực hiện một lượt quét.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.2}
-\caption{Bán kính phổ và kết quả chạy trên hai hệ kiểm chứng}
+\caption{Bán kính phổ, chuẩn ma trận lặp và kết quả thực nghiệm}
 \label{tab:tn2-ketqua}
 \begin{tabularx}{\linewidth}{@{}l L r r r L@{}}
 \toprule
 \textbf{Hệ} & \textbf{Phương pháp} & $\rho(T)$ & $\|T\|_\infty$ & \textbf{Vòng lặp} & \textbf{Kết quả} \\
 \midrule
-Hệ 1 & Jacobi & 0,3536 & 0,5000 & 14 & Đạt tol \\
-Hệ 1 & GS & 0,1250 & 0,3125 & 8 & Đạt tol \\
-Hệ 1 & SOR & 0,2000 & 0,5000 & 10 & Đạt tol \\
-Hệ 1 & SSOR & 0,1380 & 0,1828 & 7 & Đạt tol \\
+Hệ 1 & Jacobi & 0,3536 & 0,5000 & 14 & Hội tụ \\
+Hệ 1 & GS & 0,1250 & 0,3125 & 8 & Hội tụ \\
+Hệ 1 & SOR & 0,2000 & 0,5000 & 10 & Hội tụ \\
+Hệ 1 & SSOR & 0,1380 & 0,1828 & 7 & Hội tụ \\
 \addlinespace
 Hệ 2 & Jacobi & 1,6000 & 1,6000 & 50 & Phân kỳ \\
-Hệ 2 & GS & 0,7155 & 1,6000 & 36 & Đạt tol \\
-Hệ 2 & SOR & 0,6882 & 2,1200 & 34 & Đạt tol \\
-Hệ 2 & SSOR & 0,8243 & 1,4000 & 50 & Chưa đạt tol \\
+Hệ 2 & GS & 0,7155 & 1,6000 & 36 & Hội tụ \\
+Hệ 2 & SOR & 0,6882 & 2,1200 & 34 & Hội tụ \\
+Hệ 2 & SSOR & 0,8243 & 1,4000 & 50 & Chưa đạt yêu cầu \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Để làm rõ sự khác biệt về khả năng và tốc độ hội tụ của bốn phương pháp trên Hệ 2, Hình~\ref{fig:tn2-c02} biểu diễn sự thay đổi của phần dư tương đối và sai số tương đối theo số vòng lặp.
 
 \begin{figure}[htbp]
 \centering
@@ -92,40 +95,39 @@ Hệ 2 & SSOR & 0,8243 & 1,4000 & 50 & Chưa đạt tol \\
 \subsection{Nhận xét}
 \label{sec:tn2-nhanxet}
 
-\textbf{Về sự hội tụ.} Trên Hệ 1, cả bốn phương pháp đều hội tụ, phù hợp với các điều kiện hội tụ đã trình bày trong phần lý thuyết. Trên Hệ 2, Jacobi phân kỳ do $\rho(T_J)=1{,}6>1$, trong khi ba phương pháp còn lại đều có bán kính phổ nhỏ hơn 1. Kết quả minh họa rằng tính đối xứng xác định dương bảo đảm sự hội tụ của Gauss--Seidel, SOR và SSOR (với $0<\omega<2$ đối với SOR và SSOR), nhưng không đủ để bảo đảm sự hội tụ của Jacobi.
+\textbf{Về sự hội tụ.} Trên Hệ 1, cả bốn phương pháp đều hội tụ, phù hợp với các điều kiện hội tụ đã trình bày trong phần lý thuyết. Trên Hệ 2, Jacobi phân kỳ với $\rho(T_J)=1{,}6>1$, trong khi ba phương pháp còn lại đều có bán kính phổ nhỏ hơn 1. Kết quả cho thấy tính đối xứng xác định dương của ma trận hệ số bảo đảm sự hội tụ của Gauss--Seidel, SOR và SSOR (với $0<\omega<2$ đối với SOR và SSOR), nhưng không đủ để bảo đảm sự hội tụ của Jacobi.
 
-\textbf{Về điều kiện hội tụ.} Gauss--Seidel, SOR và SSOR trên Hệ 2 đều hội tụ mặc dù $\|T\|_\infty>1$. Kết quả minh họa rằng $\|T\|<1$ chỉ là điều kiện đủ, còn $\rho(T)<1$ là điều kiện cần và đủ để phương pháp lặp hội tụ với mọi nghiệm khởi tạo.
+\textbf{Về điều kiện hội tụ.} Trên Hệ 2, Gauss--Seidel, SOR và SSOR đều thỏa mãn điều kiện hội tụ về mặt lý thuyết mặc dù $\|T\|_\infty>1$. Điều này minh họa rằng $\|T\|<1$ chỉ là điều kiện đủ, trong khi $\rho(T)<1$ là điều kiện cần và đủ để phương pháp lặp hội tụ với mọi nghiệm khởi tạo.
 
-\textbf{Về tốc độ hội tụ.} Trên Hệ 1, Gauss--Seidel cần ít lượt quét nhất (8 lượt). Bán kính phổ của Gauss--Seidel nhỏ hơn Jacobi, phù hợp với quan hệ lý thuyết $\rho(T_{GS})=\rho(T_J)^2=0{,}125$. Trên Hệ 2, SSOR có bán kính phổ nhỏ hơn 1 nhưng chưa đạt ngưỡng dừng sau 50 vòng lặp. Điều này cho thấy phương pháp hội tụ về mặt lý thuyết vẫn có thể chưa đạt độ chính xác yêu cầu trong giới hạn số vòng lặp cho trước.
+\textbf{Về tốc độ hội tụ.} Trên Hệ 1, Gauss--Seidel cần ít lượt quét nhất để đạt tiêu chuẩn dừng (8 lượt). Bán kính phổ của Gauss--Seidel nhỏ hơn Jacobi, phù hợp với quan hệ lý thuyết trên hệ đang xét là $\rho(T_{GS})=\rho(T_J)^2=0{,}125$. Trên Hệ 2, SSOR có bán kính phổ nhỏ hơn 1 nhưng chưa đạt tiêu chuẩn dừng sau 50 vòng lặp. Như vậy, một phương pháp hội tụ về mặt lý thuyết vẫn có thể cần nhiều vòng lặp hơn giới hạn cho phép để đạt độ chính xác yêu cầu.
 
-\textbf{Về độ chính xác.} Khi Gauss--Seidel đạt tiêu chuẩn dừng trên Hệ 2, sai số tương đối là $8{,}9\cdot10^{-6}$, lớn gấp khoảng 9,7 lần phần dư tương đối $9{,}2\cdot10^{-7}$. Kết quả phù hợp với phân tích tại Mục~2.4.1, cho thấy phần dư nhỏ không nhất thiết bảo đảm sai số nhỏ tương ứng.
+\textbf{Về độ chính xác.} Khi Gauss--Seidel đạt tiêu chuẩn dừng trên Hệ 2, sai số tương đối là $8{,}9\cdot10^{-6}$, lớn gấp khoảng 9,7 lần phần dư tương đối $9{,}2\cdot10^{-7}$. Kết quả này phù hợp với phân tích tại Mục~2.4.1, cho thấy phần dư nhỏ không nhất thiết bảo đảm sai số nhỏ tương ứng.
 
-Nhìn chung, kết quả TN2 phù hợp với các điều kiện hội tụ đã trình bày tại Chương 2--4, đồng thời cung cấp cơ sở để đánh giá hiệu quả của bốn phương pháp trên các hệ tuyến tính có kích thước lớn hơn trong các thực nghiệm tiếp theo.
-
+Kết quả TN2 phù hợp với các điều kiện hội tụ đã trình bày tại Chương 2--4, đồng thời làm rõ sự khác biệt giữa điều kiện hội tụ về mặt lý thuyết và việc đạt tiêu chuẩn dừng trong thực nghiệm. Đây là cơ sở để tiếp tục khảo sát hiệu quả của bốn phương pháp trên các hệ phương trình tuyến tính có kích thước lớn hơn.
 
 % !TeX root = ../../main.tex
 \section{TN3 -- Hiệu quả theo kích thước và tính chất ma trận (RQ3)}
 
-Thực nghiệm thứ 3 tiến hành đánh giá ảnh hưởng của kích thước và tính chất ma trận hệ số đến hiệu quả của các phương pháp lặp Jacobi, Gauss--Seidel, SOR và SSOR. Thực nghiệm được thiết kế theo ba hướng: (a) thay đổi kích thước lưới trên bài toán Poisson hai chiều; (b) thay đổi mức chéo trội của ma trận ngẫu nhiên trong khi giữ nguyên kích thước; và (c) khảo sát các ma trận thực tế thuộc bộ SuiteSparse. Theo thiết kế, 15 hệ phương trình tương ứng với 60 lượt chạy của bốn phương pháp. Phần (a) và phần (b) do Tiên thực hiện, phần (c) do Ly thực hiện.
+Với thực nghiệm thứ 4, nhóm tiến hành đánh giá ảnh hưởng của kích thước và tính chất ma trận hệ số đến hiệu quả của các phương pháp lặp Jacobi, Gauss--Seidel, SOR và SSOR. Thực nghiệm được thiết kế theo ba hướng: (a) thay đổi kích thước lưới trên bài toán Poisson hai chiều; (b) thay đổi mức chéo trội của ma trận ngẫu nhiên trong khi giữ nguyên kích thước; và (c) khảo sát các ma trận thực tế thuộc bộ SuiteSparse. Theo thiết kế, 15 hệ phương trình tương ứng với 60 lượt chạy của bốn phương pháp. Phần (a) và phần (b) do Tiên thực hiện, phần (c) do Ly thực hiện.
 
-Trên bài toán Poisson, SOR sử dụng tham số nới lỏng tối ưu lý thuyết \(\omega_{\mathrm{opt}}\) của từng lưới, còn SSOR sử dụng \(\omega=1{,}2\). Trên các ma trận ngẫu nhiên, cả SOR và SSOR đều sử dụng \(\omega=1{,}2\). Do đó, kết quả phản ánh hiệu quả của các cấu hình được lựa chọn, không phải hiệu quả tối ưu của từng phương pháp.
+Trên bài toán Poisson, nhóm sử dụng tham số nới lỏng tối ưu theo lý thuyết \(\omega_{\mathrm{opt}}\) của từng lưới đối với SOR và \(\omega=1{,}2\) đối với SSOR. Trên các ma trận ngẫu nhiên, cả SOR và SSOR đều sử dụng \(\omega=1{,}2\). Vì vậy, kết quả so sánh giữa các phương pháp cần được xem xét gắn với giá trị \(\omega\) được lựa chọn trong từng thực nghiệm.
 
 \subsection{Phần (a) -- Bài toán Poisson hai chiều theo kích thước lưới}
 \label{sec:tn3a}
 
-\textbf{Thiết kế thực nghiệm.} Xét ba ma trận Poisson hai chiều P08, P16 và P32, tương ứng với kích thước lưới \(n=8,16,32\) và số ẩn \(N=64,256,1024\). Khi tăng kích thước lưới, dạng cấu trúc của bài toán được giữ nguyên, trong khi bán kính phổ của các ma trận lặp tiến gần 1.
+\textbf{Thiết kế thực nghiệm.} Nhóm sử dụng ba ma trận Poisson hai chiều P08, P16 và P32, tương ứng với kích thước lưới \(n=8,16,32\) và số ẩn \(N=64,256,1024\). Việc lựa chọn các ma trận thuộc cùng một họ bài toán cho phép khảo sát ảnh hưởng của kích thước trong khi vẫn giữ nguyên dạng cấu trúc của ma trận hệ số.
 
-Trên cơ sở phân tích tại Chương 3 và Chương 4, thực nghiệm đối chiếu xu hướng tăng số vòng lặp của Jacobi và Gauss--Seidel theo \(O(N)\), so với \(O(\sqrt{N})\) của SOR tại tham số nới lỏng tối ưu. Hiệu quả của các phương pháp được đánh giá thông qua số vòng lặp, số lượt quét, thời gian tính toán và sai số cuối.
+Theo kết quả phân tích tại Chương 3 và Chương 4, số vòng lặp của Jacobi và Gauss--Seidel tăng theo \(O(N)\), trong khi SOR với tham số nới lỏng tối ưu tăng theo \(O(\sqrt{N})\). Thông qua thực nghiệm, nhóm đối chiếu các kết quả lý thuyết này với kết quả tính toán, đồng thời so sánh hiệu quả của bốn phương pháp dựa trên số vòng lặp, số lượt quét, thời gian tính toán và sai số tương đối cuối.
 
 \begin{table}[htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.25}
-\caption{Kết quả trên bài toán Poisson hai chiều; mọi lượt chạy đều đạt ngưỡng cho phép}
+\caption{Kết quả thực nghiệm trên bài toán Poisson hai chiều}
 \label{tab:tn3a-poisson}
 \begin{tabularx}{\linewidth}{@{}l L r R R r r r R R@{}}
 \toprule
-\textbf{Hệ} & \textbf{Phương pháp} & \(\boldsymbol{\omega}\) & \(\boldsymbol{\rho(T)}\) \textbf{lý thuyết} & \textbf{Hệ số giảm phần dư} & \textbf{Vòng lặp ước lượng} & \textbf{Vòng lặp thực tế} & \textbf{Lượt quét} & \textbf{Thời gian (ms)} & \textbf{Sai số cuối} \\
+\textbf{Hệ} & \textbf{Phương pháp} & \(\boldsymbol{\omega}\) & \(\boldsymbol{\rho(T)}\) \textbf{lý thuyết} & \textbf{Tốc độ giảm phần dư} & \textbf{Vòng lặp ước lượng} & \textbf{Vòng lặp thực tế} & \textbf{Lượt quét} & \textbf{Thời gian (ms)} & \textbf{Sai số cuối} \\
 \midrule
 P08 & Jacobi & -- & 0{,}939693 & 0{,}939693 & 223 & 202 & 202 & 0{,}7 & \(3{,}1\cdot10^{-6}\) \\
 P08 & Gauss--Seidel & -- & 0{,}883022 & 0{,}883022 & 112 & 102 & 102 & 0{,}4 & \(3{,}0\cdot10^{-6}\) \\
@@ -145,82 +147,84 @@ P32 & SSOR & 1{,}2000 & 0{,}973448 & 0{,}973448 & 514 & 395 & 790 & 9{,}0 & \(2{
 \end{tabularx}
 
 \smallskip
-\parbox{\linewidth}{\footnotesize Cột ``Vòng lặp ước lượng'' được tính theo công thức \(\ln10^{-6}/\ln\rho(T)\) rồi làm tròn lên, cùng quy ước với Bảng~\ref{tab:ch3original5}. Với SOR tại \(\omega_{\mathrm{opt}}\), tỉ số giảm phần dư dao động giữa các vòng lặp nên cột ``Hệ số giảm phần dư'' chỉ mang tính tham khảo.}
+\parbox{\linewidth}{\footnotesize Cả 12 lượt chạy đều thỏa mãn tiêu chuẩn dừng. Số vòng lặp ước lượng được tính theo công thức \(\ln10^{-6}/\ln\rho(T)\) và làm tròn lên, theo cùng cách tính tại Bảng~\ref{tab:ch3original5}. Đối với SOR tại \(\omega_{\mathrm{opt}}\), tỷ số phần dư giữa các vòng lặp chưa ổn định nên giá trị tốc độ giảm phần dư trong bảng chỉ mang tính tham khảo.}
 \end{table}
 
 \textbf{Nhận xét.}
 
 \begin{enumerate}
-\item \textbf{Đối chiếu với lý thuyết hội tụ.} Cả 12 lượt chạy đều thỏa mãn tiêu chuẩn dừng. Với Jacobi, Gauss--Seidel và SSOR, hệ số giảm phần dư quan sát được trùng với bán kính phổ đến sáu chữ số thập phân theo độ chính xác trình bày trong bảng. Đặc biệt, bán kính phổ của Jacobi và Gauss--Seidel phù hợp với các công thức \(\rho(T_J)=\cos(\pi h)\) và \(\rho(T_{GS})=\rho(T_J)^2\) tại Mục 3.5.2.
+\item \textbf{Đối chiếu với lý thuyết hội tụ.} Cả 12 lượt chạy đều thỏa mãn tiêu chuẩn dừng. Đối với Jacobi, Gauss--Seidel và SSOR, tốc độ giảm phần dư thu được từ thực nghiệm trùng với bán kính phổ đến sáu chữ số thập phân theo độ chính xác trình bày trong bảng. Bán kính phổ của Jacobi và Gauss--Seidel cũng phù hợp với các công thức \(\rho(T_J)=\cos(\pi h)\) và \(\rho(T_{GS})=\rho(T_J)^2\) tại Mục 3.5.2.
 
-Số vòng lặp thực tế của ba phương pháp trên thấp hơn ước lượng từ 9\% đến 23\%, trong khi SOR cần nhiều hơn khoảng 15\% đến 25\%. Công thức ước lượng phản ánh tốc độ giảm sai số tiệm cận, còn thực nghiệm dừng theo phần dư tương đối và chịu ảnh hưởng của nghiệm khởi tạo. Đối với SOR tại \(\omega_{\mathrm{opt}}\), hệ số giảm phần dư còn biến động trong giai đoạn quá độ, như minh họa tại Hình~\ref{fig:tn3a-p16}.
+Số vòng lặp thực tế của Jacobi, Gauss--Seidel và SSOR thấp hơn số vòng lặp ước lượng từ khoảng 9\% đến 23\%, trong khi SOR cần nhiều hơn khoảng 15\% đến 25\%. Sự chênh lệch này xuất phát từ việc công thức ước lượng dựa trên tốc độ hội tụ tiệm cận của sai số, trong khi thực nghiệm sử dụng phần dư tương đối làm tiêu chuẩn dừng. Số vòng lặp thực tế còn phụ thuộc vào nghiệm khởi tạo. Riêng đối với SOR tại \(\omega_{\mathrm{opt}}\), tỷ số phần dư giữa các vòng lặp có sự dao động, như minh họa tại Hình~\ref{fig:tn3a-p16}.
 
-\item \textbf{Ảnh hưởng của kích thước ma trận.} Khi số ẩn tăng gấp bốn lần, số vòng lặp của Jacobi tăng lần lượt 3,35 và 3,47 lần, của Gauss--Seidel tăng 3,33 và 3,45 lần, trong khi SOR chỉ tăng 1,84 và 1,83 lần. Kết quả phù hợp với xu hướng tăng theo \(O(N)\) của Jacobi và Gauss--Seidel, so với \(O(\sqrt{N})\) của SOR tại tham số tối ưu. SSOR với \(\omega=1{,}2\) có xu hướng tăng tương tự Gauss--Seidel. Tuy nhiên, ba kích thước lưới chỉ đủ để minh họa xu hướng phù hợp với lý thuyết, chưa đủ để xác nhận độc lập bậc độ phức tạp (Hình~\ref{fig:tn3b-scaling}).
+\item \textbf{Ảnh hưởng của kích thước ma trận.} Khi số ẩn tăng gấp bốn lần, số vòng lặp của Jacobi tăng lần lượt 3,35 và 3,47 lần, của Gauss--Seidel tăng 3,33 và 3,45 lần, trong khi SOR chỉ tăng 1,84 và 1,83 lần. Kết quả phù hợp với xu hướng tăng theo \(O(N)\) của Jacobi và Gauss--Seidel, so với \(O(\sqrt{N})\) của SOR tại tham số nới lỏng tối ưu. SSOR với \(\omega=1{,}2\) có xu hướng tăng số vòng lặp tương tự Gauss--Seidel.
 
-\item \textbf{So sánh hiệu quả tính toán.} Gauss--Seidel cần xấp xỉ một nửa số vòng lặp của Jacobi trên cả ba lưới, phù hợp với quan hệ \(\rho(T_{GS})=\rho(T_J)^2\). SOR tại tham số tối ưu có số lượt quét và thời gian tính toán thấp nhất trong các cấu hình khảo sát. Trên P32, SOR chỉ cần 84 lượt quét, bằng khoảng 7,2\% số lượt quét của Gauss--Seidel; thời gian tương ứng là 1,2 ms và 14,0 ms.
+Như vậy, lợi thế của SOR so với Jacobi và Gauss--Seidel càng rõ khi kích thước ma trận tăng. Tuy nhiên, do nhóm chỉ khảo sát ba kích thước lưới, kết quả chủ yếu có ý nghĩa minh họa và đối chiếu với quy luật tăng số vòng lặp đã được phân tích tại Chương 3 và Chương 4, chưa đủ để khẳng định bậc tăng của số vòng lặp chỉ dựa trên kết quả thực nghiệm (Hình~\ref{fig:tn3b-scaling}).
 
-SSOR cần ít vòng lặp hơn Gauss--Seidel nhưng thực hiện hai lượt quét trong mỗi vòng. Trên P32, SSOR cần 395 vòng lặp, tương ứng với 790 lượt quét, giảm khoảng 33\% so với Gauss--Seidel. Vì vậy, cần đánh giá đồng thời số vòng lặp, số lượt quét và thời gian tính toán.
+\item \textbf{So sánh hiệu quả tính toán.} Trên cả ba lưới, Gauss--Seidel cần số vòng lặp xấp xỉ một nửa so với Jacobi, phù hợp với quan hệ \(\rho(T_{GS})=\rho(T_J)^2\). SOR tại tham số nới lỏng tối ưu có số lượt quét và thời gian tính toán thấp nhất trong các trường hợp khảo sát. Cụ thể, trên P32, SOR chỉ cần 84 lượt quét, bằng khoảng 7,2\% số lượt quét của Gauss--Seidel; thời gian tính toán tương ứng là 1,2 ms và 14,0 ms.
 
-\item \textbf{Độ chính xác của nghiệm.} Mặc dù tất cả các phương pháp đều đạt ngưỡng phần dư tương đối \(10^{-6}\), sai số tương đối cuối tăng theo kích thước lưới. Trên P32, sai số của Jacobi, Gauss--Seidel và SSOR đạt khoảng \(2{,}0\cdot10^{-5}\). Kết quả minh họa nhận xét tại Mục 2.4.1: phần dư tương đối nhỏ không nhất thiết bảo đảm sai số tương đối nhỏ, đặc biệt khi số điều kiện của ma trận hệ số tăng.
+SSOR cần ít vòng lặp hơn Gauss--Seidel nhưng mỗi vòng lặp gồm hai lượt quét. Trên P32, SSOR cần 395 vòng lặp, tương ứng với 790 lượt quét, giảm khoảng 33\% so với Gauss--Seidel. Kết quả cho thấy khi so sánh hiệu quả tính toán của các phương pháp, cần xem xét đồng thời số vòng lặp, số lượt quét và thời gian tính toán.
+
+\item \textbf{Độ chính xác của nghiệm.} Mặc dù cả bốn phương pháp đều đạt ngưỡng phần dư tương đối \(10^{-6}\), sai số tương đối cuối vẫn tăng khi kích thước lưới tăng. Trên P32, sai số tương đối của Jacobi, Gauss--Seidel và SSOR vào khoảng \(2{,}0\cdot10^{-5}\). Kết quả minh họa mối quan hệ giữa phần dư và sai số đã trình bày tại Mục 2.4.1: phần dư tương đối nhỏ không nhất thiết bảo đảm sai số tương đối nhỏ, đặc biệt khi số điều kiện của ma trận hệ số tăng.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{hinh/tien_hinh5_3_p16.png}
-\caption{Lịch sử phần dư trên lưới P16 với \(N=256\). Trong mô hình giảm phần dư tiệm cận theo bán kính phổ, độ dốc trên thang lô-ga-rit bằng \(\log\rho(T)\)}
+\caption{Diễn biến phần dư theo số vòng lặp trên lưới P16 với \(N=256\). Khi phần dư giảm tiệm cận theo bán kính phổ, độ dốc của đường biểu diễn trên thang lô-ga-rit bằng \(\log\rho(T)\)}
 \label{fig:tn3a-p16}
 \end{figure}
 
 \subsection{Phần (b) -- Ma trận ngẫu nhiên theo mức chéo trội}
 \label{sec:tn3b}
 
-\textbf{Thiết kế thực nghiệm.} Khác với phần (a), thực nghiệm này giữ nguyên kích thước ma trận \(N=256\) và thay đổi mức chéo trội nhằm đánh giá ảnh hưởng của tính chất ma trận đến hiệu quả hội tụ.
+\textbf{Thiết kế thực nghiệm.} Khác với phần (a), trong thực nghiệm này, nhóm giữ nguyên kích thước ma trận \(N=256\) và thay đổi mức chéo trội nhằm khảo sát ảnh hưởng của tính chất ma trận hệ số đến tốc độ hội tụ của các phương pháp.
 
-Mỗi hàng có bốn phần tử ngoài đường chéo với vị trí và dấu được lựa chọn ngẫu nhiên, độ lớn thuộc đoạn \([0{,}1;\,1]\). Phần tử đường chéo được xác định bởi:
+Mỗi hàng của ma trận có bốn phần tử ngoài đường chéo với vị trí và dấu được lựa chọn ngẫu nhiên, giá trị tuyệt đối thuộc đoạn \([0{,}1;\,1]\). Phần tử trên đường chéo chính được xác định theo công thức:
 \[
-a_{ii}=\alpha\sum_{j\neq i}|a_{ij}|.
+a_{ii}=\alpha\sum_{j\neq i}|a_{ij}|,
 \]
-Trong đó, \(\alpha\) là tham số kiểm soát mức chéo trội. Thực nghiệm sử dụng ba mức \(\alpha\in\{1{,}05;\,1{,}5;\,3\}\) và ba hạt giống ngẫu nhiên (random seed) 11, 22, 33, tạo thành chín ma trận.
+trong đó \(\alpha\) là tham số xác định mức chéo trội của ma trận. Giá trị \(\alpha\) càng lớn thì mức chéo trội càng cao. Nhóm sử dụng ba mức \(\alpha\in\{1{,}05;\,1{,}5;\,3\}\) và ba giá trị khởi tạo bộ sinh số ngẫu nhiên (random seed) là 11, 22 và 33, tạo thành chín ma trận.
 
-Với cùng một hạt giống, các phần tử ngoài đường chéo được giữ nguyên khi thay đổi \(\alpha\). Nhờ đó, có thể khảo sát riêng ảnh hưởng của mức chéo trội. Do \(\alpha>1\), tất cả các ma trận đều chéo trội chặt theo hàng, bảo đảm sự hội tụ của Jacobi và Gauss--Seidel theo Định lý 3.1 và Định lý 3.2. SOR và SSOR sử dụng cùng tham số nới lỏng \(\omega=1{,}2\).
+Với cùng một seed, nhóm giữ nguyên các phần tử ngoài đường chéo và chỉ thay đổi giá trị \(\alpha\), nhờ đó có thể khảo sát riêng ảnh hưởng của mức chéo trội. Do \(\alpha>1\), cả chín ma trận đều chéo trội chặt theo hàng, bảo đảm sự hội tụ của Jacobi và Gauss--Seidel theo Định lý 3.1 và Định lý 3.2. SOR và SSOR sử dụng cùng tham số nới lỏng \(\omega=1{,}2\).
 
 \begin{table}[htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.25}
-\caption{Số lượt quét và bán kính phổ của từng ma trận ngẫu nhiên}
+\caption{Số lượt quét và bán kính phổ của từng phương pháp trên các ma trận ngẫu nhiên}
 \label{tab:tn3b-tungmatran}
 \begin{tabularx}{\linewidth}{@{}L r r r r r r r r@{}}
 \toprule
 \textbf{Ma trận} & \textbf{Jacobi} & \(\boldsymbol{\rho(T_J)}\) & \textbf{Gauss--Seidel} & \(\boldsymbol{\rho(T_{GS})}\) & \textbf{SOR} & \(\boldsymbol{\rho(T_\omega)}\) & \textbf{SSOR} & \(\boldsymbol{\rho(T_{\mathrm{SSOR}})}\) \\
 \midrule
-Hạt giống 11, \(\alpha=1{,}05\) & 22 & 0{,}545 & 13 & 0{,}350 & 50 & 0{,}769 & 18 & 0{,}229 \\
-Hạt giống 22, \(\alpha=1{,}05\) & 22 & 0{,}553 & 15 & 0{,}412 & 66 & 0{,}830 & 18 & 0{,}225 \\
-Hạt giống 33, \(\alpha=1{,}05\) & 22 & 0{,}525 & 13 & 0{,}351 & 43 & 0{,}746 & 18 & 0{,}223 \\
+Seed 11, \(\alpha=1{,}05\) & 22 & 0{,}545 & 13 & 0{,}350 & 50 & 0{,}769 & 18 & 0{,}229 \\
+Seed 22, \(\alpha=1{,}05\) & 22 & 0{,}553 & 15 & 0{,}412 & 66 & 0{,}830 & 18 & 0{,}225 \\
+Seed 33, \(\alpha=1{,}05\) & 22 & 0{,}525 & 13 & 0{,}351 & 43 & 0{,}746 & 18 & 0{,}223 \\
 \addlinespace
-Hạt giống 11, \(\alpha=1{,}5\) & 14 & 0{,}382 & 9 & 0{,}207 & 22 & 0{,}543 & 14 & 0{,}139 \\
-Hạt giống 22, \(\alpha=1{,}5\) & 14 & 0{,}387 & 10 & 0{,}255 & 24 & 0{,}585 & 14 & 0{,}142 \\
-Hạt giống 33, \(\alpha=1{,}5\) & 14 & 0{,}367 & 9 & 0{,}211 & 20 & 0{,}532 & 14 & 0{,}142 \\
+Seed 11, \(\alpha=1{,}5\) & 14 & 0{,}382 & 9 & 0{,}207 & 22 & 0{,}543 & 14 & 0{,}139 \\
+Seed 22, \(\alpha=1{,}5\) & 14 & 0{,}387 & 10 & 0{,}255 & 24 & 0{,}585 & 14 & 0{,}142 \\
+Seed 33, \(\alpha=1{,}5\) & 14 & 0{,}367 & 9 & 0{,}211 & 20 & 0{,}532 & 14 & 0{,}142 \\
 \addlinespace
-Hạt giống 11, \(\alpha=3\) & 9 & 0{,}191 & 6 & 0{,}079 & 13 & 0{,}346 & 12 & 0{,}084 \\
-Hạt giống 22, \(\alpha=3\) & 9 & 0{,}194 & 7 & 0{,}104 & 13 & 0{,}368 & 12 & 0{,}081 \\
-Hạt giống 33, \(\alpha=3\) & 9 & 0{,}184 & 6 & 0{,}086 & 13 & 0{,}340 & 12 & 0{,}082 \\
+Seed 11, \(\alpha=3\) & 9 & 0{,}191 & 6 & 0{,}079 & 13 & 0{,}346 & 12 & 0{,}084 \\
+Seed 22, \(\alpha=3\) & 9 & 0{,}194 & 7 & 0{,}104 & 13 & 0{,}368 & 12 & 0{,}081 \\
+Seed 33, \(\alpha=3\) & 9 & 0{,}184 & 6 & 0{,}086 & 13 & 0{,}340 & 12 & 0{,}082 \\
 \bottomrule
 \end{tabularx}
 
 \smallskip
-\parbox{\linewidth}{\footnotesize SOR và SSOR sử dụng \(\omega=1{,}2\). Các cột phương pháp ghi số lượt quét. Với SSOR, số vòng lặp bằng một nửa số lượt quét; với các phương pháp còn lại, hai đại lượng bằng nhau.}
+\parbox{\linewidth}{\footnotesize SOR và SSOR sử dụng \(\omega=1{,}2\). Các cột tương ứng với tên phương pháp biểu thị số lượt quét. Đối với SSOR, số vòng lặp bằng một nửa số lượt quét; đối với ba phương pháp còn lại, hai đại lượng này bằng nhau.}
 \end{table}
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.3}
-\caption{Tổng hợp số lượt quét theo mức chéo trội: trung vị và khoảng giá trị trên ba hạt giống}
+\caption{Tổng hợp số lượt quét theo mức chéo trội: trung vị và khoảng giá trị ứng với ba seed}
 \label{tab:tn3b-tonghop}
 \begin{tabularx}{\linewidth}{@{}r R r r r r@{}}
 \toprule
-\(\boldsymbol{\alpha}\) & \textbf{Cận} \(\boldsymbol{\|T_J\|_\infty=1/\alpha}\) & \textbf{Jacobi} & \textbf{Gauss--Seidel} & \textbf{SOR \((1{,}2)\)} & \textbf{SSOR \((1{,}2)\)} \\
+\(\boldsymbol{\alpha}\) & \(\boldsymbol{\|T_J\|_\infty=1/\alpha}\) & \textbf{Jacobi} & \textbf{Gauss--Seidel} & \textbf{SOR \((1{,}2)\)} & \textbf{SSOR \((1{,}2)\)} \\
 \midrule
 1{,}05 & 0{,}952 & 22 (22--22) & 13 (13--15) & 50 (43--66) & 18 (18--18) \\
 1{,}5 & 0{,}667 & 14 (14--14) & 9 (9--10) & 22 (20--24) & 14 (14--14) \\
@@ -232,29 +236,31 @@ Hạt giống 33, \(\alpha=3\) & 9 & 0{,}184 & 6 & 0{,}086 & 13 & 0{,}340 & 12 &
 \textbf{Nhận xét.}
 
 \begin{enumerate}
-\item \textbf{Ảnh hưởng của mức chéo trội.} Cả 36 lượt chạy đều thỏa mãn tiêu chuẩn dừng. Khi \(\alpha\) tăng từ 1,05 lên 3, trung vị số lượt quét giảm từ 22 xuống 9 đối với Jacobi, từ 13 xuống 6 đối với Gauss--Seidel, từ 50 xuống 13 đối với SOR và từ 18 xuống 12 đối với SSOR. Bán kính phổ của cả bốn phương pháp cũng giảm trên các mẫu khảo sát. Kết quả cho thấy tăng mức chéo trội giúp cải thiện hiệu quả hội tụ trong thiết kế thực nghiệm này.
+\item \textbf{Ảnh hưởng của mức chéo trội.} Cả 36 lượt chạy đều thỏa mãn tiêu chuẩn dừng. Khi \(\alpha\) tăng từ 1,05 lên 3, trung vị số lượt quét giảm từ 22 xuống 9 đối với Jacobi, từ 13 xuống 6 đối với Gauss--Seidel, từ 50 xuống 13 đối với SOR và từ 18 xuống 12 đối với SSOR. Bán kính phổ của ma trận lặp tương ứng với cả bốn phương pháp cũng giảm khi \(\alpha\) tăng. Kết quả cho thấy việc tăng mức chéo trội của ma trận hệ số giúp cải thiện tốc độ hội tụ của cả bốn phương pháp trên các ma trận được khảo sát.
 
-\item \textbf{Đối chiếu với lý thuyết hội tụ.} Theo cách xây dựng ma trận, chuẩn vô cùng của ma trận lặp Jacobi thỏa mãn:
+\item \textbf{Đối chiếu với lý thuyết hội tụ.} Theo cách xây dựng ma trận, bán kính phổ và chuẩn vô cùng của ma trận lặp Jacobi thỏa mãn:
 \[
 \rho(T_J)\leq\|T_J\|_\infty=\frac{1}{\alpha}<1.
 \]
-Tuy nhiên, bán kính phổ tính được chỉ bằng khoảng 55\% đến 58\% giá trị cận trên. Chẳng hạn, với hạt giống 11 và \(\alpha=1{,}05\), ta có \(\rho(T_J)=0{,}545\), trong khi \(\|T_J\|_\infty=0{,}952\). Điều này cho thấy chuẩn ma trận cung cấp điều kiện đủ dễ kiểm tra nhưng cận trên có thể khá lỏng khi đánh giá tốc độ hội tụ.
 
-Gauss--Seidel có bán kính phổ nhỏ hơn Jacobi trên cả chín ma trận. Tuy nhiên, quan hệ \(\rho(T_{GS})=\rho(T_J)^2\) của bài toán Poisson không còn đúng trên các mẫu khảo sát. Do đó, không thể áp dụng trực tiếp kết quả về tỷ lệ số vòng lặp của hai phương pháp trong phần (a) cho phần (b).
+Tuy nhiên, bán kính phổ tính được chỉ bằng khoảng 55\% đến 58\% giá trị cận trên. Chẳng hạn, với seed 11 và \(\alpha=1{,}05\), ta có \(\rho(T_J)=0{,}545\), trong khi \(\|T_J\|_\infty=0{,}952\). Kết quả cho thấy chuẩn ma trận lặp là đại lượng thuận tiện để kiểm tra điều kiện đủ của sự hội tụ, nhưng giá trị của chuẩn có thể lớn hơn đáng kể so với bán kính phổ. Do đó, việc sử dụng chuẩn ma trận thay cho bán kính phổ để ước lượng tốc độ hội tụ có thể cho kết quả kém sát với thực tế.
 
-\item \textbf{So sánh hiệu quả giữa các phương pháp.} Gauss--Seidel cần ít lượt quét nhất trên cả chín ma trận, trong khi SOR với \(\omega=1{,}2\) cần nhiều lượt quét nhất. Tại \(\alpha=1{,}05\), bán kính phổ của SOR nằm trong khoảng 0,746 đến 0,830, lớn hơn đáng kể so với Gauss--Seidel. Kết quả cho thấy sử dụng tham số nới lỏng lớn hơn 1 không nhất thiết cải thiện tốc độ hội tụ. Ảnh hưởng của việc lựa chọn \(\omega\) được phân tích cụ thể hơn trong TN4.
+Gauss--Seidel có bán kính phổ nhỏ hơn Jacobi trên cả chín ma trận. Tuy nhiên, quan hệ \(\rho(T_{GS})=\rho(T_J)^2\) trên bài toán Poisson không còn đúng đối với các ma trận ngẫu nhiên được khảo sát. Vì vậy, không thể áp dụng trực tiếp kết quả về tỷ lệ số vòng lặp giữa hai phương pháp trong phần (a) cho phần (b).
 
-SSOR có số vòng lặp ít hơn hoặc bằng Gauss--Seidel trên các mẫu khảo sát. Tuy nhiên, do thực hiện hai lượt quét trong mỗi vòng lặp, tổng số lượt quét của SSOR vẫn cao hơn. Vì vậy, xét theo số lượt quét, Gauss--Seidel có lợi thế hơn SSOR trong thiết lập này.
+\item \textbf{So sánh hiệu quả giữa các phương pháp.} Gauss--Seidel cần ít lượt quét nhất trên cả chín ma trận, trong khi SOR với \(\omega=1{,}2\) cần nhiều lượt quét nhất. Tại \(\alpha=1{,}05\), bán kính phổ của SOR nằm trong khoảng từ 0,746 đến 0,830, lớn hơn đáng kể so với Gauss--Seidel. Kết quả cho thấy việc sử dụng tham số nới lỏng lớn hơn 1 không nhất thiết giúp cải thiện tốc độ hội tụ. Ảnh hưởng của việc lựa chọn \(\omega\) được nhóm khảo sát cụ thể hơn trong TN4.
 
-\item \textbf{Mức biến thiên giữa các mẫu ngẫu nhiên.} Tại mỗi mức chéo trội, Jacobi và SSOR cho cùng số vòng lặp trên cả ba hạt giống. SOR có mức biến thiên lớn nhất, đặc biệt tại \(\alpha=1{,}05\), với số lượt quét dao động từ 43 đến 66. Kết quả cho thấy hiệu quả của SOR với tham số nới lỏng cố định nhạy hơn với sự thay đổi của ma trận trong các mẫu khảo sát. Do thời gian tính toán của mỗi lượt chạy đều dưới 1 ms, số lượt quét được sử dụng làm chỉ tiêu so sánh chính.
+SSOR cần số vòng lặp ít hơn hoặc bằng Gauss--Seidel trên cả chín ma trận. Tuy nhiên, do mỗi vòng lặp của SSOR gồm hai lượt quét, tổng số lượt quét vẫn cao hơn Gauss--Seidel. Như vậy, xét theo số lượt quét, Gauss--Seidel là phương pháp hiệu quả nhất trong thực nghiệm này.
+
+\item \textbf{Ảnh hưởng của việc thay đổi ma trận ngẫu nhiên.} Tại mỗi mức chéo trội, số vòng lặp của Jacobi và SSOR không thay đổi trên ba ma trận tương ứng với ba seed. Trong khi đó, SOR có sự chênh lệch lớn nhất về số lượt quét giữa các ma trận, đặc biệt tại \(\alpha=1{,}05\), với số lượt quét dao động từ 43 đến 66. Kết quả cho thấy khi giữ nguyên tham số nới lỏng \(\omega\), số lượt quét của SOR thay đổi nhiều hơn so với ba phương pháp còn lại khi thay đổi ma trận hệ số. Do thời gian tính toán của mỗi lượt chạy đều dưới 1 ms, nhóm sử dụng số lượt quét làm chỉ tiêu chính để so sánh hiệu quả giữa các phương pháp trong thực nghiệm này.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{hinh/tien_hinh5_4_scaling.png}
-\caption{Số lượt quét theo \(N\) trên bài toán Poisson (bên trái, thang lô-ga-rit hai trục) và theo mức chéo trội \(\alpha\) trên các ma trận ngẫu nhiên (bên phải; điểm là trung vị, vạch là khoảng giá trị trên ba hạt giống)}
+\caption{Số lượt quét theo kích thước ma trận \(N\) trên bài toán Poisson (bên trái, thang lô-ga-rit trên cả hai trục) và theo mức chéo trội \(\alpha\) trên các ma trận ngẫu nhiên (bên phải). Điểm biểu thị trung vị, vạch biểu thị khoảng giá trị trên ba ma trận ứng với mỗi mức \(\alpha\)}
 \label{fig:tn3b-scaling}
 \end{figure}
 
+\textbf{Tổng hợp kết quả phần (a) và phần (b).} Kết quả thực nghiệm cho thấy hiệu quả của các phương pháp lặp đơn phụ thuộc vào kích thước, tính chất của ma trận hệ số và cách lựa chọn tham số nới lỏng đối với SOR và SSOR. Trên bài toán Poisson, SOR với tham số nới lỏng tối ưu có lợi thế rõ rệt về số lượt quét và thời gian tính toán, đặc biệt khi kích thước ma trận tăng. Ngược lại, trên các ma trận ngẫu nhiên chéo trội, Gauss--Seidel cần ít lượt quét nhất, trong khi SOR với tham số cố định \(\omega=1{,}2\) cần nhiều lượt quét hơn Gauss--Seidel.
 
-\textbf{Tổng hợp kết quả phần (a) và phần (b).} Kết quả cho thấy hiệu quả của các phương pháp lặp đơn phụ thuộc đồng thời vào kích thước, tính chất ma trận hệ số và tham số của phương pháp. Trên bài toán Poisson, SOR tại tham số nới lỏng tối ưu có lợi thế rõ rệt khi kích thước ma trận tăng. Ngược lại, trên các ma trận ngẫu nhiên chéo trội, Gauss--Seidel cần ít lượt quét nhất, trong khi SOR với tham số cố định \(\omega=1{,}2\) không mang lại hiệu quả cải thiện. Như vậy, trong phạm vi các cấu hình khảo sát, không có phương pháp nào luôn hiệu quả nhất. Việc lựa chọn phương pháp cần căn cứ vào đặc điểm của ma trận hệ số, tham số nới lỏng và chi phí tính toán thực tế.
+Như vậy, không có phương pháp nào luôn cho hiệu quả cao nhất trong tất cả các trường hợp khảo sát. Việc lựa chọn phương pháp cần căn cứ vào đặc điểm của ma trận hệ số, tham số nới lỏng và chi phí tính toán thực tế.
