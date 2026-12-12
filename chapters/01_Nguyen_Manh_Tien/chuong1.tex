@@ -54,7 +54,7 @@ Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận 
 % [Tiến viết — 1.2]
 \subsection{Các bài toán dẫn đến ma trận thưa}
 
-Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số thường chỉ có mối liên hệ trực tiếp với một vài ẩn số khác nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1]. Các ma trận như vậy đã được tập hợp thành những bộ dữ liệu dùng chung như bộ Harwell--Boeing của Duff và cộng sự [10] và bộ SuiteSparse của Davis và Hu [7], gồm hàng nghìn ma trận từ nhiều lĩnh vực khác nhau. Tiểu luận sử dụng các ma trận đại diện sau.
+Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và kỹ thuật vì một lý do chung, đó là mỗi ẩn số thường chỉ có mối liên hệ trực tiếp với một vài ẩn số khác, nên mỗi phương trình chứa ít ẩn và mỗi hàng của ma trận có rất ít phần tử khác $0$ [1]. Các ma trận như vậy đã được tập hợp thành những bộ dữ liệu dùng chung như bộ Harwell--Boeing của Duff và cộng sự [10] và bộ SuiteSparse của Davis và Hu [7], gồm hàng nghìn ma trận từ nhiều lĩnh vực khác nhau. Tiểu luận sử dụng các ma trận đại diện sau.
 \begin{itemize}
 \item \textbf{Rời rạc hóa phương trình đạo hàm riêng:} khi giải phương trình Poisson 2D ($-\Delta u = f$) bằng phương pháp sai phân hữu hạn 5 điểm trên lưới đều $n \times n$ điểm trong, ta thu được hệ có $N = n^2$ ẩn. Phương trình tại điểm $(i, j)$ chỉ liên kết ẩn tại chính điểm đó với tối đa $4$ điểm lân cận (trên, dưới, trái, phải), do đó mỗi hàng của ma trận $A$ có nhiều nhất $5$ phần tử khác $0$ (chi tiết xem Mục 3.5).
 \item \textbf{Phân tích lưới điện:} ma trận dẫn nạp (\emph{admittance matrix}) $Y$ của hệ thống truyền tải điện có phần tử ngoài đường chéo $Y_{ij} \neq 0$ chỉ khi nút $i$ và nút $j$ được nối trực tiếp bằng đường dây, từ đó cấu trúc của $Y$ chính là sơ đồ của mạng điện. Ma trận 494\_bus trong bộ Harwell--Boeing mô tả một lưới điện $494$ nút nhưng chỉ có $1.666$ phần tử khác $0$ [10].
@@ -62,7 +62,7 @@ Ma trận thưa xuất hiện tự nhiên trong các bài toán khoa học và k
 \item \textbf{Mô phỏng vỉa dầu:} các ô của lưới mô phỏng dòng chảy dưới lòng đất trao đổi với các ô kề nhau và lưới không đều làm phân bố phần tử khác $0$ kém quy củ. Ma trận orsirr\_1 thuộc loại này có cấp $1.030$ và $6.858$ phần tử khác $0$ [10].
 \end{itemize}
 
-Bởi mỗi hàng chỉ có vài phần tử khác $0$ nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới với ma trận của bài toán Poisson trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64 và cũng được dùng lại trong thực nghiệm ở Chương 5. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
+Bởi mỗi hàng chỉ có vài phần tử khác $0$ nên khi ma trận lớn lên thì $\bar{k}$ gần như giữ nguyên, còn mật độ $\delta \approx \bar{k}/N$ lại giảm dần vì số ô của ma trận tăng theo $N^2$. Chúng ta có thể thấy điều này ở Bảng~\ref{tab:matdo} ngay bên dưới với ma trận của bài toán Poisson trên các lưới từ $8\times8$ đến $64\times64$. Các ma trận này được ký hiệu là P08 đến P64. Khi $N$ tăng $64$ lần, $\bar{k}$ chỉ tăng từ $4{,}5$ lên $4{,}94$, trong khi mật độ giảm từ khoảng $7\%$ xuống còn $0{,}12\%$. Chính vì vậy, khi đánh giá chi phí, tiểu luận dựa vào $\bar{k}$ (hay $\operatorname{nnz}$) chứ không dựa vào mật độ.
 
 \begin{table}[htbp]
 \centering\small
@@ -89,7 +89,7 @@ Tùy theo đặc thù bài toán và cách đánh số ẩn, phân bố các ph�
 \item \textbf{Khối ba đường chéo} (\emph{block-tridiagonal}): ma trận Poisson 2D thuộc dạng này với $5$ đường chéo ở các vị trí $0, \pm 1, \pm n$.
 \item \textbf{Không cấu trúc} (\emph{unstructured}): các phần tử khác $0$ rải rác trên hàng trăm đường chéo, chẳng hạn 494\_bus và orsirr\_1.
 \end{enumerate}
-Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu trữ. Ta có thể thấy điều này ở biểu đồ spy trong Hình~\ref{fig:spy} dưới đây, mỗi chấm là một phần tử khác $0$ tại vị trí $(i, j)$ của ma trận. Với P16, các chấm xếp thành đúng $5$ đường song song với đường chéo chính nên lưu theo đường chéo chỉ cần $5$ đường. Còn ở 494\_bus và orsirr\_1, các chấm rải khắp ma trận và nằm trên $465$ và $407$ đường chéo khác nhau, bởi vậy cách lưu này phải dành chỗ cho hàng trăm đường chéo gần như trống.
+Dạng cấu trúc ảnh hưởng nhiều đến việc chọn cách lưu trữ. Trên biểu đồ spy ở Hình~\ref{fig:spy}, mỗi chấm là một phần tử khác $0$ tại vị trí $(i, j)$ của ma trận. Với P16, các chấm xếp thành đúng $5$ đường song song với đường chéo chính nên lưu theo đường chéo chỉ cần $5$ đường. Còn ở 494\_bus và orsirr\_1, các chấm rải khắp ma trận và nằm trên $465$ và $407$ đường chéo khác nhau, bởi vậy cách lưu này phải dành chỗ cho hàng trăm đường chéo gần như trống.
 
 \begin{figure}[H]
 \centering
@@ -206,7 +206,7 @@ Số phần tử lấp đầy nhiều hay ít còn phụ thuộc vào thứ tự
 \label{fig:muiten}
 \end{figure}
 
-Ở ma trận lớn, số phần tử lấp đầy tăng rất nhanh. Với ma trận Poisson P64 ($N = 4.096$) đánh số tự nhiên, tổng số phần tử khác $0$ của $L$ và $U$ gấp $25{,}9$ lần $\operatorname{nnz}(A)$ và ngay cả khi sắp xếp lại bằng thuật toán COLAMD thì tỉ lệ này vẫn còn $10{,}9$ lần (nhóm đo bằng hàm \texttt{splu} của SciPy). Đây cũng là một trong những lý do tiểu luận chọn các phương pháp lặp ở Chương 2--4. Các phương pháp này chỉ dùng $A$ để nhân với vectơ chứ không hề biến đổi $A$, do đó không sinh ra phần tử lấp đầy và bộ nhớ luôn giữ ở mức $O(\operatorname{nnz} + N)$.
+Ở ma trận lớn, số phần tử lấp đầy tăng rất nhanh. Với ma trận Poisson P64 ($N = 4.096$) đánh số tự nhiên, tổng số phần tử khác $0$ của $L$ và $U$ gấp $25{,}9$ lần $\operatorname{nnz}(A)$ và ngay cả khi sắp xếp lại bằng thuật toán COLAMD thì tỉ lệ này vẫn còn $10{,}9$ lần (nhóm đo bằng hàm \texttt{splu} của SciPy). Phương pháp lặp thì khác, chỉ dùng $A$ để nhân với vectơ chứ không hề biến đổi $A$, do đó không sinh ra phần tử lấp đầy và bộ nhớ luôn giữ ở mức $O(\operatorname{nnz} + N)$.
 
 % ---------------------------------------------------------------------
 \section{Các định dạng lưu trữ}
@@ -349,7 +349,7 @@ ELL & giá trị $5\times3\times8$ + cột $5\times3\times4$ $= 120 + 60$ & 180\
 % [Tiến viết — 1.6]
 \subsection{Thuật toán}
 
-Phép nhân ma trận thưa với vectơ (SpMV, $y = Ax$) là phép toán cơ bản nhất của các phương pháp lặp trong tiểu luận. Thuật toán~\ref{alg:spmv} thực hiện phép nhân này trên CSR. Các phương pháp ở Chương 3--4 cũng dùng chính khung vòng lặp này, chỉ khác ở chỗ tách riêng phần tử đường chéo $a_{ii}$ và cập nhật nghiệm đồng thời (Jacobi) hay cập nhật tại chỗ (Gauss--Seidel, SOR).
+Phép nhân ma trận thưa với vectơ (SpMV, $y = Ax$) là phép toán cơ bản nhất của các phương pháp lặp trong tiểu luận. Thuật toán~\ref{alg:spmv} thực hiện phép nhân này trên CSR. Jacobi, Gauss--Seidel hay SOR cũng dùng chính khung vòng lặp này, chỉ khác ở chỗ tách riêng phần tử đường chéo $a_{ii}$ và cập nhật nghiệm đồng thời (Jacobi) hay cập nhật tại chỗ (Gauss--Seidel, SOR).
 
 \begin{algorithm}[htbp]
 \caption{Nhân ma trận--vectơ $y = Ax$ trên CSR}
@@ -387,7 +387,7 @@ y = (16,\ 10,\ 31,\ 28,\ 48)^T.
 \]
 Chẳng hạn với hàng $2$, ta có \texttt{row\_ptr[2]} $= 4$ và \texttt{row\_ptr[3]} $= 7$ nên vòng lặp trong duyệt $p = 4, 5, 6$. Tại ba vị trí này ta đọc được các giá trị $1, 6, 3$ nằm ở các cột $0, 2, 3$, từ đó $y_2 = 1\cdot1 + 6\cdot3 + 3\cdot4 = 31$. Tổng cộng thuật toán làm $11$ phép nhân và $11$ phép cộng ($22 = 2\operatorname{nnz}$ phép tính), trong khi phép nhân trên ma trận đầy đủ cần $2N^2 = 50$ phép tính.
 
-Tuy nhiên, ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tổng cộng khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu, bởi vậy thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp theo chỉ số cột nên khó tận dụng được bộ nhớ đệm. Đó cũng là lý do mà trong TN1 (Mục~\ref{sec:tn1}) với ma trận rất nhỏ thì phép nhân trên ma trận đầy đủ lại nhanh hơn và hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian.
+Tuy nhiên, ở mỗi bước của vòng lặp trong (dòng 4), máy phải đọc \texttt{val}$[p]$ ($8$ byte), \texttt{col\_ind}$[p]$ ($4$ byte) và $x[\texttt{col\_ind}[p]]$ ($8$ byte), tổng cộng khoảng $20$ byte dữ liệu chỉ để làm $2$ phép tính. Bộ xử lý hiện nay tính nhanh hơn nhiều so với tốc độ bộ nhớ cấp dữ liệu, bởi vậy thời gian của SpMV chủ yếu phụ thuộc vào lượng dữ liệu phải đọc chứ không phải số phép tính. Người ta gọi SpMV là phép toán bị giới hạn bởi bộ nhớ (\emph{memory-bound}). Thêm vào đó, $x[\texttt{col\_ind}[p]]$ là truy cập gián tiếp theo chỉ số cột nên khó tận dụng được bộ nhớ đệm. Cũng vì thế mà với ma trận rất nhỏ, phép nhân trên ma trận đầy đủ có khi lại nhanh hơn, còn hai cài đặt của cùng một thuật toán CSR có thể chênh nhau gần gấp đôi về thời gian (Mục~\ref{sec:tn1}).
 
 % ---------------------------------------------------------------------
 \section{Ước lượng cho bài toán lớn}
@@ -423,4 +423,4 @@ Nhận xét, ở ma trận Poisson thì DIA và ELL là hai định dạng gọn
 \item \textbf{Hợp với cách tính của các phương pháp lặp:} Jacobi, Gauss--Seidel và SOR đều tính nghiệm theo từng hàng, mà CSR lại xếp các phần tử của cùng một hàng nằm liền nhau trong bộ nhớ nên thuật toán đọc lần lượt từ đầu đến cuối.
 \item \textbf{Bộ nhớ ổn định:} CSR luôn giữ ở mức khoảng $64$ MB dù ma trận đều hay không đều. DIA và ELL thì khác, khi các phần tử nằm rải rác (dòng ``không đều'' của Bảng~\ref{tab:lon}), ELL phình lên $12$ GB, DIA thậm chí lớn hơn cả lưu trữ đầy đủ.
 \end{itemize}
-Vì vậy các bộ giải trong thực nghiệm ở Chương 5 đều làm việc trên CSR kể cả với những ma trận không đều như 494\_bus hay orsirr\_1.
+Vì vậy các bộ giải trong tiểu luận đều làm việc trên CSR kể cả với những ma trận không đều như 494\_bus hay orsirr\_1.
