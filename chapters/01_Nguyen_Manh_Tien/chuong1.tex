@@ -14,7 +14,7 @@ Cấu trúc chương sẽ đi từ định nghĩa và nguồn gốc của ma tr�
 % [Tiến viết — 1.1]
 \subsection{Khái niệm ma trận thưa}
 
-Theo Saad [1], một ma trận được gọi là ma trận thưa (\emph{sparse matrix}) khi nó có đủ nhiều phần tử bằng $0$ để việc bỏ qua chúng, tức là không lưu và không tính trên các số $0$, giúp tiết kiệm được bộ nhớ hoặc thời gian. Lợi ích này còn phụ thuộc vào thuật toán, cấu trúc dữ liệu cũng như phần cứng, vì vậy khái niệm ``thưa'' không có một ngưỡng phần trăm cố định nào.
+Theo Saad [1], một ma trận được gọi là ma trận thưa (\emph{sparse matrix}) khi nó có đủ nhiều phần tử bằng $0$ để việc bỏ qua chúng (không lưu và không tính trên các số $0$) giúp tiết kiệm được bộ nhớ hoặc thời gian. Lợi ích này còn phụ thuộc vào thuật toán, cấu trúc dữ liệu cũng như phần cứng nên khái niệm ``thưa'' không có một ngưỡng phần trăm cố định nào.
 % TODO (Tiến): câu về giáo trình X chưa có nguồn nên tạm ẩn. Khi có tên tài liệu
 % và ngưỡng cụ thể thì bỏ dấu % ở dòng dưới, điền X, x và ví dụ A, rồi thêm X
 % vào danh mục tài liệu tham khảo.
@@ -43,7 +43,7 @@ A=\begin{pmatrix}
 \bar{k} = \frac{11}{5} = 2{,}2.
 \]
 
-Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận là khác $0$. Với ví dụ trên, $\delta = 44\%$, tức là $14$ trong $25$ ô bằng $0$ nên nếu lưu đầy đủ thì $56\%$ bộ nhớ ($112$ trong $200$ byte) sẽ dùng để lưu số $0$.
+Mật độ $\delta$ cho biết bao nhiêu phần trăm số ô của ma trận là khác $0$. Với ví dụ trên, $\delta = 44\%$ nghĩa là có $14$ trong $25$ ô bằng $0$, do đó nếu lưu đầy đủ thì $56\%$ bộ nhớ ($112$ trong $200$ byte) chỉ dùng để lưu số $0$.
 
 Đại lượng $\bar{k}$ cho biết trung bình mỗi hàng có bao nhiêu phần tử khác $0$ và cũng chính là số phép nhân mà mỗi hàng phải làm khi tính $Ax$. Với ví dụ trên, $\bar{k} = 2{,}2$ nên phép nhân $Ax$ chỉ tốn $11$ phép nhân thay vì $25$ như khi lưu đầy đủ.
 
