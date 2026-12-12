@@ -82,22 +82,22 @@ TN1 dùng số đo thực tế để kiểm tra các kết luận lý thuyết c
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\caption{Bộ nhớ (KiB) và thời gian một phép SpMV ($\mu$s).}
+\caption{Bộ nhớ (KB) và thời gian một phép SpMV ($\mu$s).}
 \label{tab:tn1}
 \begin{tabular}{@{}l r r r r r r r r r r r@{}}
 \toprule
- & & & & \multicolumn{4}{c}{Bộ nhớ (KiB)} & & \multicolumn{3}{c}{Thời gian SpMV ($\mu$s)} \\
+ & & & & \multicolumn{4}{c}{Bộ nhớ (KB)} & & \multicolumn{3}{c}{Thời gian SpMV ($\mu$s)} \\
 \cmidrule(lr){5-8}\cmidrule(l){10-12}
 ID & $N$ & nnz & \shortstack{Mật độ\\(\%)} & \shortstack{Đầy\\đủ} & COO & CSR & \shortstack{DIA\\(số đ.chéo)} & \shortstack{Đầy đủ\\/ CSR} & \shortstack{Đầy\\đủ} & \shortstack{CSR\\SciPy} & \shortstack{CSR\\Numba} \\
 \midrule
-P08        &    64 &    288 & 7,031 &    32,0 &   4,5 &   3,6 &   2,5 (5)   &   9 &   1,8 &  5,3 &  2,2 \\
-P16        &   256 &  1.216 & 1,855 &     512 &  19,0 &  15,3 &  10,0 (5)   &  34 &  10,0 &  6,3 &  6,0 \\
-P32        & 1.024 &  4.992 & 0,476 &   8.192 &  78,0 &  62,5 &  40,0 (5)   & 131 & 316,3 &  6,4 &  7,9 \\
-P64        & 4.096 & 20.224 & 0,121 & 131.072 &   316 &   253 &   160 (5)   & 518 &   —   & 25,7 & 52,6 \\
-R\_s11\_a1,5 & 256 &  1.280 & 1,953 &     512 &  20,0 &  16,0 &   808 (403) &  32 &  11,8 &  5,8 &  4,6 \\
-494\_bus   &   494 &  1.666 & 0,683 &   1.907 &  26,0 &  21,5 & 1.796 (465) &  89 &  52,5 &  6,7 &  5,7 \\
-bcsstk03   &   112 &    640 & 5,102 &    98,0 &  10,0 &   7,9 &   9,7 (11)  &  12 &   2,2 &  3,1 &  2,5 \\
-orsirr\_1  & 1.030 &  6.858 & 0,646 &   8.288 &   107 &  84,4 & 3.277 (407) &  98 &   —   & 11,6 & 10,8 \\
+P08 & 64 & 288 & 7,031 & 32,8 & 4,6 & 3,7 & 2,6 (5) & 9 & 1,8 & 5,3 & 2,2 \\
+P16 & 256 & 1.216 & 1,855 & 524 & 19,5 & 15,6 & 10,3 (5) & 34 & 10,0 & 6,3 & 6,0 \\
+P32 & 1.024 & 4.992 & 0,476 & 8.389 & 79,9 & 64,0 & 41,0 (5) & 131 & 316,3 & 6,4 & 7,9 \\
+P64 & 4.096 & 20.224 & 0,121 & 134.218 & 324 & 259 & 164 (5) & 518 & — & 25,7 & 52,6 \\
+R\_s11\_a1,5 & 256 & 1.280 & 1,953 & 524 & 20,5 & 16,4 & 827 (403) & 32 & 11,8 & 5,8 & 4,6 \\
+494\_bus & 494 & 1.666 & 0,683 & 1.952 & 26,7 & 22,0 & 1.840 (465) & 89 & 52,5 & 6,7 & 5,7 \\
+bcsstk03 & 112 & 640 & 5,102 & 100 & 10,2 & 8,1 & 9,9 (11) & 12 & 2,2 & 3,1 & 2,5 \\
+orsirr\_1 & 1.030 & 6.858 & 0,646 & 8.487 & 110 & 86,4 & 3.355 (407) & 98 & — & 11,6 & 10,8 \\
 \bottomrule
 \end{tabular}
 
@@ -109,11 +109,11 @@ Với 6 ma trận có $N\le 1.024$, kết quả SpMV của CSR trùng phép nhâ
 
 \subsection{Nhận xét}
 
-Với ma trận Poisson, tỉ lệ tiết kiệm của CSR tăng theo $N$. Do $\operatorname{nnz} \approx 5N$ nên CSR cần khoảng $12 \cdot 5N = 60N$ byte, trong khi lưu trữ đầy đủ cần $8N^2$ byte, vì vậy tỉ lệ giữa hai con số này xấp xỉ $8N^2/(60N) = 2N/15$ và tăng tuyến tính theo $N$. Bảng~\ref{tab:tn1} cho đúng xu hướng đó, mỗi lần $N$ tăng $4$ lần thì tỉ lệ cũng tăng khoảng $4$ lần, từ $9$ lên $34$, $131$ rồi $518$. Ở P64, lưu trữ đầy đủ đã cần $128$ MiB trong khi CSR chỉ cần $253$ KiB.
+Với ma trận Poisson, tỉ lệ tiết kiệm của CSR tăng theo $N$. Do $\operatorname{nnz} \approx 5N$ nên CSR cần khoảng $12 \cdot 5N = 60N$ byte, trong khi lưu trữ đầy đủ cần $8N^2$ byte, vì vậy tỉ lệ giữa hai con số này xấp xỉ $8N^2/(60N) = 2N/15$ và tăng tuyến tính theo $N$. Bảng~\ref{tab:tn1} cho đúng xu hướng đó, mỗi lần $N$ tăng $4$ lần thì tỉ lệ cũng tăng khoảng $4$ lần, từ $9$ lên $34$, $131$ rồi $518$. Ở P64, lưu trữ đầy đủ đã cần $134$ MB trong khi CSR chỉ cần $259$ KB.
 
-CSR cũng nhỏ hơn COO, nhưng có điều kiện. So sánh hai công thức $16\operatorname{nnz}$ và $12\operatorname{nnz} + 4(N+1)$ ở Bảng~\ref{tab:dinhdang} thì CSR nhỏ hơn COO khi và chỉ khi $\operatorname{nnz} > N + 1$. Cả $8$ ma trận đều thỏa điều kiện này, CSR tiết kiệm được khoảng $17$--$21\%$ so với COO, chẳng hạn P64 là $253$ so với $316$ KiB.
+CSR cũng nhỏ hơn COO, nhưng có điều kiện. So sánh hai công thức $16\operatorname{nnz}$ và $12\operatorname{nnz} + 4(N+1)$ ở Bảng~\ref{tab:dinhdang} thì CSR nhỏ hơn COO khi và chỉ khi $\operatorname{nnz} > N + 1$. Cả $8$ ma trận đều thỏa điều kiện này, CSR tiết kiệm được khoảng $17$--$21\%$ so với COO, chẳng hạn P64 là $259$ so với $324$ KB.
 
-Khác với CSR, kích thước của DIA phụ thuộc nhiều vào cấu trúc ma trận. Với Poisson, các phần tử khác $0$ nằm đúng trên $5$ đường chéo nên DIA là định dạng gọn nhất, P64 chỉ cần $160$ KiB. Với bcsstk03 là ma trận băng có $11$ đường chéo, DIA xấp xỉ CSR. Nhưng với ba ma trận không đều, số đường chéo lên tới $403$ (Random), $407$ (orsirr\_1) và $465$ (494\_bus), DIA phình to gấp hàng chục lần CSR, riêng ma trận Random cần $808$ KiB, còn lớn hơn cả lưu trữ đầy đủ ($512$ KiB). Hình~\ref{fig:spy} cho thấy các phần tử của 494\_bus và orsirr\_1 nằm rải rác trên hàng trăm đường chéo.
+Khác với CSR, kích thước của DIA phụ thuộc nhiều vào cấu trúc ma trận. Với Poisson, các phần tử khác $0$ nằm đúng trên $5$ đường chéo nên DIA là định dạng gọn nhất, P64 chỉ cần $164$ KB. Với bcsstk03 là ma trận băng có $11$ đường chéo, DIA xấp xỉ CSR. Nhưng với ba ma trận không đều, số đường chéo lên tới $403$ (Random), $407$ (orsirr\_1) và $465$ (494\_bus), DIA phình to gấp hàng chục lần CSR, riêng ma trận Random cần $827$ KB, còn lớn hơn cả lưu trữ đầy đủ ($524$ KB). Hình~\ref{fig:spy} cho thấy các phần tử của 494\_bus và orsirr\_1 nằm rải rác trên hàng trăm đường chéo.
 
 Về thời gian, với ma trận nhỏ thì SpMV thưa chưa chắc đã nhanh hơn. Ở P08 và bcsstk03, phép nhân trên ma trận đầy đủ lại nhanh hơn CSR ($1{,}8$ so với $5{,}3$ $\mu$s ở P08). Lý do là mỗi lần gọi phép nhân thưa của SciPy tốn một chi phí cố định khoảng vài micro giây, mà với ma trận nhỏ thì chi phí này còn lớn hơn cả thời gian tính thật. Từ $N = 256$ trở đi CSR nhanh hơn, ở P32 nhanh hơn khoảng $50$ lần. Bản CSR tự viết bằng Numba nhanh ngang SciPy ở ma trận nhỏ nhưng chậm hơn khoảng $2$ lần ở P64, như vậy không chỉ thuật toán mà cách cài đặt cũng ảnh hưởng đến thời gian. Các số thời gian này chỉ so sánh được với nhau trên cùng một máy.
 
@@ -123,7 +123,7 @@ Ngoài $8$ ma trận ở trên, nhóm thử thêm năm biến thể nhỏ, mỗi
 
 \textbf{BT1 -- Thêm ELL.} Do SciPy không có ELL nên bộ nhớ của ELL được tính theo công thức $12Nk$, với $k$ là số phần tử của hàng dài nhất. Với Poisson và Random, mọi hàng dài gần bằng nhau ($k = 5$) nên ELL xấp xỉ CSR, chênh nhau không quá $6\%$. Với 494\_bus, hàng dài nhất có $10$ phần tử trong khi trung bình chỉ $3{,}4$, vì vậy ELL phải đệm $3.274$ ô trống và cần $59.280$ byte, gấp $2{,}7$ lần CSR. Với orsirr\_1 ($k = 13$, trung bình $6{,}7$), ELL gấp $1{,}9$ lần CSR.
 
-\textbf{BT2 -- Tăng dần $N$.} Biến thể này chạy Poisson trên các lưới từ $8\times8$ đến $512\times512$, tức là $N$ từ $64$ đến $262.144$ (Bảng~\ref{tab:bt2}, Hình~\ref{fig:bienthe}a). Phép nhân trên ma trận đầy đủ chỉ đo được đến $N = 4.096$, vì với P128 thì ma trận đầy đủ đã cần $2$ GiB. Khi $N$ tăng $64$ lần (từ P08 lên P64), thời gian phép nhân đầy đủ tăng khoảng $6.000$ lần, phù hợp với bậc $N^2$, trong khi CSR chỉ tăng khoảng $5$ lần. Từ P64 đến P256, thời gian CSR tính trên mỗi phần tử khác $0$ gần như không đổi, khoảng $0{,}7$--$0{,}8$ ns. Đến P512 con số này tăng lên $1{,}4$ ns. Nhóm cho rằng nguyên nhân là dữ liệu CSR ($16$ MiB) đã lớn hơn bộ nhớ đệm của máy nên phải đọc từ bộ nhớ chính chậm hơn.
+\textbf{BT2 -- Tăng dần $N$.} Biến thể này chạy Poisson trên các lưới từ $8\times8$ đến $512\times512$, tức là $N$ từ $64$ đến $262.144$ (Bảng~\ref{tab:bt2}, Hình~\ref{fig:bienthe}a). Phép nhân trên ma trận đầy đủ chỉ đo được đến $N = 4.096$, vì với P128 thì ma trận đầy đủ đã cần $2{,}1$ GB. Khi $N$ tăng $64$ lần (từ P08 lên P64), thời gian phép nhân đầy đủ tăng khoảng $6.000$ lần, phù hợp với bậc $N^2$, trong khi CSR chỉ tăng khoảng $5$ lần. Từ P64 đến P256, thời gian CSR tính trên mỗi phần tử khác $0$ gần như không đổi, khoảng $0{,}7$--$0{,}8$ ns. Đến P512 con số này tăng lên $1{,}4$ ns. Nhóm cho rằng nguyên nhân là dữ liệu CSR ($16{,}8$ MB) đã lớn hơn bộ nhớ đệm của máy nên phải đọc từ bộ nhớ chính chậm hơn.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -131,15 +131,15 @@ Ngoài $8$ ma trận ở trên, nhóm thử thêm năm biến thể nhỏ, mỗi
 \label{tab:bt2}
 \begin{tabular}{@{}l r r r r r r@{}}
 \toprule
-Lưới & $N$ & CSR (KiB) & Đầy đủ / CSR & \shortstack{$Ax$ đầy đủ\\($\mu$s)} & \shortstack{$Ax$ CSR\\($\mu$s)} & \shortstack{CSR, ns trên\\một phần tử}\\
+Lưới & $N$ & CSR (KB) & Đầy đủ / CSR & \shortstack{$Ax$ đầy đủ\\($\mu$s)} & \shortstack{$Ax$ CSR\\($\mu$s)} & \shortstack{CSR, ns trên\\một phần tử}\\
 \midrule
-$8\times8$     &      64 &     3,6 &      9 &     1,3 &     3,1 & 10,9 \\
-$16\times16$   &     256 &    15,3 &     34 &     8,2 &     4,1 &  3,4 \\
-$32\times32$   &   1.024 &    62,5 &    131 &   344,5 &     7,7 &  1,5 \\
-$64\times64$   &   4.096 &     253 &    518 & 8.290,1 &    15,4 &  0,8 \\
-$128\times128$ &  16.384 &   1.018 &  2.060 &      —  &    57,0 &  0,7 \\
-$256\times256$ &  65.536 &   4.084 &  8.216 &      —  &   230,4 &  0,7 \\
-$512\times512$ & 262.144 &  16.360 & 32.816 &      —  & 1.828,2 &  1,4 \\
+$8\times8$ & 64 & 3,7 & 9 & 1,3 & 3,1 & 10,9 \\
+$16\times16$ & 256 & 15,6 & 34 & 8,2 & 4,1 & 3,4 \\
+$32\times32$ & 1.024 & 64,0 & 131 & 344,5 & 7,7 & 1,5 \\
+$64\times64$ & 4.096 & 259 & 518 & 8.290,1 & 15,4 & 0,8 \\
+$128\times128$ & 16.384 & 1.042 & 2.060 & — & 57,0 & 0,7 \\
+$256\times256$ & 65.536 & 4.182 & 8.216 & — & 230,4 & 0,7 \\
+$512\times512$ & 262.144 & 16.753 & 32.816 & — & 1.828,2 & 1,4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -154,17 +154,17 @@ $512\times512$ & 262.144 &  16.360 & 32.816 &      —  & 1.828,2 &  1,4 \\
 \toprule
 Ma trận & Đánh số & Băng thông & Số đường chéo $d$ & DIA & CSR & $Ax$ CSR ($\mu$s)\\
 \midrule
-P256     & gốc         &    256 &      5 & 2,5 MiB  & 4,0 MiB & 264,8 \\
-         & ngẫu nhiên  & 65.419 & 98.937 & 48,3 GiB & 4,0 MiB & 401,0 \\
-         & RCM         &    256 &    513 & 256,5 MiB & 4,0 MiB & 335,7 \\
+P256 & gốc & 256 & 5 & 2,6 MB & 4,2 MB & 264,8 \\
+ & ngẫu nhiên & 65.419 & 98.937 & 51,9 GB & 4,2 MB & 401,0 \\
+ & RCM & 256 & 513 & 269 MB & 4,2 MB & 335,7 \\
 \addlinespace
-494\_bus & gốc         &    428 &    465 & 1.796 KiB & 21,5 KiB & 6,6 \\
-         & ngẫu nhiên  &    475 &    619 & 2.391 KiB & 21,5 KiB & 6,4 \\
-         & RCM         &     79 &    159 &   614 KiB & 21,5 KiB & 6,5 \\
+494\_bus & gốc & 428 & 465 & 1.840 KB & 22,0 KB & 6,6 \\
+ & ngẫu nhiên & 475 & 619 & 2.449 KB & 22,0 KB & 6,4 \\
+ & RCM & 79 & 159 & 629 KB & 22,0 KB & 6,5 \\
 \addlinespace
-orsirr\_1 & gốc        &    554 &    407 & 3.277 KiB & 84,4 KiB & 10,9 \\
-          & ngẫu nhiên &  1.008 &  1.715 & 13.807 KiB & 84,4 KiB & 11,7 \\
-          & RCM        &    146 &    293 & 2.359 KiB & 84,4 KiB & 10,6 \\
+orsirr\_1 & gốc & 554 & 407 & 3.355 KB & 86,4 KB & 10,9 \\
+ & ngẫu nhiên & 1.008 & 1.715 & 14.138 KB & 86,4 KB & 11,7 \\
+ & RCM & 146 & 293 & 2.415 KB & 86,4 KB & 10,6 \\
 \bottomrule
 \end{tabular}
 
@@ -172,7 +172,7 @@ orsirr\_1 & gốc        &    554 &    407 & 3.277 KiB & 84,4 KiB & 10,9 \\
 \parbox{\linewidth}{\footnotesize Băng thông: $\max |i - j|$ trên các phần tử khác $0$.}
 \end{table}
 
-CSR hoàn toàn không phụ thuộc vào cách đánh số vì số phần tử khác $0$ không đổi. DIA thì ngược lại. Với P256, chỉ cần đánh số ngẫu nhiên là số đường chéo tăng từ $5$ lên gần $99.000$, và DIA cần tới $48$ GiB. Thực tế lần chạy đầu tiên của nhóm đã bị lỗi hết bộ nhớ khi SciPy cố cấp phát mảng này, nên nhóm phải chuyển sang tính DIA theo công thức. Với 494\_bus và orsirr\_1, RCM giảm băng thông đi khoảng $4$--$5$ lần và giảm số đường chéo, tuy vậy DIA vẫn lớn hơn CSR rất nhiều. Một điểm khá bất ngờ là với P256, RCM giữ nguyên băng thông nhưng lại làm số đường chéo tăng từ $5$ lên $513$. Lý do là RCM chỉ cố gắng giữ các phần tử ở gần đường chéo, chứ không giữ cho chúng thẳng hàng trên một vài đường chéo như cách đánh số tự nhiên.
+CSR hoàn toàn không phụ thuộc vào cách đánh số vì số phần tử khác $0$ không đổi. DIA thì ngược lại. Với P256, chỉ cần đánh số ngẫu nhiên là số đường chéo tăng từ $5$ lên gần $99.000$, và DIA cần tới $51{,}9$ GB. Thực tế lần chạy đầu tiên của nhóm đã bị lỗi hết bộ nhớ khi SciPy cố cấp phát mảng này, nên nhóm phải chuyển sang tính DIA theo công thức. Với 494\_bus và orsirr\_1, RCM giảm băng thông đi khoảng $4$--$5$ lần và giảm số đường chéo, tuy vậy DIA vẫn lớn hơn CSR rất nhiều. Một điểm khá bất ngờ là với P256, RCM giữ nguyên băng thông nhưng lại làm số đường chéo tăng từ $5$ lên $513$. Lý do là RCM chỉ cố gắng giữ các phần tử ở gần đường chéo, chứ không giữ cho chúng thẳng hàng trên một vài đường chéo như cách đánh số tự nhiên.
 
 Về thời gian, với P256 đánh số ngẫu nhiên làm phép nhân CSR chậm đi khoảng $50\%$ ($265$ lên $401$ $\mu$s) dù số phép tính không đổi. Đây chính là hiệu ứng giới hạn bởi bộ nhớ (\emph{memory-bound}) của SpMV, vì khi các chỉ số cột nhảy lung tung thì phần tử $x[\texttt{col\_ind}[p]]$ cần đọc thường không nằm sẵn trong bộ nhớ đệm. Với hai ma trận nhỏ, toàn bộ vectơ $x$ nằm vừa trong bộ nhớ đệm nên thời gian gần như không đổi.
 

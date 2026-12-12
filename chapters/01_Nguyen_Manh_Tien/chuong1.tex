@@ -421,4 +421,4 @@ Nhận xét, ở ma trận Poisson thì DIA và ELL là hai định dạng gọn
 \item \textbf{Hợp với cách tính của các phương pháp lặp:} Jacobi, Gauss--Seidel và SOR đều tính nghiệm theo từng hàng, mà CSR lại xếp các phần tử của cùng một hàng nằm liền nhau trong bộ nhớ, nên thuật toán đọc lần lượt từ đầu đến cuối.
 \item \textbf{Bộ nhớ ổn định:} CSR luôn giữ ở mức khoảng $64$ MB dù ma trận đều hay không đều. DIA và ELL thì khác, khi các phần tử nằm rải rác (dòng ``không đều'' của Bảng~\ref{tab:lon}), ELL phình lên $12$ GB, DIA thậm chí lớn hơn cả lưu trữ đầy đủ.
 \end{itemize}
-Vì vậy các bộ giải trong thực nghiệm ở Chương 5 đều làm việc trên CSR, kể cả với những ma trận không đều như 494\_bus hay orsirr\_1.
+Vì vậy các bộ giải trong thực nghiệm ở Chương 5 đều làm việc trên CSR kể cả với những ma trận không đều như 494\_bus hay orsirr\_1.
