@@ -1,11 +1,11 @@
 % !TeX root = ../../main.tex
 \section{Thiết lập thực nghiệm chung}
 \label{sec:tn-thietlap}
-\subsection{Thiết kế thực nghiệm}
 
+\subsection{Thiết kế thực nghiệm}
 \label{sec:tn-thietke}
 
-Dựa trên các nội dung lý thuyết đã trình bày tại Chương 2–4, nhóm tiến hành bốn thực nghiệm nhằm trả lời các câu hỏi nghiên cứu. Bảng 5.1 dưới đây tóm tắt nội dung và mục tiêu của từng thực nghiệm.
+Dựa trên các nội dung lý thuyết đã trình bày tại Chương 2--4, nhóm tiến hành bốn thực nghiệm nhằm trả lời các câu hỏi nghiên cứu. Bảng~\ref{tab:tn-thietke} tóm tắt nội dung và mục tiêu của từng thực nghiệm.
 
 \begin{table}[htbp]
 \centering\small
@@ -17,11 +17,11 @@ Dựa trên các nội dung lý thuyết đã trình bày tại Chương 2–4, 
 \toprule
 \textbf{Câu hỏi} & \textbf{Nội dung thực nghiệm} & \textbf{Mục tiêu đánh giá} \\
 \midrule
-RQ1 & TN1: So sánh các định dạng lưu trữ ma trận thưa & Hiệu quả sử dụng bộ nhớ và thực hiện phép nhân ma trận--véc-tơ \\
+RQ1 & TN1: So sánh các định dạng lưu trữ ma trận thưa & Hiệu quả sử dụng bộ nhớ và thực hiện phép nhân ma trận--vectơ \\
 \addlinespace
-RQ2 & TN2: Kiểm chứng trên hai hệ phương trình có tính chất khác nhau & Tính đúng đắn của thuật toán và sự phù hợp với các điều kiện hội tụ \\
+RQ2 & TN2: Kiểm chứng trên hai hệ phương trình có tính chất khác nhau & Kết quả cài đặt thuật toán và sự phù hợp với các điều kiện hội tụ lý thuyết \\
 \addlinespace
-RQ3 & TN3: Khảo sát bài toán Poisson hai chiều, ma trận ngẫu nhiên chéo trội và ma trận thực tế & Ảnh hưởng của kích thước và tính chất ma trận đến hiệu quả của các phương pháp lặp \\
+RQ3 & TN3: Khảo sát bài toán Poisson hai chiều, ma trận ngẫu nhiên chéo trội và ma trận thực tế & Ảnh hưởng của kích thước, cấu trúc và mức chéo trội của ma trận đến hiệu quả của các phương pháp lặp \\
 \addlinespace
 RQ4 & TN4: Khảo sát SOR và SSOR với các giá trị $\omega$ khác nhau & Ảnh hưởng của tham số nới lỏng đến khả năng và tốc độ hội tụ \\
 \bottomrule
@@ -32,21 +32,21 @@ RQ4 & TN4: Khảo sát SOR và SSOR với các giá trị $\omega$ khác nhau & 
 \label{sec:tn-moitruong}
 \label{sec:tn-quytrinh}
 
-Các thực nghiệm được thực hiện bằng Python với các thư viện NumPy, SciPy và Matplotlib. Trong TN2--TN4, ma trận hệ số được lưu trữ thống nhất ở định dạng CSR với độ chính xác kép (\texttt{float64}).
+Các thực nghiệm được thực hiện bằng Python với các thư viện NumPy, SciPy, Numba và Matplotlib. Trong TN2--TN4, ma trận hệ số được lưu trữ thống nhất ở định dạng CSR với độ chính xác kép (\texttt{float64}).
 
-Để đánh giá được độ chính xác của nghiệm thu được, nghiệm đúng được chọn trước và vế phải được xác định tương ứng:
+Để đánh giá độ chính xác của nghiệm xấp xỉ trong TN2--TN4, nhóm chọn trước nghiệm đúng và xác định vế phải tương ứng:
 \[
 x^*=(1,\ldots,1)^T,\qquad b=Ax^*.
 \]
-Các phương pháp đều sử dụng nghiệm khởi tạo $x^{(0)}=0$. Nghiệm đúng $x^*$ chỉ được sử dụng để tính sai số, không tham gia vào quá trình cập nhật nghiệm.
+Các phương pháp đều sử dụng nghiệm khởi tạo $x^{(0)}=0$. Sau khi xác định vế phải $b$, nghiệm đúng $x^*$ chỉ được sử dụng để tính sai số, không tham gia vào quá trình cập nhật nghiệm.
 
 \label{sec:tn-solver}
-Bốn phương pháp được thực hiện trong cùng điều kiện tính toán và sử dụng chung tiêu chuẩn dừng. Jacobi, Gauss--Seidel và SOR thực hiện một lượt quét trong mỗi vòng lặp, trong khi SSOR thực hiện hai lượt quét theo thứ tự xuôi và ngược.
+Trong mỗi lượt so sánh, bốn phương pháp được thực hiện trong cùng điều kiện tính toán và sử dụng chung tiêu chuẩn dừng. Jacobi, Gauss--Seidel và SOR thực hiện một lượt quét trong mỗi vòng lặp, trong khi SSOR thực hiện hai lượt quét theo thứ tự xuôi và ngược.
 
 \subsection{Tiêu chuẩn và chỉ tiêu đánh giá}
 \label{sec:tn-chitieu-muc}
 
-Tiêu chuẩn dừng được xác định theo phần dư tương đối trong chuẩn 2, với ngưỡng cho phép $\mathrm{tol}=10^{-6}$ và số vòng lặp tối đa $k_{\max}=10.000$. Quá trình lặp được dừng sớm nếu phần dư tương đối vượt quá $10^8$ hoặc xuất hiện giá trị không hữu hạn. Các trường hợp sử dụng thiết lập khác được trình bày tại từng thực nghiệm.
+Nhóm sử dụng phần dư tương đối trong chuẩn 2 làm tiêu chuẩn dừng, với ngưỡng cho phép $\mathrm{tol}=10^{-6}$ và số vòng lặp tối đa $k_{\max}=10\,000$. Quá trình lặp kết thúc khi phần dư tương đối không vượt quá ngưỡng cho phép hoặc khi đạt số vòng lặp tối đa. Ngoài ra, thuật toán được dừng sớm nếu phần dư tương đối vượt quá $10^8$ hoặc xuất hiện giá trị không hữu hạn. Các trường hợp sử dụng thiết lập khác được trình bày tại từng thực nghiệm.
 
 Khả năng hội tụ, độ chính xác của nghiệm và hiệu quả tính toán được đánh giá thông qua các chỉ tiêu tại Bảng~\ref{tab:tn-chitieu}.
 
@@ -66,23 +66,25 @@ Sai số tương đối & $\displaystyle E_k=\frac{\|x^{(k)}-x^*\|_2}{\|x^*\|_2}
 \addlinespace
 Bán kính phổ $\rho(T)$ & Đánh giá khả năng hội tụ và tốc độ hội tụ tiệm cận của phương pháp lặp. \\
 \addlinespace
-Tốc độ giảm phần dư & $\displaystyle \left(\frac{R_k}{R_{k-m}}\right)^{1/m}$; đánh giá mức giảm phần dư trung bình trong khoảng 30\% số vòng lặp cuối. \\
+Tốc độ giảm phần dư & $\displaystyle q=\left(\frac{R_k}{R_{k-m}}\right)^{1/m}$, với $m$ tương ứng với khoảng 30\% số vòng lặp cuối; xác định hệ số thay đổi phần dư trung bình theo mỗi vòng lặp. Khi $0<q<1$, giá trị $q$ càng nhỏ thì phần dư giảm càng nhanh. \\
 \addlinespace
-Số vòng lặp và số lượt quét & Đánh giá số bước cập nhật và khối lượng tính toán cần thiết để đạt tiêu chuẩn dừng. \\
+Số vòng lặp và số lượt quét & Đánh giá số bước cập nhật và khối lượng tính toán cần thiết để đạt ngưỡng phần dư tương đối. \\
 \addlinespace
 Thời gian tính toán & Thời gian thực hiện phương pháp lặp, bao gồm cả việc kiểm tra phần dư, không bao gồm thời gian chuẩn bị dữ liệu. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Trong các bảng kết quả, trạng thái \emph{Hội tụ} được ghi nhận khi phần dư tương đối không vượt quá ngưỡng cho phép; \emph{Chưa đạt yêu cầu} khi thuật toán đã thực hiện số vòng lặp tối đa nhưng chưa thỏa mãn tiêu chuẩn dừng; và \emph{Phân kỳ} khi kết quả lý thuyết và thực nghiệm đều cho thấy dãy nghiệm xấp xỉ phân kỳ. Cần lưu ý rằng một phương pháp hội tụ về mặt lý thuyết ($\rho(T)<1$) vẫn có thể chưa đạt tiêu chuẩn dừng trong thực nghiệm nếu tốc độ hội tụ chậm và số vòng lặp cho phép không đủ lớn.
+Trong các bảng kết quả, nhóm sử dụng ba trạng thái: \emph{Hội tụ} khi phần dư tương đối không vượt quá ngưỡng cho phép; \emph{Phân kỳ} khi có căn cứ lý thuyết và kết quả thực nghiệm cho thấy dãy nghiệm xấp xỉ phân kỳ; và \emph{Chưa đạt yêu cầu} đối với các trường hợp còn lại khi thuật toán kết thúc mà chưa đạt ngưỡng phần dư tương đối.
+
+Cần lưu ý rằng trạng thái hội tụ trong thực nghiệm được xác định theo ngưỡng phần dư tương đối, trong khi sự hội tụ về mặt lý thuyết được xác định thông qua bán kính phổ của ma trận lặp. Một phương pháp hội tụ về mặt lý thuyết ($\rho(T)<1$) vẫn có thể chưa đạt ngưỡng phần dư tương đối nếu tốc độ hội tụ chậm và số vòng lặp cho phép không đủ lớn. Tương tự, việc thuật toán dừng sớm do phần dư vượt ngưỡng hoặc xuất hiện giá trị không hữu hạn không đủ để kết luận phương pháp phân kỳ về mặt lý thuyết.
 
 \subsection{Kiểm chứng và khả năng tái lập}
 \label{sec:tn-kiemtra}
 \label{sec:tn-tailap}
 
-Tính đúng đắn của thuật toán được kiểm tra thông qua việc đối chiếu với kết quả tính bằng số hữu tỉ chính xác tại TN2, ví dụ trong giáo trình [11, Mục 7.3] và nghiệm thu được từ phương pháp giải trực tiếp. Kết quả thực nghiệm trên bài toán Poisson được đối chiếu với các công thức lý thuyết tại Mục 3.5.2.
+Kết quả cài đặt thuật toán được kiểm tra thông qua việc đối chiếu với kết quả tính bằng số hữu tỉ chính xác tại TN2, ví dụ trong giáo trình [11, Mục 7.3] và nghiệm thu được từ phương pháp giải trực tiếp. Kết quả thực nghiệm trên bài toán Poisson được đối chiếu với các công thức lý thuyết tại Mục 3.5.2.
 
-Đối với các ma trận sinh ngẫu nhiên, giá trị khởi tạo bộ sinh số ngẫu nhiên được cố định tại 11, 22 và 33. Mã nguồn, dữ liệu và hướng dẫn tái lập thực nghiệm được trình bày tại Phụ lục.
+Đối với các ma trận sinh ngẫu nhiên, nhóm sử dụng ba giá trị khởi tạo bộ sinh số ngẫu nhiên (random seed) là 11, 22 và 33 nhằm bảo đảm khả năng tái lập dữ liệu. Mã nguồn, dữ liệu và hướng dẫn tái lập thực nghiệm được trình bày tại Phụ lục.
 
 Các phương pháp sử dụng cùng thứ tự đánh số các ẩn. Do thời gian tính toán phụ thuộc vào môi trường triển khai và cách cài đặt, kết quả đo thời gian chỉ có ý nghĩa so sánh tương đối trong cùng điều kiện thực nghiệm.
