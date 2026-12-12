@@ -1,6 +1,6 @@
 % !TeX root = ../../main.tex
 
-\subsection{Phần (c) --- Áp dụng với các ma trận thực tế trong bộ SuiteSparse}
+\subsection{Phần (c) -- Áp dụng với các ma trận thực tế trong bộ SuiteSparse}
 Bên cạnh các bài toán lưới Poisson đều thường gặp trong các ví dụ, nhóm đã thực hiện đánh giá hiệu năng của bốn phương pháp lặp trên ba ma trận thực tế lấy từ bộ SuiteSparse bao gồm: \texttt{494\_bus} (mạng lưới điện), bcsstk03 (cơ học kết cấu) và \texttt{orsirr\_1} (mô phỏng vỉa dầu). Các ma trận này đều có nguồn gốc, tính chất và số điều kiện khác nhau, phù hợp để thể hiện sự khác biệt về cách thức vận hành của các phương pháp. Trong thực nghiệm này, SOR và SSOR được cố định với $\omega = 1{,}2$, $x^{(0)} = 0$, ngưỡng dừng $\text{tol} = 10^{-6}$ và số vòng lặp tối đa $\text{maxiter} = 10.000$ vòng.
 
 \begin{table}[htbp]
@@ -57,7 +57,7 @@ Với bcsstk03, do $\rho(T_j)>1$ dẫn đến Jacobi phân kỳ và không tính
 
 Thông qua thực nghiệm, đặc biệt với ma trận \texttt{494\_bus}, $\omega_{opt}$ dò được trên lưới gần xấp xỉ với giá trị tính được theo công thức Young cho thấy đối với các bài toán có cấu trúc ma trận phù hợp, ta hoàn toàn có thể sử dụng giá trị này như một mốc tham chiếu nhằm đạt được tốc độ hội tụ tốt. Ngược lại, \texttt{orsirr\_1} là ma trận không đối xứng nên không thể sử dụng trực tiếp giá trị được tính từ công thức Young mà chỉ mang ý nghĩa tham chiếu khi thực nghiệm. Với những bài toán không thể áp dụng công thức Young như vậy, việc dò tìm trên lưới hay chiến lược thích nghi sẽ được áp dụng linh hoạt để tăng hiệu năng tính toán.
 
-\section{TN4 --- Thực nghiệm với tham số nới lỏng $\omega$ (RQ4)}
+\section{TN4 -- Thực nghiệm với tham số nới lỏng $\omega$ (RQ4)}
 Ở các thực nghiệm trước, $\omega$ của SOR và SSOR thường được cố định tại một giá trị cho trước ($\omega=1,2$) hoặc chỉ xét tại điểm tối ưu lý thuyết trên lưới Poisson đều. Tuy nhiên trong thực tế, việc lựa chọn sai giá trị $\omega$ ảnh hưởng rất mạnh tới tốc độ hội tụ, thậm chí gây phân kỳ nếu ma trận không thoả mãn điều kiện đối xứng xác định dương theo Định lý Ostrowski–Reich (Định lý 4.2).
 Ở thực nghiệm TN4, câu hỏi được đặt ra là tham số $\omega$ ảnh hưởng như thế nào tới tốc độ hội tụ và độ ổn định của SOR và SSOR trên hai ma trận tiêu biểu: Ma trận đối xứng xác định dương có cấu trúc nhất quán và Ma trận ngẫu nhiên không đối xứng chéo trội chặt.
 Cả hai phương pháp SOR và SSOR sẽ được khảo sát đồng thời trên một dải tham số $\omega$ trong khoảng (0,2), điểm khởi tạo $x^{(0)} = 0$, ngưỡng dừng $\text{tol} = 10^{-6}$, số vòng giới hạn $\text{maxiter} = 10.000$ vòng. Hai ma trận đại diện được lựa chọn để đưa vào thực nghiệm bao gồm:

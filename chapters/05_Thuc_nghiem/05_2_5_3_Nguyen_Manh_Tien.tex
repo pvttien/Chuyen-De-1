@@ -3,20 +3,20 @@
 
 Bộ dữ liệu thực nghiệm gồm bốn nhóm ma trận (Bảng~\ref{tab:dulieu}). Nhóm Poisson là bài toán mẫu, có công thức đóng cho bán kính phổ nên dễ đối chiếu với lý thuyết. Tuy nhiên nếu chỉ dùng Poisson thì kết luận sẽ bị bó hẹp trong một loại ma trận rất đều đặn, vì vậy nhóm bổ sung thêm ma trận ngẫu nhiên, hai ma trận nhỏ để kiểm chứng định lý, và ba ma trận thực tế lấy từ bộ SuiteSparse.
 
-\textbf{A --- Poisson 2D} (P08, P16, P32, riêng P64 chỉ dùng cho TN1). Đây là ma trận của phương trình Poisson trên lưới đều $n \times n$ điểm trong, biên Dirichlet, sai phân 5 điểm,
+\textbf{A -- Poisson 2D} (P08, P16, P32, riêng P64 chỉ dùng cho TN1). Đây là ma trận của phương trình Poisson trên lưới đều $n \times n$ điểm trong, biên Dirichlet, sai phân 5 điểm,
 \[
   A = I\otimes H + H\otimes I,\quad H=\operatorname{tridiag}(-1,2,-1),\quad
   N=n^2,\quad \operatorname{nnz}=5N-4n.
 \]
 Ma trận này đối xứng, xác định dương và có thứ tự nhất quán, nhưng chỉ chéo trội \emph{yếu}. Lý do là ở một hàng nằm bên trong lưới, phần tử đường chéo bằng $4$ còn tổng trị tuyệt đối bốn phần tử láng giềng cũng bằng $4$, nên dấu bằng xảy ra. Chỉ những hàng sát biên, có ít láng giềng hơn, mới chéo trội chặt (cột ``Chéo trội chặt'' của Bảng~\ref{tab:dulieu}).
 
-\textbf{B --- Ngẫu nhiên chéo trội chặt} (9 ma trận). Mỗi ma trận có $N = 256$, mỗi hàng có $4$ phần tử ngoài đường chéo đặt ở các cột chọn ngẫu nhiên, dấu ngẫu nhiên và độ lớn trong khoảng $[0{,}1;\,1]$. Phần tử đường chéo được chọn theo công thức
+\textbf{B -- Ngẫu nhiên chéo trội chặt} (9 ma trận). Mỗi ma trận có $N = 256$, mỗi hàng có $4$ phần tử ngoài đường chéo đặt ở các cột chọn ngẫu nhiên, dấu ngẫu nhiên và độ lớn trong khoảng $[0{,}1;\,1]$. Phần tử đường chéo được chọn theo công thức
 \[
   a_{ii} = \alpha \sum_{j\neq i} |a_{ij}|,
 \]
 với ba hạt giống $11, 22, 33$ và ba giá trị $\alpha \in \{1{,}05;\ 1{,}5;\ 3\}$. Khi đổi $\alpha$, nhóm giữ nguyên phần ngoài đường chéo, nên ba ma trận cùng hạt giống chỉ khác nhau ở độ trội của đường chéo. Các ma trận này có $\operatorname{nnz} = 1.280$ và không đối xứng. Từ công thức trên suy ra $\|T_J\|_\infty = 1/\alpha < 1$, do đó Jacobi và Gauss--Seidel chắc chắn hội tụ, còn SOR và SSOR với $\omega > 1$ thì không được bảo đảm.
 
-\textbf{C --- Kiểm chứng nhỏ}, gồm hai ma trận cấp $3$. Hệ 1 dùng để tính tay, còn Hệ 2 là phản ví dụ, ma trận xác định dương nhưng Jacobi lại phân kỳ. Hai ma trận này chỉ dùng để minh họa định lý ở TN2.
+\textbf{C -- Kiểm chứng nhỏ}, gồm hai ma trận cấp $3$. Hệ 1 dùng để tính tay, còn Hệ 2 là phản ví dụ, ma trận xác định dương nhưng Jacobi lại phân kỳ. Hai ma trận này chỉ dùng để minh họa định lý ở TN2.
 \[
   A_1=\begin{pmatrix}4&-1&0\\-1&4&-1\\0&-1&4\end{pmatrix},\ b=(3,2,3)^{T},
 \]
@@ -24,7 +24,7 @@ với ba hạt giống $11, 22, 33$ và ba giá trị $\alpha \in \{1{,}05;\ 1{,
   A_2=\begin{pmatrix}1&0{,}8&0{,}8\\0{,}8&1&0{,}8\\0{,}8&0{,}8&1\end{pmatrix},\ b=(2{,}6;\,2{,}6;\,2{,}6)^{T}.
 \]
 
-\textbf{D --- SuiteSparse} (3 ma trận thuộc nhóm Harwell--Boeing). Nhóm tải các tệp \texttt{.mtx} từ SuiteSparse Matrix Collection [7], [10] và đọc bằng \texttt{scipy.io.mmread}. Hai ma trận 494\_bus và bcsstk03 là ma trận đối xứng nên tệp chỉ lưu nửa dưới ($1.080$ và $376$ phần tử), hàm đọc tự đối xứng hóa thành $1.666$ và $640$ phần tử. Nhóm đã đối chiếu $N$, nnz và số điều kiện với trang thông tin của từng ma trận và thấy khớp.
+\textbf{D -- SuiteSparse} (3 ma trận thuộc nhóm Harwell--Boeing). Nhóm tải các tệp \texttt{.mtx} từ SuiteSparse Matrix Collection [7], [10] và đọc bằng \texttt{scipy.io.mmread}. Hai ma trận 494\_bus và bcsstk03 là ma trận đối xứng nên tệp chỉ lưu nửa dưới ($1.080$ và $376$ phần tử), hàm đọc tự đối xứng hóa thành $1.666$ và $640$ phần tử. Nhóm đã đối chiếu $N$, nnz và số điều kiện với trang thông tin của từng ma trận và thấy khớp.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -72,7 +72,7 @@ TN4 & P16 & R\_s11\_a1,05 (tùy chọn) & — & — & 42 \\
 \end{table}
 
 % ---------------------------------------------------------------------
-\section{TN1 --- Lưu trữ thưa và SpMV (RQ1)}
+\section{TN1 -- Lưu trữ thưa và SpMV (RQ1)}
 \label{sec:tn1}
 
 \textbf{Kết quả chính.} CSR nhỏ hơn lưu trữ đầy đủ từ $9$ lần (P08) đến $518$ lần (P64), và tỉ lệ này tăng gần như tuyến tính theo $N$. DIA là định dạng gọn nhất với Poisson nhưng lại tệ nhất với các ma trận không đều, có trường hợp còn lớn hơn cả lưu trữ đầy đủ. Thời gian một phép nhân $Ax$ trên CSR tỉ lệ với nnz, trong khi phép nhân trên ma trận đầy đủ tăng theo $N^2$.
@@ -123,9 +123,9 @@ Với 6 ma trận có $N\le 1.024$, kết quả SpMV của CSR trùng phép nhâ
 
 Ngoài $8$ ma trận ở trên, nhóm thử thêm năm biến thể nhỏ, mỗi biến thể thay đổi một yếu tố để xem kết luận của Chương 1 có còn đúng không. Các biến thể này chỉ dùng SciPy, đo trên một máy Windows bằng script \texttt{tn1\_bienthe.py}, nên thời gian chỉ so sánh được trong cùng một biến thể chứ không so được với Bảng~\ref{tab:tn1}.
 
-\textbf{BT1 --- Thêm ELL.} SciPy không có ELL nên nhóm tính theo công thức $12Nk$, với $k$ là số phần tử của hàng dài nhất. Với Poisson và Random, mọi hàng dài gần bằng nhau ($k = 5$) nên ELL xấp xỉ CSR, chênh nhau không quá $6\%$. Với 494\_bus, hàng dài nhất có $10$ phần tử trong khi trung bình chỉ $3{,}4$, ELL phải đệm $3.274$ ô trống và cần $59.280$ byte, gấp $2{,}7$ lần CSR. Với orsirr\_1 ($k = 13$, trung bình $6{,}7$), ELL gấp $1{,}9$ lần CSR.
+\textbf{BT1 -- Thêm ELL.} SciPy không có ELL nên nhóm tính theo công thức $12Nk$, với $k$ là số phần tử của hàng dài nhất. Với Poisson và Random, mọi hàng dài gần bằng nhau ($k = 5$) nên ELL xấp xỉ CSR, chênh nhau không quá $6\%$. Với 494\_bus, hàng dài nhất có $10$ phần tử trong khi trung bình chỉ $3{,}4$, ELL phải đệm $3.274$ ô trống và cần $59.280$ byte, gấp $2{,}7$ lần CSR. Với orsirr\_1 ($k = 13$, trung bình $6{,}7$), ELL gấp $1{,}9$ lần CSR.
 
-\textbf{BT2 --- Tăng dần $N$.} Nhóm chạy Poisson trên các lưới từ $8\times8$ đến $512\times512$, tức là $N$ từ $64$ đến $262.144$ (Bảng~\ref{tab:bt2}, Hình~\ref{fig:bienthe}a). Phép nhân trên ma trận đầy đủ chỉ đo được đến $N = 4.096$, vì với P128 thì ma trận đầy đủ đã cần $2$ GiB. Có thể thấy khi $N$ tăng $64$ lần (từ P08 lên P64), thời gian phép nhân đầy đủ tăng khoảng $6.000$ lần, đúng với bậc $N^2$, trong khi CSR chỉ tăng khoảng $5$ lần. Từ P64 đến P256, thời gian CSR tính trên mỗi phần tử khác $0$ gần như không đổi, khoảng $0{,}7$ ns. Đến P512 con số này tăng lên $1{,}4$ ns, nhóm cho rằng nguyên nhân là dữ liệu CSR ($16$ MiB) đã lớn hơn bộ nhớ đệm của máy nên phải đọc từ bộ nhớ chính chậm hơn.
+\textbf{BT2 -- Tăng dần $N$.} Nhóm chạy Poisson trên các lưới từ $8\times8$ đến $512\times512$, tức là $N$ từ $64$ đến $262.144$ (Bảng~\ref{tab:bt2}, Hình~\ref{fig:bienthe}a). Phép nhân trên ma trận đầy đủ chỉ đo được đến $N = 4.096$, vì với P128 thì ma trận đầy đủ đã cần $2$ GiB. Có thể thấy khi $N$ tăng $64$ lần (từ P08 lên P64), thời gian phép nhân đầy đủ tăng khoảng $6.000$ lần, đúng với bậc $N^2$, trong khi CSR chỉ tăng khoảng $5$ lần. Từ P64 đến P256, thời gian CSR tính trên mỗi phần tử khác $0$ gần như không đổi, khoảng $0{,}7$ ns. Đến P512 con số này tăng lên $1{,}4$ ns, nhóm cho rằng nguyên nhân là dữ liệu CSR ($16$ MiB) đã lớn hơn bộ nhớ đệm của máy nên phải đọc từ bộ nhớ chính chậm hơn.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -146,7 +146,7 @@ $512\times512$ & 262.144 &  16.360 & 32.816 &      —  & 1.828,2 &  1,4 \\
 \end{tabular}
 \end{table}
 
-\textbf{BT3 --- Cùng ma trận, đổi cách đánh số.} Ở ma trận mũi tên (Hình~\ref{fig:muiten}), chỉ cần đổi thứ tự đánh số ẩn là số phần tử lấp đầy giảm từ $6$ xuống $0$. Biến thể này kiểm tra xem thứ tự đánh số có ảnh hưởng đến việc lưu trữ không. Nhóm giữ nguyên ma trận nhưng đánh số lại các ẩn theo hai cách, một là hoán vị ngẫu nhiên, hai là thuật toán Cuthill--McKee ngược (RCM, hàm \texttt{reverse\_cuthill\_mckee} của SciPy) vốn được thiết kế để kéo các phần tử về gần đường chéo. Kết quả ở Bảng~\ref{tab:bt3}.
+\textbf{BT3 -- Cùng ma trận, đổi cách đánh số.} Ở ma trận mũi tên (Hình~\ref{fig:muiten}), chỉ cần đổi thứ tự đánh số ẩn là số phần tử lấp đầy giảm từ $6$ xuống $0$. Biến thể này kiểm tra xem thứ tự đánh số có ảnh hưởng đến việc lưu trữ không. Nhóm giữ nguyên ma trận nhưng đánh số lại các ẩn theo hai cách, một là hoán vị ngẫu nhiên, hai là thuật toán Cuthill--McKee ngược (RCM, hàm \texttt{reverse\_cuthill\_mckee} của SciPy) vốn được thiết kế để kéo các phần tử về gần đường chéo. Kết quả ở Bảng~\ref{tab:bt3}.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -178,9 +178,9 @@ Kết quả cho thấy CSR hoàn toàn không phụ thuộc vào cách đánh s�
 
 Về thời gian, với P256 đánh số ngẫu nhiên làm phép nhân CSR chậm đi khoảng $50\%$ ($265$ lên $401$ $\mu$s) dù số phép tính không đổi. Đây đúng là hiệu ứng giới hạn bởi bộ nhớ (\emph{memory-bound}) của SpMV, khi các chỉ số cột nhảy lung tung thì phần tử $x[\texttt{col\_ind}[p]]$ cần đọc thường không nằm sẵn trong bộ nhớ đệm. Với hai ma trận nhỏ, toàn bộ vectơ $x$ nằm vừa trong bộ nhớ đệm nên thời gian gần như không đổi.
 
-\textbf{BT4 --- Cùng $N$, tăng số phần tử mỗi hàng.} Nhóm tạo ma trận ngẫu nhiên với $N = 100.000$ cố định và số phần tử mỗi hàng $\bar{k}$ tăng từ khoảng $3$ lên $41$. Số byte của CSR khớp đúng công thức ở cả năm ma trận, và thời gian một phép nhân $Ax$ tăng gần như tuyến tính theo nnz, từ $0{,}43$ ms lên $6{,}7$ ms (Hình~\ref{fig:bienthe}b). Tính ra mỗi phần tử khác $0$ tốn khoảng $1{,}2$--$1{,}6$ ns. Như vậy chi phí của SpMV phụ thuộc vào nnz chứ không phụ thuộc vào $N^2$, đúng với Mệnh đề 1.1 (phép nhân $Ax$ trên CSR tốn đúng $2\operatorname{nnz}$ phép tính, không phụ thuộc vào số ô $N^2$ của ma trận).
+\textbf{BT4 -- Cùng $N$, tăng số phần tử mỗi hàng.} Nhóm tạo ma trận ngẫu nhiên với $N = 100.000$ cố định và số phần tử mỗi hàng $\bar{k}$ tăng từ khoảng $3$ lên $41$. Số byte của CSR khớp đúng công thức ở cả năm ma trận, và thời gian một phép nhân $Ax$ tăng gần như tuyến tính theo nnz, từ $0{,}43$ ms lên $6{,}7$ ms (Hình~\ref{fig:bienthe}b). Tính ra mỗi phần tử khác $0$ tốn khoảng $1{,}2$--$1{,}6$ ns. Như vậy chi phí của SpMV phụ thuộc vào nnz chứ không phụ thuộc vào $N^2$, đúng với Mệnh đề 1.1 (phép nhân $Ax$ trên CSR tốn đúng $2\operatorname{nnz}$ phép tính, không phụ thuộc vào số ô $N^2$ của ma trận).
 
-\textbf{BT5 --- Chuyển COO sang CSR.} Nhóm viết lại Giả mã~\ref{alg:coo2csr} bằng vòng lặp Python thuần và chạy trên ma trận $A$ cấp $5$ dùng làm ví dụ ở Chương 1. Kết quả \texttt{row\_ptr} $= [0, 3, 4, 7, 8, 11]$ đúng như đã tính tay. Nhóm cũng chạy trên P16 sau khi xáo trộn thứ tự các bộ ba COO, kết quả vẫn trùng với hàm \texttt{tocsr} của SciPy. Về thời gian, \texttt{tocsr} của SciPy cần $3{,}2$ ms cho $10^5$ phần tử, $47$ ms cho $10^6$ và $0{,}7$ giây cho $10^7$ phần tử. Thời gian trên mỗi phần tử có tăng dần (từ $32$ lên $70$ ns) do mảng lớn dần vượt quá bộ nhớ đệm, nhưng nhìn chung việc chuyển đổi rất nhanh và chỉ cần làm một lần trước khi giải.
+\textbf{BT5 -- Chuyển COO sang CSR.} Nhóm viết lại Giả mã~\ref{alg:coo2csr} bằng vòng lặp Python thuần và chạy trên ma trận $A$ cấp $5$ dùng làm ví dụ ở Chương 1. Kết quả \texttt{row\_ptr} $= [0, 3, 4, 7, 8, 11]$ đúng như đã tính tay. Nhóm cũng chạy trên P16 sau khi xáo trộn thứ tự các bộ ba COO, kết quả vẫn trùng với hàm \texttt{tocsr} của SciPy. Về thời gian, \texttt{tocsr} của SciPy cần $3{,}2$ ms cho $10^5$ phần tử, $47$ ms cho $10^6$ và $0{,}7$ giây cho $10^7$ phần tử. Thời gian trên mỗi phần tử có tăng dần (từ $32$ lên $70$ ns) do mảng lớn dần vượt quá bộ nhớ đệm, nhưng nhìn chung việc chuyển đổi rất nhanh và chỉ cần làm một lần trước khi giải.
 
 \begin{figure}[htbp]
 \centering

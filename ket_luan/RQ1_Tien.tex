@@ -1,5 +1,5 @@
 % !TeX root = ../main.tex
-\section*{RQ1 --- Lưu trữ thưa giảm bộ nhớ và chi phí SpMV như thế nào?}
+\section*{RQ1 -- Lưu trữ thưa giảm bộ nhớ và chi phí SpMV như thế nào?}
 
 Câu trả lời là chỉ lưu các phần tử khác $0$ cùng vị trí của chúng, khi đó bộ nhớ và chi phí phép nhân $Ax$ giảm từ bậc $O(N^2)$ xuống bậc $O(\operatorname{nnz}+N)$. TN1 xác nhận điều này bằng số, với Poisson thì CSR nhỏ hơn lưu trữ đầy đủ từ $9$ lần (P08) đến $518$ lần (P64), với 494\_bus và orsirr\_1 là $89$ và $98$ lần, và số byte của CSR khớp đúng công thức $12\operatorname{nnz}+4(N+1)$ ở cả $8$ ma trận.
 
